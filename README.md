@@ -1,71 +1,80 @@
-# Punktezähler – Android-App
+Sportapp – Punktezähler für Volleyball & Padel
 
-WebView-Hülle um die Web-App (`app/src/main/assets/index.html`). Läuft komplett offline,
-**ohne jede Berechtigung**; Spielstände, Spielerlisten und der Verlauf (max. 30 Spiele) bleiben lokal am Gerät.
+Android-App zum Mitzählen von Punkten und Sätzen in Volleyball- und Padel-Spielen, inklusive Spielerstatistik für Volleyball. Offline, ohne Konto, ohne Berechtigungen.
 
-## An Freunde weitergeben
+Funktionen
+Volleyball
+Modi: Best of 3, Best of 5, Beach (bis 21), 1 Satz – Punkte und Entscheidungssatz frei einstellbar
+Satzgewinn mit 2 Punkten Vorsprung, deutliche Anzeige des Satzgewinners
+Spielerstatistik (unabhängig vom Spielstand erfassbar):
+Matrix Spieler × Kategorie (Angriff, Block, Service, Annahme, Sonstiges), je + / −
+Gegner: Angriffspunkte, Eigenfehler
+Auswertung je Spieler und Satz: Punkte, Fehler, Bilanz
+Teilen als Text (WhatsApp), Bild oder CSV
+Padel
+Match: Best of 3, 1 Satz oder Pro-Set; 6 oder 4 Games; Vorteil, Golden Point oder Star Point; optional Super-Tiebreak
+Americano: 4–24 Spieler, rotierende Partner, Spiele bis 16/21/24/32 Punkte, Tabelle
+Mexicano: Paarung nach Tabellenstand
+Allgemein
+Rückgängig-Funktion
+Verlauf: bis zu 30 Spiele speichern, ansehen, teilen, löschen
+App direkt aus der App an Freunde weitergeben (Quick Share, WhatsApp, Bluetooth)
+Hell- und Dunkelmodus
+Installation
+Android
+Neueste APK unter Actions → letzter erfolgreicher Lauf → Artifacts herunterladen (oder von jemandem, der die App bereits hat, über „App an Freunde weitergeben“).
+APK am Handy antippen, „Unbekannte Apps installieren“ einmalig erlauben.
+Bei Warnung von Play Protect: Mehr Details → Trotzdem installieren.
 
-In der App: **Menü → „App an Freunde weitergeben“** → Quick Share, WhatsApp, Bluetooth …
-Der Empfänger tippt die Datei an und installiert („Unbekannte Quellen“ einmalig erlauben).
-Damit spätere Updates ohne Deinstallation (und ohne Datenverlust) möglich sind,
-das APK mit eigener Release-Signatur bauen (siehe unten).
+Voraussetzung: Android 8.0 oder neuer.
 
-## Variante A: APK über GitHub bauen (keine Installation am PC nötig)
+iPhone
 
-1. Auf github.com ein neues **privates** Repository anlegen, z. B. `punktezaehler`.
-2. Den Inhalt dieses Ordners hochladen (Web-Oberfläche: „Add file → Upload files“,
-   Ordner `.github` mit hochladen – ggf. per GitHub Desktop oder `git push`).
-3. Reiter **Actions** → Workflow „APK bauen“ läuft automatisch (oder „Run workflow“).
-4. Nach ca. 3–5 Minuten im Lauf unter **Artifacts** `punktezaehler-apk` herunterladen
-   (ZIP, darin die `.apk`).
+Die APK läuft nicht auf iOS. Die enthaltene Web-App (app/src/main/assets/index.html) kann über einen HTTPS-Webspace (z. B. GitHub Pages) bereitgestellt und in Safari über Teilen → Zum Home-Bildschirm installiert werden.
 
-Ohne Signatur-Secrets entsteht ein **Debug-APK**. Jeder Lauf nutzt einen neuen Debug-Schlüssel:
-Ein Update erfordert dann vorher Deinstallieren (Daten gehen verloren). Für stabile Updates → Release-Signatur.
+APK bauen
 
-### Release-Signatur (empfohlen für Weitergabe im Team)
+Der Build läuft automatisch über GitHub Actions bei jedem Push auf main oder manuell unter Actions → APK bauen → Run workflow. Ergebnis: Artifact punktezaehler-apk (ZIP mit der APK).
 
-Einmalig am PC einen Schlüssel erzeugen (Java/JDK nötig, `keytool` ist dabei):
+Lokal alternativ mit Android Studio: Projekt öffnen → Build → Build APK(s).
 
-```
-keytool -genkeypair -v -keystore punktezaehler.jks -alias pz -keyalg RSA -keysize 4096 -validity 10000
-```
+Signatur
 
-Datei als Base64 kodieren (PowerShell):
+Ohne Secrets wird ein Debug-APK erzeugt. Jeder Build hat dann einen anderen Schlüssel – Updates erfordern Deinstallieren (lokale Daten gehen verloren).
 
-```
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("punktezaehler.jks")) | Set-Content ks.txt
-```
+Für stabile Release-Builds einmalig einen Schlüssel erzeugen:
 
-Im Repository unter **Settings → Secrets and variables → Actions** anlegen:
-`KEYSTORE_BASE64` (Inhalt von ks.txt), `KEYSTORE_PASS`, `KEY_ALIAS` (= pz), `KEY_PASS`.
-Danach baut der Workflow ein signiertes Release-APK.
+keytool -genkeypair -v -keystore sportapp.jks -alias pz -keyalg RSA -keysize 4096 -validity 10000
 
-Die `.jks`-Datei und Passwörter sicher aufbewahren und **nie** ins Repository einchecken
-(`.gitignore` schließt `*.jks` aus). Ohne diesen Schlüssel sind keine Updates mehr möglich.
+Base64 kodieren (PowerShell):
 
-## Variante B: lokal mit Android Studio
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("sportapp.jks")) | Set-Content ks.txt
 
-1. Android Studio installieren, diesen Ordner öffnen (Gradle-Sync abwarten).
-2. **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
-3. APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
+Unter Settings → Secrets and variables → Actions anlegen:
 
-## Installation am Handy
+Secret	Inhalt
+KEYSTORE_BASE64	Inhalt von ks.txt
+KEYSTORE_PASS	Keystore-Passwort
+KEY_ALIAS	pz
+KEY_PASS	Schlüssel-Passwort
 
-APK aufs Handy (z. B. per USB, Google Drive, WhatsApp an sich selbst), antippen,
-„Installation aus unbekannten Quellen“ für die jeweilige App einmalig erlauben.
-Play Protect kann bei selbst gebauten Apps warnen → „Trotzdem installieren“.
+Danach erzeugt der Workflow ein signiertes Release-APK. Keystore und Passwörter sicher aufbewahren und nie ins Repository hochladen – ohne diesen Schlüssel sind keine Updates mehr möglich.
 
-## Web-App aktualisieren
-
-Neue `index.html` nach `app/src/main/assets/` kopieren, in `app/build.gradle`
-`versionCode` um 1 erhöhen, neu bauen.
-
-## Sicherheit
-
-- Nur eigene Assets werden im WebView geladen; externe Links (https, WhatsApp) öffnen extern,
-  alle anderen Schemas (intent:, file:, content:) werden blockiert.
-- Datei-/Content-Zugriff im WebView deaktiviert, kein Mixed Content, kein Debugging.
-- JS-Brücke nur für Teilen (Text/Bild) und Kopieren; Größenlimits und PNG-Prüfung.
-- Bilder werden über einen nicht exportierten FileProvider aus dem Cache geteilt.
-- `allowBackup=false`, keine Berechtigungen (kein Internet, keine Vibration).
-- Workflow prüft den Gradle-Wrapper (`wrapper-validation`) und läuft mit `contents: read`.
+Änderungen veröffentlichen
+Geänderte index.html nach app/src/main/assets/ hochladen.
+In app/build.gradle versionCode um 1 erhöhen (und ggf. versionName).
+Commit → Build startet automatisch.
+Projektstruktur
+.github/workflows/build.yml   Build-Pipeline (GitHub Actions)
+app/src/main/assets/          Web-App (HTML/CSS/JS, eine Datei)
+app/src/main/java/...         MainActivity: WebView-Hülle + Teilen-Brücke
+app/src/main/res/             Icon, Themes, FileProvider-Konfiguration
+app/build.gradle              App-Konfiguration (Version, SDK, Signatur)
+Sicherheit & Datenschutz
+Keine Berechtigungen, kein Internetzugriff, keine Tracker, kein Konto
+Alle Daten (Spiele, Spielerlisten, Verlauf) bleiben lokal am Gerät, kein Cloud-Backup
+WebView lädt ausschließlich die eingebettete App; externe Links öffnen extern, andere Schemas (intent:, file:, content:) werden blockiert
+Datei- und Content-Zugriff im WebView deaktiviert, kein Debugging
+JavaScript-Brücke nur für Teilen und Kopieren, mit Größenlimits und PNG-Prüfung
+Teilen von Dateien über nicht exportierten FileProvider (nur Cache-Ordner)
+Build-Pipeline mit minimalen Rechten und Prüfung des Gradle-Wrappers
