@@ -1,0 +1,54 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle-Wrapper prüfen
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Signaturschlüssel (optional, aus Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "PZ_KEYSTORE=$RUNNER_TEMP/release.jks"
+              echo "PZ_KEYSTORE_PASS=$KEYSTORE_PASS"
+              echo "PZ_KEY_ALIAS=$KEY_ALIAS"
+              echo "PZ_KEY_PASS=$KEY_PASS"
+              echo "PZ_TASK=assembleRelease"
+            } >> "$GITHUB_ENV"
+          else
+            echo "PZ_TASK=assembleDebug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon "$PZ_TASK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: punktezaehler-apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
