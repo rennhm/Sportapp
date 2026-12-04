@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release-Signatur nur über Umgebungsvariablen (nie Passwörter ins Repo einchecken)
+def ksPath = System.getenv('PZ_KEYSTORE')
+
+android {
+    namespace 'at.punktezaehler.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'at.punktezaehler.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (ksPath) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv('PZ_KEYSTORE_PASS')
+                keyAlias System.getenv('PZ_KEY_ALIAS')
+                keyPassword System.getenv('PZ_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}
