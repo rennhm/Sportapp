@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Padel">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Padel</title>
-<meta name="claude:search" content="Padel-App für das Handy: Punkte im Match zählen, Turniere als Americano, Mexicano, Team Americano oder Mixicano mit Paarungen und Tabelle leiten, Spielsituationen und Laufwege auf einem Taktikboard ansehen, zeichnen und speichern, Ergebnisse als Bild oder Tabelle per WhatsApp teilen und Padel-Regeln durchsuchen. Große Farbfelder zum Tippen, grüner Kopf, Hell- und Dunkelmodus. Auch: Padel-Punktezähler, Scoreboard, Turnierplaner.">
+<meta name="claude:search" content="Padel-App für das Handy: Punkte im Match zählen, Turniere als Americano, Mexicano, Team Americano oder Mixicano mit Paarungen und Tabelle leiten, Spielsituationen und Laufwege auf einem Taktikboard ansehen, zeichnen und speichern, Ergebnisse als Bild oder Tabelle per WhatsApp teilen Padel-Regeln durchsuchen, Vereinstermine mit Zu- und Absagen planen und offene Beträge je Spieler führen. Große Farbfelder zum Tippen, grüner Kopf, Hell- und Dunkelmodus. Auch: Padel-Punktezähler, Scoreboard, Turnierplaner.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -130,6 +130,13 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut
 .rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'+';font-size:22px;color:var(--mut)}.rules details[open] summary::after{content:'−'}
 .rules ul{margin:0;padding:0 14px 12px 32px}.rules li{margin:6px 0;line-height:1.45}
 .amt td:first-child{white-space:normal;overflow-wrap:anywhere}.amt small{color:var(--mut)}.pl.sel{outline:3px solid var(--acc)}.pl .gb{background:var(--a);color:#fff;font-weight:700}.pl .gb.b{background:var(--b)}.tmr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tmr>b{width:22px;color:var(--mut)}.rl{padding:0 14px 12px}.rl>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}.rl small{grid-column:1/-1;color:var(--mut)}.rl span:last-child{text-align:right}
+.segc{grid-template-columns:repeat(4,auto)}.segc button{padding:0 2px;font-size:clamp(13px,3.7vw,16px)}.gt{margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}.cal small{color:var(--mut);font-size:13px}.cal button{padding:0;min-height:42px;position:relative;background:transparent;font-weight:500}.cal button i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--acc)}.cal .td{background:var(--card);font-weight:800}.cal .on{outline:3px solid var(--acc);outline-offset:-3px}
+.evc{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;margin-top:8px}.evd{flex:0 0 46px;text-align:center;font-size:13px;font-weight:500;color:var(--mut)}.evd b{display:block;font:800 24px/1 Outfit,sans-serif;color:var(--ink)}.evt small{display:block;font-weight:400;font-size:14px;color:var(--mut)}.evt .ok{font-style:normal;color:var(--ok);font-weight:600}
+.rsp{display:grid;grid-template-columns:minmax(0,1fr) 52px 44px 60px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.rsp button{padding:0}.rsp small{color:var(--mut)}.rsp .y{background:var(--ok);color:var(--bg)}.rsp .n{background:var(--b);color:var(--bg)}.rsp .m{background:var(--acc);color:#1b0f00}
+.wasr span{flex:1}.chk input{flex:none}.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.kpi div{background:var(--card);border-radius:14px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:14px}.kpi b{font:800 26px/1.2 Outfit,sans-serif;font-variant-numeric:tabular-nums}.neg{color:var(--b)}.pos{color:var(--ok)}
+.acc{display:flex;gap:6px;align-items:center;margin-top:8px}.accn{flex:1;text-align:left}button.accn{padding:8px 14px}.accn small{display:block;font-size:14px;font-weight:500}.txr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.txr small{display:block;color:var(--mut);font-size:13px}.txr button{padding:0;font-size:20px}
+.share .wa{text-align:center;padding:0 8px}.acc select{flex:0 0 auto;width:auto;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px}.wasr button{padding:0 12px}.mtx td:first-child,.mtx th:first-child{position:sticky;left:0;background:var(--bg)}.mtx td{text-align:center;color:var(--mut)}.mtx td:first-child{text-align:left;color:var(--ink)}.mtx .y{color:var(--ok);font-weight:800}
 .rsearch{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 8px}.rsearch input{min-height:50px}mark{background:color-mix(in srgb,var(--acc) 38%,transparent);color:inherit;border-radius:3px}.src{color:var(--mut);font-size:13px;white-space:nowrap}main a:not(.wa){color:var(--a)}
 .rules li.new{list-style:none;margin-left:-18px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .rules li.new::before{content:'Neu';font:700 11px Inter,sans-serif;background:var(--acc);color:#1b0f00;border-radius:6px;padding:1px 6px;margin-right:6px}
@@ -604,6 +611,7 @@ function viewHome(){let h='';
   if(M&&!M.done)h+=`<div class="resume"><div><b>${M.mode==='match'?'Laufendes Spiel':'Laufendes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume" style="background:var(--acc);color:#1b0f00">Fortsetzen</button></div>`;
   else if(M)h+=`<div class="resume"><div><b>${M.mode==='match'?'Letztes Spiel':'Letztes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume">Ansehen</button></div>`;
   h+=`<div class="sec"><h2>Was wird gespielt?</h2></div><div class="pick">${Object.entries(PDM).map(([k,o])=>`<button data-a="go" data-v="${k}">${k==='match'?padelIcon:''}<b>${o.l}</b>${o.d}</button>`).join('')}</div>
+  <button class="hbtn" data-a="club"><b>Termine und Kassa</b><span>${(n=>n?'Nächster Termin: '+esc(fDay(n.d))+' '+esc(n.s):'Kalender, Zu- und Absagen, wer gespielt hat, offene Beträge')(evSort(C.ev.filter(e=>e.d>=today()))[0])}</span></button>
   <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP-Regeln 2026 und APU, mit Suche</span></button>
   <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen von Aufschlag bis Bajada, eigene speichern</span></button>
   <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length} von ${HMAX} gespeicherten Spielen</span></button>
@@ -633,10 +641,192 @@ function viewSetupPD(){let h=`<div class="sec"><b class="num" style="font-size:2
     <button class="cta" data-a="startam" ${P.ok?'':'disabled'}>Turnier starten</button>`}
   return h}
 
+/* ---------- Verein: Termine, Anwesenheit, Statistik, Kassa ----------
+   Alles liegt in einem Objekt C mit eindeutigen Kennungen, damit es später 1:1 auf einen Server passt.
+   set: Preise je Saison (Cent), Saisonbeginn MM-TT, noshow = Zugesagte ohne Teilnahme zahlen mit
+   mem: {id,n,off,role}  ·  ev: {id,t,d,s,e,loc,max,mode:std|split|fix,cost,fee,paid,waive:[mid],pays:[mid],resp:{mid:{r:y|m|n,ts}},was:[mid]|null,closed}
+   tx: {id,k:pay|fee|in|out,m,d,amt,note}. Beträge immer in Cent, Datum immer als JJJJ-MM-TT in Ortszeit. */
+const C=(c=>({v:1,mem:Array.isArray(c&&c.mem)?c.mem:[],ev:Array.isArray(c&&c.ev)?c.ev:[],tx:Array.isArray(c&&c.tx)?c.tx:[],set:{win:1600,som:1400,fs:'04-01',fw:'10-01',noshow:true,...(c&&c.set)}}))(LS.get('padel.club',null));
+const clubSave=()=>{try{localStorage.setItem('padel.club',JSON.stringify(C));return true}catch(e){toast('Achtung: konnte nicht gespeichert werden');return false}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&iso(dOf(s))===s;
+function dOf(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+const addDays=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return iso(d)};
+const fDay=s=>dOf(s).toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'short',year:s.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
+const eur=c=>(c<0?'−':'')+'€ '+(Math.abs(c)/100).toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* „12,50“, „1.234,50“ oder „12.5“ in Cent, sonst null */
+function cents(t){t=String(t).replace(/[€\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');if(!/^\d{1,6}(\.\d{1,2})?$/.test(t))return null;return Math.round(+t*100)}
+const memOf=id=>C.mem.find(m=>m.id===id),mName=id=>(memOf(id)||{n:'?'}).n;
+const byName=a=>[...a].sort((x,y)=>x.n.localeCompare(y.n,'de')),memAct=()=>byName(C.mem.filter(m=>!m.off));
+const evSort=a=>[...a].sort((x,y)=>(x.d+x.s).localeCompare(y.d+y.s)),evOf=id=>C.ev.find(e=>e.id===id);
+/* Zusagen nach Zeitpunkt; über der Höchstzahl beginnt die Warteliste */
+const evYes=e=>Object.entries(e.resp).filter(([id,r])=>r.r==='y'&&memOf(id)).sort((a,b)=>a[1].ts-b[1].ts).map(x=>x[0]);
+const evIn=e=>e.max?evYes(e).slice(0,e.max):evYes(e),evWait=e=>e.max?evYes(e).slice(e.max):[];
+const evWas=e=>(e.was||(e.d<=today()?evIn(e):[])).filter(memOf);
+const isSom=d=>{const m=d.slice(5),{fs,fw}=C.set;return fs<fw?m>=fs&&m<fw:m>=fs||m<fw};
+const evFee=e=>e.mode==='std'&&!e.closed?(isSom(e.d)?C.set.som:C.set.win):e.fee;
+/* zugesagt, aber nicht gespielt */
+const evMiss=e=>e.d<=today()?evIn(e).filter(i=>!evWas(e).includes(i)):[];
+/* Wer zahlt: beim Abrechnen eingefroren, damit spätere Änderungen an Preis oder Regel alte Termine nicht berühren */
+const evPays=e=>e.closed?e.pays:evWas(e).concat(C.set.noshow?evMiss(e).filter(i=>!(e.waive||[]).includes(i)):[]);
+/* Anteile je Spieler. Beim Aufteilen gehen Restcent an die ersten, die Summe stimmt immer genau. */
+function evShare(e){const w=evPays(e),o={};if(!w.length)return o;if(e.mode!=='split'){w.forEach(i=>o[i]=evFee(e));return o}
+  const q=Math.floor(e.cost/w.length),r=e.cost-q*w.length;w.forEach((i,k)=>o[i]=q+(k<r?1:0));return o}
+/* Konto eines Mitglieds: negativ = offen */
+function ledger(id){const L=C.ev.filter(e=>e.closed).map(e=>[e,evShare(e)[id]]).filter(x=>x[1]).map(([e,x])=>({d:e.d,t:e.t,amt:-x,ev:e.id}))
+  .concat(C.tx.filter(t=>t.m===id&&(t.k==='pay'||t.k==='fee')).map(t=>({d:t.d,t:t.note||(t.k==='pay'?'Zahlung':'Beitrag'),amt:t.k==='pay'?t.amt:-t.amt,tx:t.id})));
+  return L.sort((a,b)=>b.d.localeCompare(a.d))}
+const balance=id=>ledger(id).reduce((a,x)=>a+x.amt,0);
+/* Kassastand: tatsächlich geflossenes Geld */
+const cash=()=>C.tx.reduce((a,t)=>a+(t.k==='pay'||t.k==='in'?t.amt:t.k==='out'?-t.amt:0),0)-C.ev.reduce((a,e)=>a+(e.closed&&e.paid?e.cost:0),0);
+
+let CV={tab:'ev',mon:today().slice(0,7),day:null,id:null,rng:'y'},EF=null;
+const clubBack=t=>`<button data-a="cltab" data-v="${t||CV.tab}" style="margin-top:12px">← Zurück</button>`;
+const respN=e=>{const a=memAct(),n=a.filter(m=>(e.resp[m.id]||{}).r==='n').length,y=evYes(e).length,o=a.filter(m=>!e.resp[m.id]).length;return{y,n,o,m:Object.values(e.resp).filter(r=>r.r==='m').length}};
+function evCard(e){const r=respN(e),past=e.d<today();
+  return `<button class="evc" data-a="clev" data-v="${esc(e.id)}"><span class="evd"><b>${+e.d.slice(8)}</b>${dOf(e.d).toLocaleDateString('de-AT',{month:'short'})}</span><span class="evt"><b>${esc(e.t)}</b><small>${esc(dOf(e.d).toLocaleDateString('de-AT',{weekday:'short'}))} ${esc(e.s)}${e.e?'–'+esc(e.e):''}${e.loc?' · '+esc(e.loc):''}</small><small>${e.closed?'✓ abgerechnet · '+evWas(e).length+' gespielt':past?'noch nicht abgerechnet':`<i class="ok">${r.y}${e.max?'/'+e.max:''} zugesagt</i> · ${r.n} ab · ${r.o} offen`}</small></span></button>`}
+function clubEvents(){const[y,mo]=CV.mon.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,days=new Date(y,mo,0).getDate(),has={};C.ev.forEach(e=>has[e.d]=(has[e.d]||0)+1);
+  const cells=Array(off).fill('<span></span>').concat(Array.from({length:days},(_,i)=>{const d=CV.mon+'-'+p2(i+1);return `<button data-a="clday" data-v="${d}" class="${d===today()?'td ':''}${CV.day===d?'on':''}" aria-label="${esc(fDay(d))}${has[d]?', '+has[d]+' Termine':''}">${i+1}${has[d]?'<i></i>':''}</button>`}));
+  const L=evSort(C.ev.filter(e=>CV.day?e.d===CV.day:e.d.startsWith(CV.mon))),todo=evSort(C.ev.filter(e=>!e.closed&&e.d<today()&&!e.d.startsWith(CV.mon)));
+  return `<div class="step"><button data-a="clmon" data-v="-1" aria-label="Vorheriger Monat">‹</button><b>${first.toLocaleDateString('de-AT',{month:'long',year:'numeric'})}</b><button data-a="clmon" data-v="1" aria-label="Nächster Monat">›</button></div>
+  <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<small>${d}</small>`).join('')}${cells.join('')}</div>
+  <button class="cta" data-a="clnew">Termin anlegen${CV.day?' am '+esc(fDay(CV.day)):''}</button>
+  <div class="sec"><h2>${CV.day?esc(fDay(CV.day)):'Termine im Monat'}</h2>${L.map(evCard).join('')||'<p class="hint">Keine Termine.</p>'}</div>
+  ${todo.length&&!CV.day?`<div class="sec"><h2>Noch abzurechnen</h2>${todo.map(evCard).join('')}</div>`:''}`}
+const formOf=e=>({id:e.id,t:e.t,d:e.d,s:e.s,e:e.e,loc:e.loc,max:e.max?String(e.max):'',mode:e.mode,cost:e.cost?eur(e.cost).slice(2):'',fee:e.fee?eur(e.fee).slice(2):'',rep:'1'});
+function clubForm(){const f=EF,inp=(k,l,x)=>`<label><span class="lbl">${l}</span><input id="ef_${k}" data-ef="${k}" value="${esc(f[k])}" ${x||''}></label>`;
+  return clubBack()+`<div class="sec"><h2>${f.id?'Termin bearbeiten':'Neuer Termin'}</h2>${inp('t','Bezeichnung','maxlength="40"')}
+  <div class="grid2 gt">${inp('d','Datum','type="date"')}${inp('loc','Ort oder Platz','maxlength="40"')}${inp('s','Beginn','type="time"')}${inp('e','Ende','type="time"')}
+  ${inp('max','Höchstzahl Spieler (optional)','inputmode="numeric" maxlength="3"')}${f.id?'':inp('rep','Wöchentlich, Anzahl Termine','inputmode="numeric" maxlength="2"')}</div></div>
+  <div class="sec"><h2>Kosten</h2>${chips('clmode',{std:{l:'Saisonpreis',d:`Sommer ${eur(C.set.som)}, Winter ${eur(C.set.win)} pro Person`},split:{l:'Aufteilen',d:'Platzkosten durch alle, die zahlen'},fix:{l:'Eigener Betrag',d:'nur für diesen Termin, pro Person'}},f.mode)}
+  <div class="grid2 gt">${inp('cost','Platzkosten gesamt (€)'+(f.mode==='split'?'':', optional'),'inputmode="decimal" maxlength="10" placeholder="0,00"')}${f.mode==='fix'?inp('fee','Betrag pro Person (€)','inputmode="decimal" maxlength="10" placeholder="0,00"'):''}</div></div>
+  <button class="cta" data-a="clsave">Speichern</button>`}
+function clubEvent(){const e=evOf(CV.id);if(!e)return clubEvents();const past=e.d<=today(),was=evWas(e),sh=evShare(e),miss=evMiss(e),wait=evWait(e),ms=byName(C.mem.filter(m=>!m.off||e.resp[m.id]||was.includes(m.id)));
+  let h=clubBack('ev')+`<div class="sec"><b class="num" style="font-size:24px">${esc(e.t)}</b><p class="hint">${esc(fDay(e.d))} ${esc(e.s)}${e.e?'–'+esc(e.e):''}${e.loc?' · '+esc(e.loc):''}</p><p class="hint">${evPrice(e)}${e.cost?' · Platzkosten '+eur(e.cost):''}${e.max?' · höchstens '+e.max+' Spieler':''}</p></div>`;
+  if(!C.mem.length)return h+'<p class="hint">Lege zuerst unter „Mitglieder“ Personen an.</p>'+evTools(e);
+  if(!e.closed)h+=`<div class="sec"><h2>Zu- und Absagen (${evYes(e).length} zugesagt${wait.length?', davon '+wait.length+' auf Warteliste':''})</h2>${ms.map(m=>{const r=(e.resp[m.id]||{}).r;return `<div class="rsp"><span>${esc(m.n)}${wait.includes(m.id)?' <small>Warteliste</small>':''}</span>${[['y','Ja'],['m','?'],['n','Nein']].map(([k,l])=>`<button class="${r===k?'on '+k:''}" data-a="clresp" data-i="${esc(m.id)}" data-v="${k}" aria-label="${esc(m.n)}: ${l}" aria-pressed="${r===k}">${l}</button>`).join('')}</div>`}).join('')}</div>`;
+  if(past){h+=`<div class="sec"><h2>${e.closed?'Abgerechnet':'Wer hat gespielt?'} (${was.length})</h2>${(e.closed?ms.filter(m=>was.includes(m.id)||e.pays.includes(m.id)):ms).map(m=>`<label class="chk wasr"><input type="checkbox" data-was="${esc(m.id)}" ${was.includes(m.id)?'checked':''} ${e.closed?'disabled':''}><span>${esc(m.n)}${miss.includes(m.id)?' <small class="hint">gefehlt</small>':''}</span><b>${sh[m.id]!=null?eur(sh[m.id]):''}</b>${miss.includes(m.id)&&!e.closed&&C.set.noshow?`<button data-a="clwaive" data-v="${esc(m.id)}">${sh[m.id]!=null?'Erlassen':'Zahlt doch'}</button>`:''}</label>`).join('')}`;
+    if(!e.closed)h+=`<label class="chk"><input type="checkbox" data-paid="1" ${e.paid?'checked':''}> Platzkosten wurden aus der Kassa bezahlt</label><button class="cta" data-a="clclose" ${evPays(e).length?'':'disabled'}>Abrechnen</button><p class="hint">Die Beträge werden den Spielern als offen gebucht.</p>`;
+    else h+=`<p class="hint">Summe ${eur(Object.values(sh).reduce((a,b)=>a+b,0))}${e.cost?e.paid?' · Platzkosten aus der Kassa bezahlt':' · Platzkosten nicht aus der Kassa bezahlt':''}</p><button data-a="clopen" style="margin-top:10px">Abrechnung wieder öffnen</button>`;
+    h+='</div>'}
+  return h+evTools(e)}
+const evPrice=e=>e.mode==='split'?'Platzkosten werden aufgeteilt':eur(evFee(e))+' pro Person'+(e.mode==='std'?isSom(e.d)?' (Sommer)':' (Winter)':'');
+function evText(e){const L=[`*${e.t}*`,`${fDay(e.d)} ${e.s}${e.e?'–'+e.e:''}${e.loc?' · '+e.loc:''}`,evPrice(e),''],yes=evIn(e),w=evWait(e),o=memAct().filter(m=>!e.resp[m.id]);
+  L.push(`Zugesagt (${yes.length}${e.max?'/'+e.max:''}): ${yes.map(mName).join(', ')||'–'}`);if(w.length)L.push('Warteliste: '+w.map(mName).join(', '));if(o.length)L.push('Noch offen: '+o.map(m=>m.n).join(', '),'','Bitte zu- oder absagen.');return L.join('\n')}
+const waBtn=(t,l)=>`<a class="wa" href="${esc(waHref(t))}" target="_blank" rel="noopener noreferrer">${l}</a>`;
+const evTools=e=>`<div class="sec"><h2>Mehr</h2><div class="share">${e.closed?'':waBtn(evText(e),'WhatsApp-Info')}<button data-a="cltour" ${(evWas(e).length||evIn(e).length)>=4?'':'disabled'}>Turnier starten</button>${e.closed?'':'<button data-a="cledit">Bearbeiten</button>'}<button data-a="clcopy">In einer Woche erneut</button><button data-a="cldel">Löschen</button></div></div>`;
+/* Statistik */
+const rngFrom=()=>CV.rng==='y'?today().slice(0,4)+'-01-01':CV.rng==='q'?addDays(today(),-90):'0000-00-00';
+function clubStat(){const from=rngFrom(),E=evSort(C.ev.filter(e=>e.d<=today()&&e.d>=from&&(e.closed||e.was)));
+  const R=byName(C.mem).map(m=>{const W=E.filter(e=>evWas(e).includes(m.id));return{m,n:W.length,last:W.length?W[W.length-1].d:'',no:E.filter(e=>evIn(e).includes(m.id)&&!evWas(e).includes(m.id)).length}}).filter(r=>!r.m.off||r.n).sort((a,b)=>b.n-a.n);
+  return `<div class="chips" style="margin-top:14px">${[['q','90 Tage'],['y','Dieses Jahr'],['a','Gesamt']].map(([k,l])=>`<button class="chip ${CV.rng===k?'on':''}" data-a="clrng" data-v="${k}">${l}</button>`).join('')}</div>
+  ${E.length&&R.length?`<div class="sec"><h2>Teilnahme (${E.length} ${E.length===1?'Termin':'Termine'})</h2><div class="scroll"><table class="amt"><thead><tr><th>Spieler</th><th>Gespielt</th><th>Quote</th><th>Gefehlt</th><th>Zuletzt</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.m.n)}</td><td><b>${r.n}</b></td><td>${Math.round(100*r.n/E.length)} %</td><td>${r.no}</td><td>${r.last?esc(dOf(r.last).toLocaleDateString('de-AT',{day:'numeric',month:'numeric',year:'2-digit'})):'–'}</td></tr>`).join('')}</tbody></table></div><p class="hint">Gefehlt = zugesagt, aber nicht gespielt</p></div>
+  <div class="sec"><h2>Wer hat wann gespielt</h2><div class="scroll"><table class="mtx"><thead><tr><th>Spieler</th>${[...E].reverse().map(e=>`<th>${+e.d.slice(8)}.${+e.d.slice(5,7)}.</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.m.n)}</td>${[...E].reverse().map(e=>evWas(e).includes(r.m.id)?'<td class="y">✓</td>':'<td>·</td>').join('')}</tr>`).join('')}</tbody></table></div></div>
+  <button style="width:100%;margin-top:12px" data-a="clcsvs">Als CSV kopieren</button>`:'<p class="hint" style="margin-top:14px">Noch keine Daten. Sobald du bei einem vergangenen Termin die Anwesenheit bestätigst, erscheint er hier.</p>'}`}
+/* Kassa */
+function clubCash(){const R=byName(C.mem).map(m=>({m,b:balance(m.id)})).filter(r=>!r.m.off||r.b).sort((a,b)=>a.b-b.b),open=R.filter(r=>r.b<0),sum=-open.reduce((a,r)=>a+r.b,0);
+  const other=C.tx.filter(t=>t.k==='in'||t.k==='out').sort((a,b)=>b.d.localeCompare(a.d));
+  return `<div class="kpi"><div><small>Kassastand</small><b>${eur(cash())}</b></div><div><small>Offen von Spielern</small><b class="${sum?'neg':''}">${eur(sum)}</b></div></div>
+  <div class="sec"><h2>Konten der Spieler</h2>${R.map(r=>`<div class="acc"><button class="accn" data-a="clmem" data-v="${esc(r.m.id)}"><b>${esc(r.m.n)}</b><small class="${r.b<0?'neg':'pos'}">${r.b<0?eur(-r.b)+' offen':r.b>0?eur(r.b)+' Guthaben':'ausgeglichen'}</small></button><button data-a="clpay" data-v="${esc(r.m.id)}">Zahlung</button></div>`).join('')||'<p class="hint">Noch keine Mitglieder.</p>'}</div>
+  <div class="sec"><h2>Preise und Regeln</h2><p class="hint">Sommer ${eur(C.set.som)} ab ${fMD(C.set.fs)} · Winter ${eur(C.set.win)} ab ${fMD(C.set.fw)}, je Spieler und Termin</p><label class="chk"><input type="checkbox" data-noshow="1" ${C.set.noshow?'checked':''}> Wer zusagt und nicht kommt, zahlt trotzdem</label><button style="margin-top:8px" data-a="clset">Preise ändern</button></div>
+  <div class="sec"><h2>Buchen</h2><div class="share"><button data-a="clfee" ${memAct().length?'':'disabled'}>Beitrag für alle</button><button data-a="clio" data-v="out">Ausgabe</button><button data-a="clio" data-v="in">Sonstige Einnahme</button>${open.length?waBtn('*Offene Beträge Padel*\n'+open.map(r=>r.m.n+': '+eur(-r.b)).join('\n'),'Offene per WhatsApp'):''}<button data-a="clcsvk">CSV kopieren</button></div></div>
+  ${other.length?`<div class="sec"><h2>Sonstige Buchungen</h2>${other.map(t=>txRow({d:t.d,t:t.note||(t.k==='in'?'Einnahme':'Ausgabe'),amt:t.k==='in'?t.amt:-t.amt,tx:t.id})).join('')}</div>`:''}`}
+const fMD=m=>+m.slice(3)+'.'+ +m.slice(0,2)+'.';
+const txRow=x=>`<div class="txr"><span><b>${esc(x.t)}</b><small>${esc(fDay(x.d))}</small></span><b class="${x.amt<0?'neg':'pos'}">${x.amt>0?'+':''}${eur(x.amt)}</b>${x.tx?`<button data-a="cltxd" data-v="${esc(x.tx)}" aria-label="Buchung löschen">×</button>`:`<button data-a="clev" data-v="${esc(x.ev)}" aria-label="Termin öffnen">›</button>`}</div>`;
+function clubMember(){const m=memOf(CV.id);if(!m)return clubCash();const L=ledger(m.id),b=balance(m.id);
+  return clubBack('cash')+`<div class="sec"><b class="num" style="font-size:24px">${esc(m.n)}</b><p class="hint">${b<0?eur(-b)+' offen':b>0?eur(b)+' Guthaben':'Konto ausgeglichen'}</p></div>
+  <div class="share" style="margin-top:12px"><button data-a="clpay" data-v="${esc(m.id)}" class="shp">Zahlung buchen</button><button data-a="clfee" data-v="${esc(m.id)}">Beitrag buchen</button></div>
+  <div class="sec"><h2>Buchungen</h2>${L.map(txRow).join('')||'<p class="hint">Noch keine Buchungen.</p>'}</div>`}
+/* Mitglieder und Sicherung */
+const CROLES={mem:'Mitglied',cash:'Kassier',admin:'Admin'};
+function clubMembers(){const A=memAct(),off=byName(C.mem.filter(m=>m.off));
+  return `<div class="sec"><h2>Mitglieder (${A.length})</h2><div class="row"><input id="clnm" placeholder="Name" maxlength="30" aria-label="Name"><button data-a="cladd" style="flex:0 0 auto">Hinzufügen</button></div>
+  ${A.map(m=>`<div class="acc"><button class="accn" data-a="clren" data-v="${esc(m.id)}" aria-label="${esc(m.n)} umbenennen"><b>${esc(m.n)}</b></button><select data-role="${esc(m.id)}" aria-label="Rolle von ${esc(m.n)}">${Object.entries(CROLES).map(([k,l])=>`<option value="${k}" ${(m.role||'mem')===k?'selected':''}>${l}</option>`).join('')}</select><button data-a="clrem" data-v="${esc(m.id)}" aria-label="${esc(m.n)} entfernen">×</button></div>`).join('')}
+  ${A.length?'<p class="hint" style="margin-top:10px">Namen antippen zum Umbenennen. Vorgesehen: Admin darf alles, Kassier verwaltet die Kassa, Mitglied sagt zu und ab. Die Rollen sperren noch nichts, das geht erst mit gemeinsamer Anmeldung.</p>':''}
+  ${sp.pl.some(n=>!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))?'<button style="margin-top:10px" data-a="climp">Namen aus der Turnierliste übernehmen</button>':''}</div>
+  ${off.length?`<div class="sec"><h2>Ausgetreten</h2>${off.map(m=>`<div class="acc"><span class="accn">${esc(m.n)}</span><button data-a="clback" data-v="${esc(m.id)}">Reaktivieren</button></div>`).join('')}</div>`:''}
+  <div class="sec"><h2>Datensicherung</h2><p class="hint">Termine und Kassa liegen nur auf diesem Gerät. Sichere sie regelmäßig.</p><div class="share" style="margin-top:8px"><button data-a="clbak">Sicherung erstellen</button><button data-a="clres">Wiederherstellen</button></div><input type="file" id="clfile" accept=".json,application/json" hidden></div>`}
+function viewClub(){if(CV.tab==='form'&&EF)return clubForm();if(CV.tab==='one')return clubEvent();if(CV.tab==='mem1')return clubMember();
+  return `<div class="seg segc">${[['ev','Termine'],['stat','Statistik'],['cash','Kassa'],['mem','Mitglieder']].map(([k,l])=>`<button class="${CV.tab===k?'on':''}" data-a="cltab" data-v="${k}">${l}</button>`).join('')}</div>`+({stat:clubStat,cash:clubCash,mem:clubMembers}[CV.tab]||clubEvents)()}
+const csvC=v=>{v=String(v??'').replace(/[;\r\n]/g,',');return /^[=+@\t-]/.test(v)&&!/^-?\d+(,\d+)?$/.test(v)?"'"+v:v},csvE=c=>(c/100).toFixed(2).replace('.',',');
+/* Buchungsdialog: Betrag, Datum, Text */
+function askTx(title,def,note,ok){const st={amt:def,d:today(),note};
+  dlg(`<p><b>${esc(title)}</b></p><label><span class="lbl">Betrag (€)</span><input id="tx_amt" inputmode="decimal" maxlength="10" value="${esc(def)}" placeholder="0,00"></label><label><span class="lbl">Datum</span><input id="tx_d" type="date" value="${st.d}"></label><label><span class="lbl">Text</span><input id="tx_note" maxlength="40" value="${esc(note)}"></label><p></p>`,[{t:'Abbrechen'},{t:'Buchen',p:1,f:()=>{const c=cents(st.amt);if(!c||!isDay(st.d)){toast(c?'Datum fehlt':'Bitte einen gültigen Betrag eingeben');askTx(title,st.amt,st.note,ok);return}ok(c,st.d,st.note.trim());clubSave();toast('Gebucht: '+eur(c));render()}}]);
+  ['amt','d','note'].forEach(k=>document.getElementById('tx_'+k).oninput=e=>{st[k]=e.target.value})}
+/* Tag.Monat, z. B. 1.4. */
+function md(t){const m=/^\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*$/.exec(t);if(!m)return null;const r=p2(+m[2])+'-'+p2(+m[1]);return isDay('2027-'+r)?r:null}
+function askPrices(st){st=st||{som:eur(C.set.som).slice(2),win:eur(C.set.win).slice(2),fs:fMD(C.set.fs),fw:fMD(C.set.fw)};
+  const i=(k,l,m)=>`<label><span class="lbl">${l}</span><input id="pr_${k}" inputmode="${m}" maxlength="8" value="${esc(st[k])}"></label>`;
+  dlg(`<p><b>Preise je Spieler und Termin</b><br>Gilt für alle Termine mit Saisonpreis, die noch nicht abgerechnet sind.</p><div class="grid2">${i('som','Sommer (€)','decimal')}${i('fs','Sommer ab','text')}${i('win','Winter (€)','decimal')}${i('fw','Winter ab','text')}</div><p></p>`,[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{const n={som:cents(st.som),win:cents(st.win),fs:md(st.fs),fw:md(st.fw)};if(n.som==null||n.win==null||!n.fs||!n.fw||n.fs===n.fw){toast('Beträge als 16,00 und Tage als 1.4. eingeben');askPrices(st);return}Object.assign(C.set,n);clubSave();toast('Preise gespeichert');render()}}]);
+  Object.keys(st).forEach(k=>document.getElementById('pr_'+k).oninput=e=>{st[k]=e.target.value})}
+const confirmDlg=(q,l,f)=>dlg(`<p><b>${q}</b></p>`,[{t:'Abbrechen'},{t:l,p:1,f:()=>{f();clubSave();render()}}]);
+const goClub=(tab,id)=>{CV.tab=tab;if(id!==undefined)CV.id=id;view='club';window.scrollTo(0,0)};
+function saveForm(){const f=EF,t=f.t.trim(),cost=f.cost.trim()?cents(f.cost):0,fee=f.mode==='fix'?cents(f.fee):0,max=f.max.trim()?clampInt(f.max,1,200,0):0,rep=f.id?1:clampInt(f.rep,1,30,1);
+  if(!t){toast('Bezeichnung fehlt');return false}if(!isDay(f.d)||!f.s){toast('Datum und Beginn fehlen');return false}if(f.mode==='split'&&cost===0){toast('Zum Aufteilen fehlen die Platzkosten');return false}if(cost==null||fee==null){toast('Betrag bitte als 12,50 eingeben');return false}
+  const base={t,s:f.s,e:f.e,loc:f.loc.trim(),max,mode:f.mode,cost,fee};let id=f.id;
+  if(id)Object.assign(evOf(id),base,{d:f.d});else for(let i=0;i<rep;i++){const e={id:uid(),d:addDays(f.d,7*i),...base,paid:true,resp:{},was:null,waive:[],pays:[],closed:false};C.ev.push(e);if(!i)id=e.id}
+  clubSave();EF=null;CV.mon=f.d.slice(0,7);CV.day=null;toast(rep>1?rep+' Termine angelegt':'Gespeichert');goClub('one',id);return true}
+/* Liefert true = neu zeichnen, false = nichts tun, undefined = nicht zuständig */
+function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
+  case'club':goClub(['form','one','mem1'].includes(CV.tab)?'ev':CV.tab);return true;
+  case'cltab':EF=null;goClub(v);return true;
+  case'clmon':{const[y,m]=CV.mon.split('-').map(Number);CV.mon=iso(new Date(y,m-1+(+v),1)).slice(0,7);CV.day=null;return true}
+  case'clday':CV.day=CV.day===v?null:v;return true;
+  case'clnew':{const l=evSort(C.ev).pop();EF={id:null,t:l?l.t:'Padel',d:CV.day||(CV.mon===today().slice(0,7)?today():CV.mon+'-01'),s:l?l.s:'18:00',e:l?l.e:'20:00',loc:l?l.loc:'',max:l&&l.max?String(l.max):'',mode:l?l.mode:'std',cost:l&&l.cost?eur(l.cost).slice(2):'',fee:l&&l.fee?eur(l.fee).slice(2):'',rep:'1'};goClub('form');return true}
+  case'clmode':if(EF)EF.mode=['fix','split'].includes(v)?v:'std';return true;
+  case'clsave':return saveForm();
+  case'clev':goClub('one',v);return true;
+  case'cledit':EF=formOf(e);goClub('form');return true;
+  case'clresp':{const i=b.dataset.i;if((e.resp[i]||{}).r===v)delete e.resp[i];else e.resp[i]={r:v,ts:Date.now()};clubSave();return true}
+  case'clclose':e.fee=evFee(e);e.pays=evPays(e);e.was=evWas(e);e.closed=true;clubSave();toast('Abgerechnet');return true;
+  case'clwaive':{const w=new Set(e.waive||[]);w.has(v)?w.delete(v):w.add(v);e.waive=[...w];clubSave();return true}
+  case'clopen':confirmDlg('Abrechnung wieder öffnen? Die Beträge verschwinden bis zur neuen Abrechnung aus den Konten.','Öffnen',()=>{e.closed=false});return false;
+  case'clcopy':{const n={...JSON.parse(JSON.stringify(e)),id:uid(),d:addDays(e.d,7),resp:{},was:null,waive:[],pays:[],closed:false,paid:true};C.ev.push(n);clubSave();CV.mon=n.d.slice(0,7);toast('Angelegt: '+fDay(n.d));goClub('one',n.id);return true}
+  case'cldel':confirmDlg('Termin löschen?'+(e.closed?' Die Abrechnung wird aus allen Konten entfernt.':''),'Löschen',()=>{C.ev=C.ev.filter(x=>x!==e);CV.tab='ev'});return false;
+  case'cltour':{const ids=evWas(e).length?evWas(e):evIn(e),go=()=>{sp.pl=ids.slice(0,24).map(i=>cutTo(mName(i),20));sp.courts=0;sp.rounds=0;SWP=null;LS.set('padel.players',sp.pl);view='home';render();toast(sp.pl.length+' Spieler übernommen, jetzt Turnierart wählen')};
+    if(sp.pl.length)dlg('<p><b>Turnierliste ersetzen?</b><br>Die bisherige Spielerliste für Turniere wird durch die Teilnehmer dieses Termins ersetzt.</p>',[{t:'Abbrechen'},{t:'Ersetzen',p:1,f:go}]);else go();return false}
+  case'clrng':CV.rng=v;return true;
+  case'clset':askPrices();return false;
+  case'clmem':goClub('mem1',v);return true;
+  case'clpay':{const o=-balance(v);askTx('Zahlung von '+mName(v),o>0?eur(o).slice(2):'','Zahlung',(c,d,n)=>C.tx.push({id:uid(),k:'pay',m:v,d,amt:c,note:n}));return false}
+  case'clfee':{const T=v?[memOf(v)]:memAct();askTx(v?'Beitrag für '+T[0].n:'Beitrag für alle '+T.length+' Mitglieder','',v?'Beitrag':'Mitgliedsbeitrag',(c,d,n)=>T.forEach(m=>C.tx.push({id:uid(),k:'fee',m:m.id,d,amt:c,note:n})));return false}
+  case'clio':askTx(v==='in'?'Sonstige Einnahme':'Ausgabe','','',(c,d,n)=>C.tx.push({id:uid(),k:v==='in'?'in':'out',d,amt:c,note:n}));return false;
+  case'cltxd':{const t=C.tx.find(x=>x.id===v);if(!t)return false;confirmDlg('Buchung über '+eur(t.amt)+' löschen?','Löschen',()=>{C.tx=C.tx.filter(x=>x!==t)});return false}
+  case'cladd':{const i=document.getElementById('clnm'),n=i.value.trim();if(!n){i.focus();return false}if(C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase())){toast('Name existiert bereits');return false}
+    C.mem.push({id:uid(),n});clubSave();render();document.getElementById('clnm').focus();return false}
+  case'climp':sp.pl.forEach(n=>{if(!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))C.mem.push({id:uid(),n})});clubSave();return true;
+  case'clren':{const m=memOf(v);let n=m.n;dlg(`<p><b>Umbenennen</b></p><p><input id="clrn" maxlength="30" value="${esc(n)}" aria-label="Name"></p>`,[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{n=n.trim();if(!n||C.mem.some(x=>x!==m&&x.n.toLowerCase()===n.toLowerCase())){toast('Name fehlt oder existiert bereits');return}m.n=n;clubSave();render()}}]);document.getElementById('clrn').oninput=x=>{n=x.target.value};return false}
+  case'clrem':{const m=memOf(v),used=C.tx.some(t=>t.m===v)||C.ev.some(x=>x.resp[v]||(x.was||[]).includes(v)),bal=balance(v);
+    confirmDlg(esc(m.n)+' entfernen?'+(used?' Bisherige Termine und Buchungen bleiben erhalten.':'')+(bal?' Konto: '+eur(bal)+'.':''),'Entfernen',()=>{if(used)m.off=true;else C.mem=C.mem.filter(x=>x!==m)});return false}
+  case'clback':delete memOf(v).off;clubSave();return true;
+  case'clcsvs':{const E=evSort(C.ev.filter(x=>x.d<=today()&&x.d>=rngFrom()&&(x.closed||x.was)));copyText(['Datum;Termin;Spieler;Zugesagt;Gespielt;Betrag',...E.flatMap(x=>{const s=evShare(x),w=evWas(x);return byName(C.mem).filter(m=>w.includes(m.id)||evIn(x).includes(m.id)).map(m=>[x.d,csvC(x.t),csvC(m.n),evIn(x).includes(m.id)?'ja':'nein',w.includes(m.id)?'ja':'nein',x.closed?csvE(s[m.id]||0):''].join(';'))})].join('\n'));return false}
+  case'clcsvk':{const L=byName(C.mem).flatMap(m=>ledger(m.id).map(x=>[x.d,csvC(m.n),csvC(x.t),x.ev?'Spielkosten':x.amt>0?'Zahlung':'Beitrag',csvE(x.amt)])).concat(C.tx.filter(t=>t.k==='in'||t.k==='out').map(t=>[t.d,'',csvC(t.note),t.k==='in'?'Einnahme':'Ausgabe',csvE(t.k==='in'?t.amt:-t.amt)]),C.ev.filter(x=>x.closed&&x.paid&&x.cost).map(x=>[x.d,'',csvC(x.t),'Platzkosten',csvE(-x.cost)])).sort((p,q)=>p[0].localeCompare(q[0]));
+    copyText(['Datum;Spieler;Text;Art;Betrag',...L.map(x=>x.join(';'))].join('\n'));return false}
+  case'clbak':{const t=JSON.stringify({app:'padel-verein',ts:new Date().toISOString(),club:C},null,1),n='padel-verein-'+today()+'.json';
+    if(DL)DL.save({filename:n,data:t}).then(()=>toast('Sicherung gespeichert'),x=>{if(x&&x.code==='declined')toast('Nicht gespeichert');else copyText(t)});
+    else if(!window.claude&&!NATIVE){const l=document.createElement('a'),o=URL.createObjectURL(new Blob([t],{type:'application/json'}));l.href=o;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(o),5000)}else copyText(t);return false}
+  case'clres':document.getElementById('clfile').click();return false}}
+/* Sicherung streng prüfen, bevor sie vorhandene Daten ersetzt */
+function clubCheck(o){const c=o&&o.app==='padel-verein'&&o.club,str=(x,n)=>typeof x==='string'&&x.length<=n,int=x=>Number.isInteger(x)&&x>=0&&x<1e9;if(!c||![c.mem,c.ev,c.tx].every(Array.isArray))return null;
+  const ids=new Set(c.mem.map(m=>m&&m.id));
+  const ok=c.mem.every(m=>m&&str(m.id,40)&&str(m.n,40)&&(m.role===undefined||Object.keys(CROLES).includes(m.role)))&&c.ev.every(e=>e&&str(e.id,40)&&str(e.t,60)&&isDay(e.d)&&str(e.s,5)&&str(e.e,5)&&str(e.loc,60)&&int(e.max)&&int(e.cost)&&int(e.fee)&&['std','split','fix'].includes(e.mode)&&e.resp&&typeof e.resp==='object'&&Object.values(e.resp).every(r=>r&&['y','m','n'].includes(r.r))&&(e.was===null||Array.isArray(e.was)&&e.was.every(i=>ids.has(i)))&&[e.waive,e.pays].every(l=>Array.isArray(l)&&l.every(i=>ids.has(i))))&&c.tx.every(t=>t&&str(t.id,40)&&['pay','fee','in','out'].includes(t.k)&&isDay(t.d)&&int(t.amt)&&str(t.note,60)&&(t.k==='in'||t.k==='out'||ids.has(t.m)));
+  const t=c.set,okS=t&&int(t.win)&&int(t.som)&&[t.fs,t.fw].every(x=>str(x,5)&&isDay('2027-'+x))&&typeof t.noshow==='boolean';
+  return ok&&okS?c:null}
+document.addEventListener('change',async x=>{const el=x.target,e=evOf(CV.id);
+  if(el.dataset.was&&e){const w=new Set(evWas(e));el.checked?w.add(el.dataset.was):w.delete(el.dataset.was);e.was=[...w];clubSave();render();return}
+  if(el.dataset.noshow){C.set.noshow=el.checked;clubSave();render();return}
+  if(el.dataset.role){memOf(el.dataset.role).role=el.value;clubSave();return}
+  if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}
+  if(el.id==='clfile'&&el.files[0]){let c=null;try{c=clubCheck(JSON.parse(await el.files[0].text()))}catch(_){}el.value='';if(!c){toast('Das ist keine gültige Sicherung');return}
+    confirmDlg(`Sicherung einspielen? ${c.mem.length} Mitglieder, ${c.ev.length} Termine und ${c.tx.length} Buchungen ersetzen die jetzigen Daten.`,'Ersetzen',()=>{C.mem=c.mem;C.ev=c.ev;C.tx=c.tx;C.set=c.set;toast('Sicherung eingespielt')})}});
+document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF)EF[k]=x.target.value});
+
 /* ---------- Render ---------- */
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
+  else if(view==='club')h=viewClub();
   else if(M){h=M.mode==='match'?viewPD():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
@@ -648,6 +838,7 @@ function render(){document.getElementById('homeBtn').hidden=view==='home';let h=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,t=+b.dataset.t;
   if(view==='old'&&!['home','hist','shimg','shtxt','amcsv'].includes(a))return;
   const CM=view==='old'?RO:M;
+  {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
   switch(a){
   case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
   case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
@@ -716,16 +907,17 @@ document.addEventListener('change',e=>{const el=e.target;
   if(f==='stb'){sp.stb=el.checked;return}
   const lim={courts:[1,6,1],rounds:[1,40,3]}[f];if(!lim)return;
   sp[f]=clampInt(el.value,lim[0],lim[1],lim[2]);el.value=sp[f];if(f==='courts'){sp.rounds=0;render()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='clnm')document.querySelector('[data-a=cladd]').click();if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='play')wake()});
 window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.innerHTML='';return true}
   if(view==='play'&&M&&M.ann){M.ann=null;render();return true}
+  if(view==='club'&&['form','one','mem1'].includes(CV.tab)){EF=null;goClub(CV.tab==='mem1'?'cash':'ev');render();return true}
   if(view==='old'){view='hist';RO=null;render();return true}
   if(view!=='home'){view='home';render();window.scrollTo(0,0);return true}return false};
 if(M&&!M.done)view='play';
 render();
 /* Claude-Artefakt: Eingaben im Setup über ein Neuladen nach einer neuen Version retten */
-try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(()=>({sp,view,rq}));hot.ready&&hot.ready(d=>{if(d&&d.sp&&d.view==='spd'){Object.assign(sp,d.sp);view='spd';render()}else if(d&&d.view==='rules'){rq=String(d.rq||'');view='rules';render()}})}}catch(_){}
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(()=>({sp,view,rq,EF,CV}));hot.ready&&hot.ready(d=>{if(d&&d.sp&&d.view==='spd'){Object.assign(sp,d.sp);view='spd';render()}else if(d&&d.view==='rules'){rq=String(d.rq||'');view='rules';render()}else if(d&&d.view==='club'&&d.CV){CV=d.CV;EF=d.EF;view='club';render()}})}}catch(_){}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 }
 </script>

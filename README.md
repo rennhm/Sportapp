@@ -11,6 +11,8 @@ Mixicano: Partner immer aus Gruppe A und B
 Zusatzrunden nach Tabelle, seltenen Paarungen, Zufall oder als Wiederholung; eigene Platznummern
 Taktikboard: 15 Situationen von Aufschlag bis Bajada, Laufwege zeichnen, eigene Situationen speichern
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
+Termine: Kalender, Zu- und Absagen mit Warteliste, Anwesenheit und Teilnahmestatistik
+Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen, Datensicherung
 Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
 Rückgängig, Verlauf mit bis zu 30 Spielen, Hell- und Dunkelmodus
 
