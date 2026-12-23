@@ -1,7 +1,7 @@
-// Offline-Cache für die Web-Version. __BUILD__ wird beim Veröffentlichen ersetzt.
+// Offline-Cache. Die Seite selbst kommt immer zuerst aus dem Netz. Nach Änderungen an Icons oder Manifest die Nummer erhöhen.
 // Alle Apps unter github.io teilen sich den Cache-Speicher: nur Caches mit eigenem Präfix anfassen.
 const PREFIX = 'padel-';
-const CACHE = PREFIX + '__BUILD__';
+const CACHE = PREFIX + 'v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
