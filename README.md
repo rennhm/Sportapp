@@ -26,7 +26,9 @@ Voraussetzung: Android 8.0 oder neuer.
 
 iPhone
 
-Die APK läuft nicht auf iOS. Die enthaltene Web-App (app/src/main/assets/index.html) kann über einen HTTPS-Webspace (z. B. GitHub Pages) bereitgestellt und in Safari über Teilen → Zum Home-Bildschirm installiert werden.
+Die APK läuft nicht auf iOS. Dafür gibt es die Web-Version unter https://rennhm.github.io/Sportapp/. Sie läuft auch auf Android und offline und lässt sich in Safari über Teilen → Zum Home-Bildschirm installieren.
+
+Veröffentlicht wird sie bei jedem Push auf main durch den Workflow „Web-Version veröffentlichen“ (Settings → Pages → Source: GitHub Actions). Daten bleiben im jeweiligen Browser.
 
 APK bauen
 
