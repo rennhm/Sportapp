@@ -3,17 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d3b66">
-<title>Punktezähler</title>
+<meta name="theme-color" content="#0d5c47">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Padel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Padel</title>
+<meta name="claude:search" content="Padel-App für das Handy: Punkte im Match zählen, Americano- und Mexicano-Turniere mit Paarungen und Tabelle leiten, Spielsituationen und Laufwege auf einem Taktikboard ansehen, zeichnen und speichern, Ergebnisse als Bild oder Tabelle per WhatsApp teilen und Padel-Regeln durchsuchen. Große Farbfelder zum Tippen, grüner Kopf, Hell- und Dunkelmodus. Auch: Padel-Punktezähler, Scoreboard, Turnierplaner.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sachlich, schnell, am Spielfeldrand mit einer Hand bedienbar
-   IDEA: Anzeigetafel in der Halle – zwei große Farbfelder, darunter der Scoutingbogen
+   IDEA: Anzeigetafel am Platz – zwei große Farbfelder
    PICTURE: die Tafel selbst: riesige Ziffern, tippen = Punkt
-   COLOUR/TYPE: Hallenblau #0d3b66, Team A Blau, Team B Orange; Outfit Ziffern, Inter Text
+   COLOUR/TYPE: Platzgrün #0d5c47, Team A Blau, Team B Orange; Outfit Ziffern, Inter Text
    LAYOUT: eine Spalte, max 720px, Daumenzone unten */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--mut:light-dark(#5b6b80,#93a6bf);--card:light-dark(#eef3f9,#13233a);--line:light-dark(#d6e0ec,#243953);--hall:#0d3b66;--a:light-dark(#1f6fd1,#4d9bff);--b:light-dark(#d9481f,#ff8358);--acc:#ff7a1a;--ok:light-dark(#11865a,#3fd08f)}
+:root{--bg:#fff;--ink:#10223a;--mut:#5b6b80;--card:#eef3f9;--line:#d6e0ec;--a:#1f6fd1;--b:#d9481f;--ok:#11865a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1726;--ink:#e8f0fa;--mut:#93a6bf;--card:#13233a;--line:#243953;--a:#4d9bff;--b:#ff8358;--ok:#3fd08f}}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--mut:light-dark(#5b6b80,#93a6bf);--card:light-dark(#eef3f9,#13233a);--line:light-dark(#d6e0ec,#243953);--hall:#0d5c47;--a:light-dark(#1f6fd1,#4d9bff);--b:light-dark(#d9481f,#ff8358);--acc:#ff7a1a;--ok:light-dark(#11865a,#3fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -35,7 +45,7 @@ input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line)
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .pick button{min-height:150px;border-radius:18px;color:#fff;text-align:left;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;font-size:15px;font-weight:500;position:relative;overflow:hidden}
 .pick button b{font:800 26px Outfit,sans-serif}.pick svg{position:absolute;top:14px;right:14px;width:64px;height:64px;opacity:.9}
-.pv{background:linear-gradient(150deg,#1f6fd1,#0d3b66)}.pp{background:linear-gradient(150deg,#16a37a,#0d5c47)}
+.pick button{background:linear-gradient(150deg,#12805f,#0d5c47)}.pick button:first-child{grid-column:1/-1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:transparent;text-align:left;padding:8px 12px;line-height:1.25}
 .chip small{display:block;font-weight:400;color:var(--mut);font-size:13px}
@@ -43,7 +53,6 @@ input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line)
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
 .lbl{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pl{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:999px;padding:2px 2px 2px 12px;font-size:15px}
 .pl button{min-height:34px;width:34px;padding:0;border-radius:50%;background:transparent;color:var(--mut)}
@@ -66,40 +75,11 @@ input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line)
 .meta b{color:var(--ink)}
 .flag{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:600;text-align:center}
 .win{margin-top:12px;padding:16px;border-radius:16px;background:var(--ok);color:#fff;text-align:center;font:700 22px Outfit,sans-serif}
-.tabs{display:flex;gap:6px;margin-top:18px;border-bottom:1px solid var(--line)}
-.tabs button{background:transparent;border-radius:10px 10px 0 0;border-bottom:3px solid transparent;color:var(--mut)}
-.tabs button.on{border-color:var(--acc);color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;background:var(--card);border-radius:14px}
 .seg button{background:transparent;min-height:42px}.seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.setsel{display:flex;gap:6px;align-items:center;margin:12px 0 8px;font-size:14px;color:var(--mut)}
-.setsel button{min-width:44px;padding:0;font:700 17px Outfit,sans-serif;border:2px solid transparent}.setsel button.on{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.mx{display:grid;gap:4px}
-.mxh,.mxr{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
-.mxh{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0;font-size:12px;font-weight:600;color:var(--mut);text-align:center;border-bottom:1px solid var(--line)}
-.mxp{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--card);border-radius:10px;line-height:1.1}
-.mxp b{font:800 20px Outfit,sans-serif}.mxp small{font-size:10px;color:var(--mut);max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mxc{display:grid;grid-template-rows:1fr 1fr;gap:2px;border-radius:10px}
-.mxc button{min-height:34px;padding:0;border-radius:8px;font:700 16px Outfit,sans-serif;font-variant-numeric:tabular-nums}
-.mxc .p{background:color-mix(in srgb,var(--ok) 20%,var(--card));color:var(--ok)}
-.mxc .m{background:color-mix(in srgb,var(--b) 18%,var(--card));color:var(--b)}
-.mxc .z{opacity:.55;font-weight:500}
-.mxc.hit{animation:hit .4s ease-out}@keyframes hit{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
-.oppr{display:grid;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:8px;align-items:center}
-.oppr span{font-size:11px;font-weight:600;text-align:center;color:var(--mut)}.oppr button{min-height:48px;font-size:14px}
-.ev{margin-top:12px}
-.evh,.evr{display:grid;grid-template-columns:minmax(0,1fr) 44px 56px 64px;gap:6px;align-items:center}
-.evh{font-size:12px;color:var(--mut);font-weight:600;text-align:right;border-bottom:1px solid var(--line);padding-bottom:4px}
-.evh button{min-height:36px;padding:0 6px;background:transparent;color:var(--mut);font-size:12px;text-align:inherit}.evh button:first-child{text-align:left}.evh button.on{color:var(--ink);text-decoration:underline}
-.evr{padding:8px 0;border-bottom:1px solid var(--line)}
-.evn{line-height:1.3}.evn small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.evn i{font-style:normal}
-.evr .num{text-align:right;font:700 20px Outfit,sans-serif}
-.evr .bil{font-size:24px}.pos,.g{color:var(--ok)}.neg,.r{color:var(--b)}
-.opp{margin-top:14px;padding:12px;border-radius:14px;background:var(--card)}
-.opp .grid2 button{background:var(--bg);min-height:52px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:12px}
-td .g{color:var(--ok)}td .r{color:var(--b)}
 .scroll{overflow-x:auto}
 .court{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px}
 .court h3{font-size:14px;color:var(--mut);font-family:Inter,sans-serif;font-weight:600;display:flex;justify-content:space-between}
@@ -127,13 +107,40 @@ td .g{color:var(--ok)}td .r{color:var(--b)}
 .ro .board,.ro .flag{display:none}
 [hidden]{display:none!important}
 .dlg .row{flex-wrap:wrap}
+.cbbar{display:grid;gap:8px;margin-top:12px}
+.cbwrap{margin-top:10px;border-radius:14px;overflow:hidden;max-width:min(100%,calc((100vh - 190px)*11.8/21.8));max-width:min(100%,calc((100dvh - 190px)*11.8/21.8));margin-inline:auto}
+/* Skalierung wie in „Volleyball Coaching“: Feld und Blätterleiste passen gemeinsam auf den Bildschirm */
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin-top:8px;max-width:min(100%,calc((100dvh - 190px)*11.8/21.8 + 40px));margin-inline:auto}.step button{padding:0;font-size:24px}.step b{text-align:center;line-height:1.2}.step small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+@media (min-width:900px){.wrap.wide{max-width:1100px}.cbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cbmain{position:sticky;top:12px}}
+#cb{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#cb .free{fill:#1d3d5c}#cb .court{fill:#2f8f5b}#cb .glass path{fill:none;stroke:#bfe6ff;stroke-width:.22}#cb .mesh path{fill:none;stroke:#9fb3c8;stroke-width:.12;stroke-dasharray:.3 .25}#cb .cl *{stroke:#fff;stroke-width:.07}#cb .net{stroke:#10223a;stroke-width:.14}
+#cb .side{fill:rgba(255,255,255,.85);font:600 .5px Inter,sans-serif;text-anchor:middle}
+#cb .lines polyline{fill:none;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}
+#cb .tok{cursor:grab}#cb .tok.grab{cursor:grabbing}#cb .hit{fill:transparent}
+#cb .tok .body{stroke:#fff;stroke-width:.08}#cb .own .body{fill:#1f6fd1}#cb .opp .body{fill:#d9481f}
+#cb .tok.grab .body{stroke:#ffd23f;stroke-width:.12}
+#cb .tok text{fill:#fff;font:800 .52px Outfit,Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#cb .ball .body{fill:#ffd23f;stroke:#10223a;stroke-width:.05}
+.drawing #cb .tok{cursor:crosshair}
+.cbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.cbrow .lbl{margin:0 4px 0 0}
+.penc{display:flex;gap:8px;align-items:center;padding:6px 10px}.penc i{width:16px;height:16px;border-radius:50%}.segn{grid-template-columns:repeat(5,auto)}.segn button{padding:0 2px;font-size:clamp(12.5px,3.6vw,15px)}.cbnote{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card)}.cbnote p{margin:0;font-size:15px}.pl .plo{width:auto;min-height:40px;color:var(--ink);padding:0 4px 0 0}.srcs{margin-top:10px}.srcs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+.rules{margin-top:12px;display:grid;gap:8px}
+.rules details{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.rules summary{cursor:pointer;padding:12px 14px;font:700 17px Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'+';font-size:22px;color:var(--mut)}.rules details[open] summary::after{content:'−'}
+.rules ul{margin:0;padding:0 14px 12px 32px}.rules li{margin:6px 0;line-height:1.45}
+.rsearch{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 8px}.rsearch input{min-height:50px}mark{background:color-mix(in srgb,var(--acc) 38%,transparent);color:inherit;border-radius:3px}.src{color:var(--mut);font-size:13px;white-space:nowrap}main a:not(.wa){color:var(--a)}
+.rules li.new{list-style:none;margin-left:-18px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rules li.new::before{content:'Neu';font:700 11px Inter,sans-serif;background:var(--acc);color:#1b0f00;border-radius:6px;padding:1px 6px;margin-right:6px}
+.newtag{font:700 11px Inter,sans-serif;background:var(--acc);color:#1b0f00;border-radius:6px;padding:1px 6px}
 .dlg{position:fixed;inset:0;background:rgba(5,12,24,.55);display:grid;place-items:center;z-index:10;padding:20px}
 .dlg div{background:var(--bg);border-radius:16px;padding:18px;max-width:380px;width:100%}
-.dlg p{margin:0 0 14px}.imgbox{max-height:60vh;overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:8px}.imgbox img{width:100%;display:block}
-.share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.share a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#25d366;color:#06301a;font-weight:700;text-decoration:none}
-.pcard{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pcard h3{font-size:17px;margin-bottom:4px}.pcard td,.pcard th{padding:6px 4px}tr.tot td{font-weight:700;border-bottom:0}.dlg textarea{width:100%;height:180px;font:13px monospace;margin-bottom:10px;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:8px}
+.dlg div.row{padding:0;border-radius:0}.dlg .row>button{flex:1 1 auto}
+.dlg p{margin:0 0 14px}
+.share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.share .shp{background:var(--acc);color:#1b0f00}.shimg{display:block;width:100%;max-height:50vh;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}.share a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#25d366;color:#06301a;font-weight:700;text-decoration:none}
+.dlg textarea{width:100%;height:180px;font:13px monospace;margin-bottom:10px;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:8px}
 </style>
-<header class="top"><h1>Punktezähler</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
+<header class="top"><h1>Padel</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
 <main class="wrap" id="app"></main>
 <nav class="bar" id="bar" hidden></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -147,40 +154,37 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const clampInt=(v,lo,hi,d)=>{v=parseInt(v,10);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-const saved=LS.get('pz.state',null);
+/* Eigenes Präfix: unter github.io teilen sich alle Apps den localStorage; pz.* gehört der Volleyball-App */
+const saved=LS.get('padel.state',null);
 let M=saved&&saved.M||null, H=saved&&Array.isArray(saved.H)?saved.H:[];
-let hit=null, RO=null;
+let RO=null;
 /* ---------- Verlauf (max. 30 Spiele, nur lokal) ---------- */
 const HMAX=30;
-let HIST=LS.get('pz.hist',[]);if(!Array.isArray(HIST))HIST=[];
+let HIST=LS.get('padel.hist',[]);if(!Array.isArray(HIST))HIST=[];
 const isSaved=m=>!!m&&m.savedRev!=null&&m.savedRev===(m.rev||0);
 function histMeta(m){
-  if(m.sport==='vb'){const w=m.sets.reduce((a,x)=>(a[x[0]>x[1]?0:1]++,a),[0,0]);return{sp:'Volleyball',ti:m.names[0]+' – '+m.names[1],re:w[0]+':'+w[1]+(m.sets.length?' ('+m.sets.map(x=>x.join(':')).join(', ')+')':'')+(m.done?'':' · abgebrochen')}}
-  if(m.mode==='match'){const w=m.sets.reduce((a,x)=>(a[x.g[0]>x.g[1]?0:1]++,a),[0,0]);return{sp:'Padel',ti:m.names[0]+' – '+m.names[1],re:w[0]+':'+w[1]+(m.sets.length?' ('+m.sets.map(x=>x.stb?'['+x.tb.join(':')+']':x.g.join(':')).join(', ')+')':'')+(m.done?'':' · abgebrochen')}}
-  const S=amStand(m);return{sp:'Padel '+(m.mode==='mx'?'Mexicano':'Americano'),ti:m.pl.length+' Spieler · '+m.rounds.length+' Runden',re:'Sieger: '+(S[0]?S[0].nm:'–')}}
+  if(m.mode==='match'){const w=m.sets.reduce((a,x)=>(a[x.g[0]>x.g[1]?0:1]++,a),[0,0]);return{sp:'Match',ti:m.names[0]+' – '+m.names[1],re:w[0]+':'+w[1]+(m.sets.length?' ('+m.sets.map(x=>x.stb?'['+x.tb.join(':')+']':x.g.join(':')).join(', ')+')':'')+(m.done?'':' · abgebrochen')}}
+  return{sp:amName(m),ti:m.pl.length+' Spieler · '+(m.done?m.rounds.length+' Runden':'Runde '+m.rounds.length+' von '+m.total),re:amResult(m)}}
 function archive(){if(!M)return;const c=JSON.parse(JSON.stringify(M));delete c.ann;
   const id=M.hid||Date.now();M.hid=id;c.hid=id;const e={id,ts:Date.now(),...histMeta(c),m:c};
   HIST=[e,...HIST.filter(x=>x.id!==id)];let drop=false;if(HIST.length>HMAX){HIST=HIST.slice(0,HMAX);drop=true}
-  LS.set('pz.hist',HIST);M.savedRev=M.rev||0;toast(drop?'Gespeichert – ältestes Spiel entfernt (max. '+HMAX+')':'Im Verlauf gespeichert')}
+  LS.set('padel.hist',HIST);M.savedRev=M.rev||0;toast(drop?'Gespeichert – ältestes Spiel entfernt (max. '+HMAX+')':'Im Verlauf gespeichert')}
 const fmtD=ts=>new Date(ts).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'});
 function viewHist(){
   return `<div class="sec"><h2>Gespeicherte Spiele (${HIST.length}/${HMAX})</h2></div>`+(HIST.length?HIST.map(e=>`<div class="hrow"><button class="hopen" data-a="hopen" data-v="${esc(e.id)}"><small>${esc(fmtD(e.ts))} · ${esc(e.sp)}</small><b>${esc(e.ti)}</b><span>${esc(e.re)}</span></button><button class="hdel" data-a="hdel" data-v="${esc(e.id)}" aria-label="Löschen">×</button></div>`).join('')
    :'<p class="hint">Noch keine Spiele gespeichert. Am Spielende oder bei „Neues Spiel“ auf „Speichern“ tippen.</p>')}
 function viewOld(){const m=RO,e=HIST.find(x=>x.id===m.hid)||{};
   let h=`<button data-a="hist" style="margin-top:12px">← Verlauf</button><div class="meta"><span>${esc(fmtD(e.ts||Date.now()))}</span><span>${esc(e.sp||'')}</span></div><div class="ro">`;
-  if(m.sport==='vb')h+=vbScore(m)+(m.players.length?'<div class="sec"><h2>Spielerstatistik</h2></div>'+vbSum(m):'');
-  else if(m.mode==='match')h+=viewPD(m);
-  else h+=amTable(m);
+  if(m.mode==='match')h+=viewPD(m);
+  else h+=(m.done?`<div class="win">${esc(amResult(m))}</div>`:`<p class="hint">${esc(amResult(m))}</p>`)+amTable(m);
   return h+'</div>'}
 
-let view='home', tab='rec', fil='all', vt='score', srt='no';
-const save=()=>LS.set('pz.state',{M,H:H.slice(-60)});
+let view='home';
+const save=()=>LS.set('padel.state',{M,H:H.slice(-60)});
 const snap=()=>{H.push(JSON.stringify(M));if(H.length>200)H.shift();M.rev=(M.rev||0)+1};
 
 /* ---------- Setup-Zustand ---------- */
-const VBM={bo3:{l:'Best of 3',d:'2 Gewinnsätze · 25 / 15',stw:2,pts:25,dec:15},bo5:{l:'Best of 5',d:'3 Gewinnsätze · 25 / 15',stw:3,pts:25,dec:15},beach:{l:'Beach',d:'2 Gewinnsätze · 21 / 15',stw:2,pts:21,dec:15},one:{l:'1 Satz',d:'Training · bis 25',stw:1,pts:25,dec:25}};
-const sv={mode:'bo3',stw:2,pts:25,dec:15,names:['Heim','Gast'],stats:true,players:LS.get('pz.vbpl',[])};
-const sp={mode:'match',bestOf:3,games:6,deuce:'adv',stb:false,names:['Team A','Team B'],pl:LS.get('pz.pdpl',[]),target:24,courts:0,rounds:0};
+const sp={mode:'match',bestOf:3,games:6,deuce:'adv',stb:false,names:['Team A','Team B'],pl:LS.get('padel.players',[]),target:24,courts:0,rounds:0};
 
 /* ---------- Helfer UI ---------- */
 let tt;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -190,120 +194,71 @@ function copyText(txt){if(NATIVE){try{Android.copy(txt);return}catch(_){}}const 
 let wl=null;function wake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}}
 const pip=(n,max)=>`<span class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
 
-/* ---------- Volleyball ---------- */
-const CATS=[['ang','Angriff','Ang'],['blk','Block','Blk'],['srv','Service','Srv'],['ann','Annahme','Ann'],['son','Sonstiges','Son']];
-const Z=()=>({ang:[0,0],blk:[0,0],srv:[0,0],ann:[0,0],son:[0,0]});
-const vbWins=m=>m.sets.reduce((w,s)=>(w[s[0]>s[1]?0:1]++,w),[0,0]);
-const vbDecisive=m=>m.stw>1&&m.sets.length===2*m.stw-2;
-const vbTarget=m=>vbDecisive(m)?m.dec:m.pts;
-const vbMaxSets=m=>2*m.stw-1;
-function vbPoint(t){const m=M;if(m.done)return;snap();m.cur[t]++;const o=1-t,tg=vbTarget(m),c=m.cur;
-  if(c[t]>=tg&&c[t]-c[o]>=2){m.sets.push([...c]);m.cur=[0,0];const w=vbWins(m),last=c;
-    if(w[t]>=m.stw){m.done=true;m.winner=t;m.ann={t,h:m.names[t]+' gewinnt das Spiel',sc:w[0]+':'+w[1]+' Sätze',p:'Letzter Satz '+last[0]+':'+last[1],b:'Ergebnis ansehen'}}
-    else{m.ann={t,h:'Satz '+m.sets.length+' an '+m.names[t],sc:last[0]+':'+last[1],p:'Satzstand '+w[0]+':'+w[1],b:'Weiter zu Satz '+(m.sets.length+1)};
-      if(m.ss===m.sets.length-1)m.ss=m.sets.length}return}
-  if(!m.beach&&!vbDecisive(m)&&c[t]===tg-1&&c[o]<tg-1)toast('Satzball '+m.names[t])}
-function vbMinus(t){if(M.done||M.cur[t]<1)return;snap();M.cur[t]--}
-function stObj(m,s,pi){m.st[s]=m.st[s]||{};return m.st[s][pi]=m.st[s][pi]||Z()}
-const pOrder=m=>m.players.map((p,i)=>i).sort((a,b)=>m.players[a].no-m.players[b].no);
-const pName=p=>'#'+p.no+(p.name?' '+p.name:'');
-/* Auswertung: Punkte = Angriff+ Block+ Service+, Fehler = alle −, Bilanz = alle + minus alle − */
-function vbAgg(m,f){return pOrder(m).map(pi=>{const p=m.players[pi],r=Z();
-  Object.keys(m.st).forEach(s=>{if(f!=='all'&&+s!==+f)return;const x=m.st[s][pi];if(x)CATS.forEach(([k])=>{r[k][0]+=x[k][0];r[k][1]+=x[k][1]})});
-  const plus=CATS.reduce((a,[k])=>a+r[k][0],0),minus=CATS.reduce((a,[k])=>a+r[k][1],0);
-  return{p,pi,r,plus,minus,pts:r.ang[0]+r.blk[0]+r.srv[0],bil:plus-minus}})}
-function vbOpp(m,f){const o={ap:0,ef:0};Object.keys(m.op).forEach(s=>{if(f!=='all'&&+s!==+f)return;o.ap+=m.op[s].ap;o.ef+=m.op[s].ef});return o}
-const sgn=n=>n>0?'+'+n:String(n);
-const brk=r=>CATS.map(([k,,s])=>`${s} ${r[k][0]}/${r[k][1]}`).join(' · ');
-const filLbl=f=>f==='all'?'Gesamt':'Satz '+(+f+1);
-function vbSorted(m,f){const a=vbAgg(m,f);if(srt==='bil')a.sort((x,y)=>y.bil-x.bil||y.pts-x.pts);return a}
-function vbText(m,f){const w=vbWins(m),L=[];
-  L.push(`*Volleyball ${m.names[0]} – ${m.names[1]}*`);
-  L.push(`Sätze ${w[0]}:${w[1]}${m.sets.length?' ('+m.sets.map(s=>s.join(':')).join(', ')+')':''}${m.done?'':' – läuft'}`);
-  L.push(`Statistik ${filLbl(f)} · Pkt = Angriff/Block/Service +, Fehler = alle −`,'');
-  vbSorted(m,f).forEach(x=>{if(!x.plus&&!x.minus)return;L.push(`*${pName(x.p)}*  Bilanz ${sgn(x.bil)} | Pkt ${x.pts} | Fehler ${x.minus}`,brk(x.r))});
-  const o=vbOpp(m,f);L.push('',`*Gegner:* Angriffspunkte ${o.ap} | Eigenfehler ${o.ef}`);
-  return L.join('\n')}
-function vbCSV(m){const L=['Nr;Name;Satz;'+CATS.map(([,l])=>l+' +;'+l+' -').join(';')+';Punkte;Fehler;Bilanz'];
-  Object.keys(m.st).sort((a,b)=>a-b).forEach(s=>pOrder(m).forEach(pi=>{const r=m.st[s][pi],p=m.players[pi];if(!r)return;
-    const pl=CATS.reduce((a,[k])=>a+r[k][0],0),mi=CATS.reduce((a,[k])=>a+r[k][1],0);
-    L.push([p.no,p.name.replace(/[;\n]/g,','),+s+1,...CATS.flatMap(([k])=>r[k]),r.ang[0]+r.blk[0]+r.srv[0],mi,pl-mi].join(';'))}));
-  L.push('','Gegner;Satz;Angriffspunkte;Eigenfehler');Object.keys(m.op).sort((a,b)=>a-b).forEach(s=>L.push(['Gegner',+s+1,m.op[s].ap,m.op[s].ef].join(';')));
-  L.push('','Sätze;'+m.sets.map(s=>s.join(':')).join(';'));return L.join('\n')}
-function vbCanvas(m,f){const rows=vbSorted(m,f),o=vbOpp(m,f),w=vbWins(m);
-  const W=1080,X0=36,RH=58,cols=[['Spieler',250,'l'],...CATS.map(([,, s])=>[s,92,'c']),['Pkt',82,'c'],['Fehler',92,'c'],['Bilanz',110,'c']];
-  const H=260+RH*rows.length+130;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
-  const F=(wg,sz)=>`${wg} ${sz}px Outfit, Inter, sans-serif`;c.textBaseline='middle';
-  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#0d3b66';c.fillRect(0,0,W,150);
-  c.fillStyle='#fff';c.font=F(800,44);c.fillText(`${m.names[0]} – ${m.names[1]}`.slice(0,40),X0,58);
-  c.font=F(500,27);c.fillText(`Sätze ${w[0]}:${w[1]}  ${m.sets.map(s=>s.join(':')).join('  ')}${m.done?'':'  (läuft)'}  ·  ${filLbl(f)}`,X0,110);
-  let x=X0;const cx=[];cols.forEach(([,cw])=>{cx.push(x);x+=cw});
-  let y=200;c.font=F(600,24);c.fillStyle='#5b6b80';cols.forEach(([l,cw,al],i)=>{c.textAlign=al==='l'?'left':'center';c.fillText(l,al==='l'?cx[i]+10:cx[i]+cw/2,y)});y+=34;
-  rows.forEach((r,ri)=>{if(ri%2===0){c.fillStyle='#f2f6fb';c.fillRect(X0,y,W-2*X0,RH)}const cy=y+RH/2;
-    c.textAlign='left';c.fillStyle='#10223a';c.font=F(700,28);c.fillText(pName(r.p).slice(0,15),cx[0]+10,cy);
-    CATS.forEach(([k],i)=>{const mx=cx[i+1]+cols[i+1][1]/2;c.font=F(600,25);c.textAlign='right';c.fillStyle='#11865a';c.fillText(r.r[k][0],mx-7,cy);c.textAlign='center';c.fillStyle='#9aa7b8';c.fillText('/',mx,cy);c.textAlign='left';c.fillStyle='#d9481f';c.fillText(r.r[k][1],mx+7,cy)});
-    c.textAlign='center';c.font=F(700,28);c.fillStyle='#10223a';c.fillText(r.pts,cx[6]+cols[6][1]/2,cy);c.fillStyle='#d9481f';c.fillText(r.minus,cx[7]+cols[7][1]/2,cy);
-    c.fillStyle=r.bil>0?'#11865a':r.bil<0?'#d9481f':'#5b6b80';c.font=F(800,32);c.fillText(sgn(r.bil),cx[8]+cols[8][1]/2,cy);y+=RH});
-  y+=30;c.textAlign='left';c.fillStyle='#10223a';c.font=F(700,28);c.fillText(`Gegner: Angriffspunkte ${o.ap}  ·  Eigenfehler ${o.ef}`,X0,y);
-  c.fillStyle='#9aa7b8';c.font=F(500,21);c.fillText('Pkt = Angriff+, Block+, Service+  ·  Fehler = alle −  ·  Bilanz = alle + minus alle −',X0,y+44);
-  c.fillText(new Date().toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'}),X0,H-24);
-  return cv}
-function shareImg(m,f){const url=vbCanvas(m,f).toDataURL('image/png');if(NATIVE){try{Android.shareImage(url.split(',')[1]);return}catch(_){}}let file=null;
-  try{const bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);file=new File([u],'volleyball-statistik.png',{type:'image/png'})}catch(_){}
-  const show=()=>dlg(`<p><b>Statistik als Bild</b><br><span class="hint">Bild lange drücken → „Bild teilen“ oder „Herunterladen“, dann in WhatsApp senden.</span></p><div class="imgbox"><img src="${url}" alt="Statistik"></div>`,[{t:'Schließen'}]);
-  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Volleyball-Statistik'}).catch(e=>{if(!e||e.name!=='AbortError')show()});return}}catch(_){}
-  show()}
 function shareTxt(txt){if(NATIVE){try{Android.shareText(txt);return}catch(_){}}try{if(navigator.share){navigator.share({text:txt}).catch(e=>{if(!e||e.name!=='AbortError')copyText(txt)});return}}catch(_){}copyText(txt)}
+/* ---------- Ergebnisse teilen: Texttabelle und Bild ---------- */
+const shareDate=m=>fmtD((HIST.find(x=>x.id===m.hid)||{}).ts||Date.now());
+const cutTo=(t,n)=>{t=[...String(t).replace(/`/g,"'").replace(/\s+/g,' ')];return t.length>n?t.slice(0,n-1).join('')+'…':t.join('')};
+const padR=(t,n)=>t+' '.repeat(Math.max(0,n-[...t].length)),padL=(t,n)=>' '.repeat(Math.max(0,n-[...String(t)].length))+t;
+const signed=n=>n>0?'+'+n:String(n);
+/* Einheitliche Daten für Text und Bild. Spalten: [Überschrift, Textbreite] */
+function shareData(m){
+  if(m.mode==='match'){const w=pdSetWins(m),val=(s,t)=>s.stb?s.tb[t]:s.g[t],notes=[];
+    m.sets.forEach((s,i)=>{if(s.stb)notes.push('Satz '+(i+1)+' als Super-Tiebreak');else if(s.tb)notes.push('Tiebreak Satz '+(i+1)+': '+s.tb.join(':'))});
+    if(!m.done&&m.g[0]+m.g[1]>0)notes.push('Satz '+(m.sets.length+1)+' beim Abbruch: '+m.g.join(':'));
+    return{title:'Padel Match',sub:m.mlabel,res:m.done?m.names[m.winner]+' gewinnt '+w[m.winner]+':'+w[1-m.winner]:'Abgebrochen bei '+w.join(':')+' Sätzen',
+      cols:[['Team',20],...m.sets.map((_,i)=>['S'+(i+1),2])],rows:[0,1].map(t=>({win:m.done&&m.winner===t,v:[m.names[t],...m.sets.map(s=>val(s,t))]})),notes}}
+  const S=amStand(m);
+  return{title:'Padel '+amName(m),sub:m.pl.length+' Spieler · '+(m.done?'Endstand nach '+m.rounds.length+' Runden':'Runde '+m.rounds.length+' von '+m.total)+' · bis '+m.target+' Punkte',
+    res:m.done?'Sieger: '+S[0].nm:m===M?'Zwischenstand':amResult(m),rank:true,
+    cols:[['Spieler',12],['Pkt',3],['Sp',2],['S',2],['+/-',4]],rows:S.map((s,i)=>({win:m.done&&i===0,v:[s.nm,s.pts,s.gp,s.w,signed(s.diff)]})),notes:['Sp = Spiele, S = Siege, +/- = Punktedifferenz']}}
+function shareText(m){const d=shareData(m),nw=Math.min(d.cols[0][1],Math.max([...d.cols[0][0]].length,...d.rows.map(r=>[...String(r.v[0])].length)));
+  const line=(rk,v)=>(d.rank?padL(rk,2)+' ':'')+padR(cutTo(v[0],nw),nw)+v.slice(1).map((x,i)=>' '+padL(x,d.cols[i+1][1])).join('');
+  return `*${d.title}*\n${d.sub}\n${shareDate(m)}\n\n*${d.res.replace(/\*/g,'')}*\n\`\`\`${[line('#',d.cols.map(c=>c[0])),...d.rows.map((r,i)=>line(i+1,r.v))].join('\n')}\`\`\`${d.notes.length?'\n'+d.notes.join('\n'):''}`}
+function shareCanvas(m){const d=shareData(m),W=1080,X=48,RH=d.rank?74:120,big=!d.rank;
+  const H=330+64+RH*d.rows.length+d.notes.length*38+100,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const F=(w,z)=>`${w} ${z}px Outfit, Inter, system-ui, sans-serif`;
+  const put=(t,x,y,max)=>{t=String(t);if(max&&c.measureText(t).width>max){let a=[...t];while(a.length>1&&c.measureText(a.join('')+'…').width>max)a.pop();t=a.join('')+'…'}c.fillText(t,x,y)};
+  c.textBaseline='middle';c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#0d5c47';c.fillRect(0,0,W,180);c.fillStyle='#fff';c.font=F(800,56);put(d.title,X,72,W-2*X);c.font=F(500,30);put(d.sub,X,132,W-2*X);
+  c.fillStyle='#d7ff3d';c.fillRect(0,180,W,104);c.fillStyle='#10223a';c.font=F(800,44);put(d.res,X,233,W-2*X);
+  const cw=big?120:132,n=d.cols.length-1,x0=X+(d.rank?72:16),cx=i=>W-X-cw*(n-i)+cw/2,nameW=W-X-cw*n-x0-16;let y=330;
+  c.fillStyle='#5b6b80';c.font=F(600,28);c.fillText(d.cols[0][0],x0,y);c.textAlign='center';d.cols.slice(1).forEach((k,i)=>c.fillText(k[0],cx(i),y));y+=34;
+  d.rows.forEach((r,i)=>{if(i%2===0){c.fillStyle='#eef5f1';c.fillRect(X-16,y,W-2*X+32,RH)}const cy=y+RH/2+2;
+    if(d.rank){c.textAlign='right';c.fillStyle='#5b6b80';c.font=F(600,32);c.fillText(i+1,x0-18,cy)}
+    c.textAlign='left';c.fillStyle='#10223a';c.font=F(r.win?800:600,big?44:36);put(r.v[0],x0,cy,nameW);
+    c.textAlign='center';r.v.slice(1).forEach((v,k)=>{const o=d.rows[1-i];c.font=F(big?(+v>+o.v[k+1]?800:500):k===0?800:500,big?56:34);c.fillStyle=big&&+v<+o.v[k+1]?'#5b6b80':'#10223a';c.fillText(v,cx(k),cy)});y+=RH});
+  y+=44;c.textAlign='left';c.fillStyle='#5b6b80';c.font=F(500,26);d.notes.forEach(t=>{put(t,X,y,W-2*X);y+=38});
+  c.fillText(shareDate(m),X,H-40);return cv}
+/* Artefakt: Speichern nur über die Plattform, Web Share ist dort gesperrt */
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
+function shareImg(m){const url=shareCanvas(m).toDataURL('image/png'),name='padel-ergebnis.png';
+  if(NATIVE){try{Android.shareImage(url.split(',')[1]);return}catch(_){}}
+  const bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:'image/png'});
+  const show=()=>{const b=[{t:'Schließen'}];
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)b.push({t:'Bild kopieren',f:()=>{const no=()=>{toast('Kopieren hier nicht möglich');show()};try{navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('Bild kopiert, in WhatsApp einfügen'),no)}catch(_){no()}}});
+    if(DL)b.push({t:'Speichern',p:1,f:()=>{DL.save({filename:name,data:blob}).then(()=>toast('Bild gespeichert'),e=>{const x=e&&e.code;if(x&&!['declined','rate_limited'].includes(x))DL=null;toast(DL?'Nicht gespeichert':'Speichern geht in dieser Ansicht nicht');show()})}});
+    else if(!window.claude)b.push({t:'Speichern',p:1,f:()=>{const a=document.createElement('a'),o=URL.createObjectURL(blob);a.href=o;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(o),5000)}});
+    dlg(`<p><b>Ergebnis als Bild</b></p><img class="shimg" src="${url}" alt="Ergebnis als Bild"><p class="hint">Direktes Teilen ist hier nicht möglich. Bild speichern, kopieren oder lange drücken und dann in WhatsApp senden.</p>`,b)};
+  try{const file=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')show()});return}}catch(_){}
+  show()}
+const shareRow=m=>`<div class="sec"><h2>Ergebnis teilen</h2><div class="share"><button data-a="shimg" class="shp">Als Bild</button><a class="wa" href="${esc(waHref(shareText(m)))}" target="_blank" rel="noopener noreferrer">WhatsApp-Tabelle</a><button data-a="shtxt">Text teilen …</button>${m.mode==='match'?'':'<button data-a="amcsv">CSV kopieren</button>'}</div></div>`;
 const waHref=txt=>'https://wa.me/?text='+encodeURIComponent(txt);
-
-function viewVB(){const m=M;if(m.ss==null)m.ss=Math.min(m.sets.length,vbMaxSets(m)-1);
-  return `<div class="seg"><button class="${vt==='score'?'on':''}" data-a="vt" data-v="score">Spielstand</button><button class="${vt==='stat'?'on':''}" data-a="vt" data-v="stat">Statistik</button></div>`+(vt==='score'?vbScore(m):vbStat(m))}
-function vbScore(m){const w=vbWins(m),si=m.sets.length;
-  let h=`<div class="meta"><span>${m.done?'Spiel beendet':'Satz <b>'+(si+1)+'</b> · bis '+vbTarget(m)}</span><span>${esc(m.mlabel)}</span></div>
-  <div class="board">${[0,1].map(t=>`<div class="team ${t?'B':'A'}"><div class="nm">${esc(m.names[t])}</div>
-   <button class="big num" data-a="vbp" data-t="${t}" aria-label="Punkt für ${esc(m.names[t])}" ${m.done?'disabled':''}>${m.cur[t]}</button>
-   <div class="sw">${pip(w[t],m.stw)}<button data-a="vbm" data-t="${t}" aria-label="Punkt abziehen">−1</button></div></div>`).join('')}</div>`;
-  if(m.sets.length)h+=`<div class="hist">Sätze:${m.sets.map((s,i)=>{const t=s[0]>s[1]?0:1;return `<span class="h ${t?'B':'A'}">S${i+1} ${s[0]}:${s[1]} ✓ ${esc(m.names[t])}</span>`}).join('')}</div>`;
-  if(m.done)h+=`<div class="win">${esc(m.names[m.winner])} gewinnt ${w[m.winner]}:${w[1-m.winner]}</div>`+saveBtn(m);
-  return h}
-function addForm(){return `<div class="row" style="margin-top:12px"><input id="sno" style="flex:0 0 76px" type="number" inputmode="numeric" placeholder="Nr." min="0" max="99"><input id="snm" placeholder="Name (optional)" maxlength="20"><button data-a="sadd" style="flex:0 0 auto">+ Spieler</button></div>`}
-function vbStat(m){
-  let h=`<div class="tabs"><button class="${tab==='rec'?'on':''}" data-a="tab" data-v="rec">Erfassen</button><button class="${tab==='sum'?'on':''}" data-a="tab" data-v="sum">Auswertung</button></div>`;
-  if(!m.players.length)return h+`<p class="hint" style="margin-top:14px">Noch keine Spieler. Rückennummer eintragen:</p>`+addForm();
-  if(tab==='rec'){const s=m.ss,op=m.op[s]||{ap:0,ef:0};
-    h+=`<div class="setsel"><span>Satz</span>${Array.from({length:vbMaxSets(m)},(_,i)=>`<button class="${i===s?'on':''}" data-a="ss" data-v="${i}">${i+1}</button>`).join('')}</div>
-    <div class="mx"><div class="mxh"><span>Nr.</span>${CATS.map(([,,sh])=>`<span>${sh}</span>`).join('')}</div>
-    ${pOrder(m).map(pi=>{const p=m.players[pi],r=(m.st[s]&&m.st[s][pi])||Z();return `<div class="mxr"><div class="mxp"><b>${esc(p.no)}</b><small>${esc(p.name)}</small></div>${CATS.map(([k])=>`<div class="mxc" id="c${pi}${k}"><button class="p${r[k][0]?'':' z'}" data-a="st" data-i="${pi}" data-k="${k}" data-v="0" aria-label="${esc(pName(p))} ${k} plus">+${r[k][0]}</button><button class="m${r[k][1]?'':' z'}" data-a="st" data-i="${pi}" data-k="${k}" data-v="1" aria-label="${esc(pName(p))} ${k} minus">−${r[k][1]}</button></div>`).join('')}</div>`}).join('')}
-    </div>
-    <div class="oppr"><span>Gegner</span><button data-a="op" data-k="ap">Angriffspunkt <b>${op.ap}</b></button><button data-a="op" data-k="ef">Eigenfehler <b>${op.ef}</b></button></div>
-    <p class="hint">Oben = plus, unten = minus. Korrigieren mit „Rückgängig“.</p>`+addForm();
-    return h}
-  return h+vbSum(m)}
-function vbSum(m){let h='';
-  const n=Math.max(...Object.keys(m.st).map(Number),...Object.keys(m.op).map(Number),m.ss||0,0)+1,f=fil,rows=vbSorted(m,f),o=vbOpp(m,f),txt=vbText(m,f);
-  h+=`<div class="chips" style="margin-top:12px"><button class="chip ${f==='all'?'on':''}" data-a="fil" data-v="all">Gesamt</button>${Array.from({length:n},(_,i)=>`<button class="chip ${String(f)===String(i)?'on':''}" data-a="fil" data-v="${i}">Satz ${i+1}</button>`).join('')}</div>
-  <div class="ev"><div class="evh"><button data-a="srt" data-v="no" class="${srt==='no'?'on':''}">Spieler</button><span>Pkt</span><span>Fehler</span><button data-a="srt" data-v="bil" class="${srt==='bil'?'on':''}">Bilanz</button></div>
-  ${rows.map(x=>`<div class="evr"><div class="evn"><b>#${esc(x.p.no)}</b> ${esc(x.p.name)}<small>${CATS.map(([k,,sh])=>`${sh} <i class="g">${x.r[k][0]}</i>/<i class="r">${x.r[k][1]}</i>`).join(' · ')}</small></div><div class="num">${x.pts}</div><div class="num r">${x.minus}</div><div class="num bil ${x.bil>0?'pos':x.bil<0?'neg':''}">${sgn(x.bil)}</div></div>`).join('')}</div>
-  <div class="opp"><b>Gegner:</b> Angriffspunkte ${o.ap} · Eigenfehler ${o.ef}</div>
-  <p class="hint">Pkt = Angriff+, Block+, Service+ · Fehler = alle − · Bilanz = alle + minus alle −. Tipp auf „Bilanz“ sortiert.</p>
-  <div class="share"><a class="wa" href="${esc(waHref(txt))}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button data-a="shimg">Als Bild</button><button data-a="shtxt">Teilen …</button></div>
-  <button style="width:100%;margin-top:10px" data-a="csv">Details als CSV kopieren</button>`;
-  return h}
 
 /* ---------- Padel Match ---------- */
 const PT=['0','15','30','40'];
 function pdNeed(m){return m.cfg.bestOf===3?2:1}
 function pdSetWins(m){return m.sets.reduce((w,s)=>(w[s.g[0]>s.g[1]?0:1]++,w),[0,0])}
+/* Zahl der Einstände im laufenden Game, direkt aus den Punkten: 3:3 = 1., 4:4 = 2., 5:5 = 3. Einstand */
+const pdDeuces=m=>Math.max(0,Math.min(...m.p)-2);
 function pdPoint(t){const m=M;if(m.done)return;snap();const o=1-t;m.p[t]++;
   if(m.tb){const tg=m.stb?10:7;if(m.p[t]>=tg&&m.p[t]-m.p[o]>=2){const tbp=[...m.p];
       if(m.stb){m.sets.push({g:t?[0,1]:[1,0],tb:tbp,stb:true})}else{m.g[t]++;m.sets.push({g:[...m.g],tb:tbp})}
       m.p=[0,0];m.g=[0,0];m.tb=false;m.stb=false;pdAfterSet(t)}return}
   const a=m.p[t],b=m.p[o],d=m.cfg.deuce;let won=false;
-  if(a===b&&a>=3)m.dc++;
   if(d==='golden')won=a>=4;
-  else{won=a>=4&&a-b>=2;if(d==='star'&&!won&&a>=4&&a-1===b&&m.dc>=3)won=true}
+  else{won=a>=4&&a-b>=2;if(d==='star'&&!won&&a>=4&&a-1===b&&pdDeuces(m)>=3)won=true}
   if(!won)return;
-  m.g[t]++;m.p=[0,0];m.dc=0;const G=m.cfg.games,tbAt=G===9?8:G;
+  m.g[t]++;m.p=[0,0];const G=m.cfg.games,tbAt=G===9?8:G;
   if(m.g[t]>=G&&m.g[t]-m.g[o]>=2){m.sets.push({g:[...m.g],tb:null});m.g=[0,0];pdAfterSet(t);return}
   if(m.g[0]===tbAt&&m.g[1]===tbAt){m.tb=true;toast('Tiebreak')}}
 function pdAfterSet(t){const m=M,w=pdSetWins(m);
@@ -311,9 +266,11 @@ function pdAfterSet(t){const m=M,w=pdSetWins(m);
   if(w[t]>=pdNeed(m)){m.done=true;m.winner=t;m.ann={t,h:m.names[t]+' gewinnt das Spiel',sc:pdNeed(m)>1?w[0]+':'+w[1]+' Sätze':ls,p:pdNeed(m)>1?'Letzter Satz '+ls:'',b:'Ergebnis ansehen'};return}
   m.ann={t,h:'Satz '+m.sets.length+' an '+m.names[t],sc:ls,p:'Satzstand '+w[0]+':'+w[1],b:(m.cfg.stb&&w[0]===1&&w[1]===1)?'Weiter zum Super-Tiebreak':'Weiter zu Satz '+(m.sets.length+1)};
   if(m.cfg.bestOf===3&&w[0]===1&&w[1]===1&&m.cfg.stb){m.tb=true;m.stb=true}}
-function pdMinus(t){if(M.done||M.p[t]<1)return;snap();M.p[t]--}
+function pdMinus(t){const m=M,o=1-t;if(m.done||m.p[t]<1)return;snap();m.p[t]--;
+  // Vorteil des Gegners ohne Einstand gibt es nicht: z. B. 4:2 wird wieder 40:30
+  if(!m.tb)m.p[o]=Math.min(m.p[o],Math.max(3,m.p[t]+1))}
 function pdLabel(m){if(m.tb)return m.stb?'Super-Tiebreak bis 10':'Tiebreak bis 7';const[a,b]=m.p;
-  if(a>=3&&b>=3){if(a===b){if(m.cfg.deuce==='golden')return'Golden Point';if(m.cfg.deuce==='star'&&m.dc>=3)return'Star Point';return'Einstand'}return'Vorteil '+m.names[a>b?0:1]}return'Game '+(m.g[0]+m.g[1]+1)}
+  if(a>=3&&b>=3){if(a===b){if(m.cfg.deuce==='golden')return'Golden Point';if(m.cfg.deuce==='star'&&pdDeuces(m)>=3)return'Star Point';return'Einstand'}return'Vorteil '+m.names[a>b?0:1]}return'Game '+(m.g[0]+m.g[1]+1)}
 function pdShow(m,t){if(m.tb)return m.p[t];const a=m.p[t],b=m.p[1-t];if(a>=3&&b>=3)return a>b?'AD':'40';return PT[Math.min(a,3)]}
 function viewPD(m=M){const w=pdSetWins(m);
   let h=`<div class="meta"><span>${m.done?'Spiel beendet':'Satz <b>'+(m.sets.length+1)+'</b>'}</span><span>${esc(m.mlabel)}</span></div>
@@ -324,6 +281,7 @@ function viewPD(m=M){const w=pdSetWins(m);
   if(!m.done)h+=`<div class="flag">${esc(pdLabel(m))}</div>`;
   if(m.sets.length)h+=`<div class="hist">Sätze:${m.sets.map((s,i)=>{const t=s.g[0]>s.g[1]?0:1;return `<span class="h ${t?'B':'A'}">S${i+1} ${s.stb?`[${s.tb[0]}:${s.tb[1]}]`:`${s.g[0]}:${s.g[1]}${s.tb?`<sup>${Math.min(...s.tb)}</sup>`:''}`} ✓ ${esc(m.names[t])}</span>`}).join('')}</div>`;
   if(m.done)h+=`<div class="win">${esc(m.names[m.winner])} gewinnt</div>`+saveBtn(m);
+  if(m.done||m!==M)h+=shareRow(m);
   return h}
 
 /* ---------- Americano / Mexicano ---------- */
@@ -345,10 +303,14 @@ function amRound(m){const n=m.pl.length,courts=Math.min(m.courts,Math.floor(n/4)
       c.push(bo);cost+=bv}
     if(cost<bc){bc=cost;best={c,sit}}if(bc===0)break}
   return best}
-function amText(m){return `*Padel ${m.mode==='mx'?'Mexicano':'Americano'}* – Runde ${m.rounds.length}/${m.total}\n`+amStand(m).map((s,i)=>`${i+1}. ${s.nm} – ${s.pts} Pkt (${s.gp} Sp, ${s.w} S)`).join('\n')}
+const amName=m=>m.mode==='mx'?'Mexicano':'Americano';
 const amDone=(r,m=M)=>r.c.every(c=>c.s[0]+c.s[1]===m.target);
-function viewAM(){const m=M,ri=m.rounds.length-1,r=m.rounds[ri],nm=i=>esc(m.pl[i]),fin=ri+1>=m.total&&amDone(r,m);
-  let h=`<div class="meta"><span>${m.mode==='mx'?'Mexicano':'Americano'} · <b>Runde ${ri+1}</b> / ${m.total}</span><span>bis ${m.target} Punkte</span></div>`;
+/* Nach jeder Ergebnisänderung: beendet, sobald die letzte geplante Runde vollständig ist */
+const amSync=m=>{m.done=m.rounds.length>=m.total&&amDone(m.rounds[m.rounds.length-1],m)};
+function amResult(m){const S=amStand(m)[0];if(m.done)return'Sieger: '+S.nm;
+  const k=m.rounds.filter(r=>amDone(r,m)).length;return`Abgebrochen nach ${k} von ${m.total} Runden`+(S.gp?' · Führend: '+S.nm:'')}
+function viewAM(){const m=M,ri=m.rounds.length-1,r=m.rounds[ri],nm=i=>esc(m.pl[i]),fin=m.done;
+  let h=`<div class="meta"><span>${amName(m)} · <b>Runde ${ri+1}</b> / ${m.total}</span><span>bis ${m.target} Punkte</span></div>`;
   h+=r.c.map((c,ci)=>{const sum=c.s[0]+c.s[1],ok=sum===m.target;return `<div class="court ${ok?'done':''}"><h3><span>Platz ${ci+1}</span><span class="st">${ok?'✓ fertig':'noch '+(m.target-sum)}</span></h3>
    ${[['a',0,'A'],['b',1,'B']].map(([k,x,cl])=>`<div class="side"><div class="who" style="color:var(--${cl.toLowerCase()})">${nm(c[k][0])} &amp; ${nm(c[k][1])}</div>
    <button data-a="amm" data-c="${ci}" data-t="${x}" aria-label="minus">−</button><input inputmode="numeric" data-am="${ci}" data-t="${x}" value="${c.s[x]}" aria-label="Punkte"><button data-a="amp" data-c="${ci}" data-t="${x}" aria-label="plus">+</button></div>`).join('')}</div>`}).join('');
@@ -357,125 +319,320 @@ function viewAM(){const m=M,ri=m.rounds.length-1,r=m.rounds[ri],nm=i=>esc(m.pl[i
     :`<button class="cta" data-a="amnext" ${amDone(r)?'':'disabled'}>Nächste Runde</button>`;
   return h+(fin?saveBtn(m):'')+amTable(m)}
 function amTable(m){const S=amStand(m);
-  return `<div class="sec"><h2>Tabelle${m===M?'':' · '+esc(m.mode==='mx'?'Mexicano':'Americano')+', '+m.rounds.length+' Runden'}</h2><div class="scroll"><table><thead><tr><th>#&nbsp;Spieler</th><th>Pkt</th><th>Sp</th><th>S</th><th>+/−</th><th>Ø</th></tr></thead><tbody>
+  return `<div class="sec"><h2>Tabelle${m===M?'':' · '+amName(m)+', '+m.rounds.length+' Runden'}</h2><div class="scroll"><table><thead><tr><th>#&nbsp;Spieler</th><th>Pkt</th><th>Sp</th><th>S</th><th>+/−</th><th>Ø</th></tr></thead><tbody>
   ${S.map((s,i)=>`<tr><td>${i+1}. ${esc(s.nm)}</td><td><b>${s.pts}</b></td><td>${s.gp}</td><td>${s.w}</td><td>${s.diff>0?'+':''}${s.diff}</td><td>${s.gp?(s.pts/s.gp).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div>
-  <div class="share"><a class="wa" href="${esc(waHref(amText(m)))}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button data-a="amtxt">Teilen …</button><button data-a="amcsv">CSV kopieren</button></div></div>`}
+  </div>`+shareRow(m)}
 const saveBtn=m=>m!==M?'':isSaved(m)?'<p class="hint" style="text-align:center">✓ Im Verlauf gespeichert</p>':'<button class="cta" style="margin-top:10px" data-a="save">Im Verlauf speichern</button>';
 function amSet(ci,t,v){const m=M,c=m.rounds[m.rounds.length-1].c[ci];v=clampInt(v,0,m.target,0);const o=1-t;
-  snap();c.s[t]=v;if(c.s[0]+c.s[1]>m.target)c.s[o]=m.target-v}
+  snap();c.s[t]=v;if(c.s[0]+c.s[1]>m.target)c.s[o]=m.target-v;amSync(m)}
+
+/* ---------- Taktikboard ---------- */
+const VIEWB=[-0.9,-0.9,11.8,21.8];
+const SLOTS={own:[[2.5,16.5],[7.5,16.5]],opp:[[7.5,3.5],[2.5,3.5]]};
+const ROLES=['L','R'];
+/* [Farbe, Bedeutung, 1 = Laufweg (gestrichelt)] */
+const PENS=[['#1f6fd1','Laufweg wir',1],['#d9481f','Laufweg Gegner',1],['#ffd23f','Ballweg',0]];
+/* Situationen: own/opp = [L, R], ball, l = [PENS-Index, Punkte], n = Erklärung. y=10 ist das Netz, unten das eigene Team.
+   Positionen sind Richtwerte nach den Quellen in CBSRC, keine Messwerte. */
+const PREG=[['auf','Aufschlag'],['netz','Netz'],['kopf','Überkopf'],['abw','Abwehr']];
+const PRE=[
+  {g:'auf',t:'Aufschlag normal',own:[[2.8,13],[6.9,17.6]],opp:[[7.4,3.4],[2.2,1.8]],ball:[6.9,17.2],l:[[2,[[6.9,17],[2.3,4.9]]],[0,[[6.9,16.9],[6.5,13.4]]]],
+   n:'Der Aufschläger rückt sofort hinter dem Ball ans Netz nach, etwas zur Mitte. Der Partner steht schon vorne. Ziel: beide etwa 3 bis 4 m vom Netz, bevor der dritte Schlag kommt.'},
+  {g:'auf',t:'Australisch',own:[[5.7,17.6],[6.9,12.7]],opp:[[7.4,3.4],[2.2,1.8]],ball:[5.7,17.2],l:[[2,[[5.7,17],[2.3,4.9]]],[0,[[5.6,16.9],[2.8,13.4]]]],
+   n:'Beide starten auf derselben Seite. Nach dem Aufschlag läuft der Aufschläger auf die freie Seite und deckt den Longline-Return, der Partner deckt die Mitte. So bleibt jeder auf seiner Stammseite. Gut gegen Paare, die immer cross retournieren.'},
+  {g:'auf',t:'Return flach',own:[[2.5,17.8],[7.4,18]],opp:[[7.2,7],[3.1,2.4]],ball:[7.4,17.6],l:[[1,[[3.1,2.8],[3.4,6.2]]],[2,[[7.3,17.4],[3.6,7.3]]]],
+   n:'Flach auf die Füße des nachrückenden Aufschlägers oder tief durch die Mitte. In einer Studie mit 18 Matches waren rund 71 % der Returns flach, die meisten davon auf den Aufschläger.'},
+  {g:'auf',t:'Return als Lob',own:[[2.5,17.8],[7.4,18]],opp:[[7.2,7],[3.1,4.4]],ball:[7.4,17.6],l:[[2,[[7.4,17.4],[8.5,1.2]]],[1,[[7.3,6.6],[7.8,2.4]]],[0,[[2.5,17.4],[2.7,13.4]]],[0,[[7,17.6],[7.2,13.4]]]],
+   n:'Lob über den Netzspieler tief in die Ecke. Muss er zurück, rückt ihr gemeinsam ans Netz. Ein zu kurzer Lob lädt zum Smash ein.'},
+  {g:'netz',t:'Netzposition',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.3],[2.5,2.3]],ball:[5,2.8],l:[],
+   n:'Beide auf gleicher Höhe, etwa 3 bis 4 m vom Netz. Näher am Netz seid ihr für Lobs anfällig, weiter hinten verliert ihr den Druck.'},
+  {g:'netz',t:'Gemeinsam verschieben',own:[[2.7,13.2],[7.3,13.2]],opp:[[7,2.6],[1.5,2]],ball:[1.4,2.5],l:[[0,[[2.5,13.2],[1.7,13]]],[0,[[7,13.2],[5.7,13.2]]]],
+   n:'Ist der Ball in der Ecke, verschieben beide zur Ballseite. Der Abstand zwischen euch bleibt gleich und die Mitte zu. Offen bleibt der weite Cross-Winkel.'},
+  {g:'netz',t:'Volley durch die Mitte',own:[[3.9,12.9],[7.2,13.2]],opp:[[7.6,2.3],[2.4,2.3]],ball:[4.1,12.5],l:[[2,[[4.1,12.3],[5,2]]]],
+   n:'Tief zwischen die Gegner: Sie müssen sich absprechen und haben wenig Winkel für den Gegenschlag. Kontrolle vor Tempo.'},
+  {g:'kopf',t:'Bandeja',own:[[2.6,15.6],[6.9,13.4]],opp:[[7.4,3.4],[2.4,3.4]],ball:[2.8,15.2],l:[[2,[[2.8,15],[8.7,.9]]],[0,[[2.5,15.2],[2.7,13.3]]],[0,[[6.7,13.4],[5.7,13.3]]]],
+   n:'Antwort auf einen tiefen Lob: seitlich drehen, Ball vor dem Kopf mit Unterschnitt treffen. Kontrolliert und tief in die Ecke, longline oder cross, knapp vor die Rückwand. Danach sofort wieder nach vorne, der Partner sichert solange die Mitte.'},
+  {g:'kopf',t:'Víbora',own:[[2.6,14.4],[6.9,13.2]],opp:[[7.4,3.4],[2.4,3.4]],ball:[2.8,14],l:[[2,[[2.8,13.8],[9,1.4]]],[0,[[2.5,14],[2.7,13]]]],
+   n:'Fester und mit mehr Seitenschnitt als die Bandeja, Treffpunkt etwas tiefer und seitlich am Ball. Ziel ist die Ecke auf der Rückhandseite, damit der Ball flach aus dem Glas rutscht. Nur wenn ihr gut zum Ball steht, sonst Bandeja.'},
+  {g:'kopf',t:'Beide zurück nach Lob',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.4],[2.5,2.4]],ball:[7.5,2.7],l:[[2,[[7.4,2.9],[1.6,18.6]]],[0,[[2.7,13.6],[2.8,17.3]]],[0,[[7.3,13.6],[7.2,17.3]]],[1,[[7.4,3],[7.2,6.6]]],[1,[[2.5,2.8],[2.7,6.6]]]],
+   n:'Ist der Lob zu tief für eine Bandeja, gehen beide zurück. Nicht einer vorne und einer hinten, sonst ist die Diagonale offen. Die Gegner übernehmen das Netz.'},
+  {g:'abw',t:'Abwehrstellung',own:[[2.5,17.5],[7.5,17.5]],opp:[[7.3,6.8],[2.7,6.8]],ball:[5,7.2],l:[],
+   n:'Beide etwa 2 bis 3 m vor der Rückwand, damit der Ball aus dem Glas kommen kann. Geduldig bleiben, der Ausweg ans Netz ist Lob oder Chiquita.'},
+  {g:'abw',t:'Lob und aufrücken',own:[[2.5,17.8],[7.5,17.8]],opp:[[7.2,6.8],[2.8,6.8]],ball:[2.7,17.4],l:[[2,[[2.7,17.2],[8.5,1.2]]],[1,[[7.2,6.4],[7.6,2.8]]],[1,[[2.8,6.4],[2.7,2.8]]],[0,[[2.4,17.3],[2.7,13.4]]],[0,[[7.5,17.4],[7.3,13.4]]]],
+   n:'Hoch und tief in die hintere Ecke. Erst aufrücken, wenn die Gegner wirklich zurückmüssen, dann beide gleichzeitig.'},
+  {g:'abw',t:'Chiquita',own:[[2.6,16.8],[7.4,16.8]],opp:[[7.2,6.8],[2.8,6.8]],ball:[2.8,16.4],l:[[2,[[2.9,16.2],[6.9,7.7]]],[0,[[2.6,16.3],[2.7,13.4]]],[0,[[7.4,16.4],[7.3,13.4]]]],
+   n:'Langsamer, flacher Ball vor die Füße des Netzspielers. Er muss von unten spielen, ihr rückt gemeinsam nach. Nur bei einem angenehmen Ball, nicht mit dem Rücken am Glas.'},
+  {g:'abw',t:'Ball aus der Rückwand',own:[[2.4,18.2],[7.4,17.6]],opp:[[7,7],[3,7]],ball:[7,7.4],l:[[2,[[7,7.6],[3.2,17],[2.8,19.9],[2.9,18.4]]]],
+   n:'Früh mit dem Ball nach hinten mitgehen, ihn aus dem Glas kommen lassen und vor dem Körper treffen. Danach Lob oder flach durch die Mitte.'},
+  {g:'abw',t:'Bajada',own:[[2.5,16.6],[7.3,16]],opp:[[7,6.4],[3,6.4]],ball:[2.8,16.2],l:[[2,[[2.8,19.9],[2.8,16.5]]],[2,[[2.9,16],[5,7.2]]],[0,[[2.5,16.2],[2.7,13.4]]],[0,[[7.3,15.6],[7.3,13.4]]]],
+   n:'Kommt ein schwacher Lob hoch aus der Rückwand, greift ihr ihn von oben an, zum Beispiel durch die Mitte. Danach rücken beide nach.'}];
+const CBSRC=[['The Padel School: Aufschlagformation','https://thepadelschool.com/padel-tips/serve-formation-where-to-stand'],['Padel Rules: Formationen','https://padel-rules.pages.dev/strategy-and-tactics/padel-formations'],['Padelbrowser: Bandeja','https://www.padelbrowser.com/blog/how-to-hit-a-bandeja-in-padel'],['Padelbrowser: Víbora','https://www.padelbrowser.com/blog/how-to-hit-a-vibora-in-padel'],['The Padel School: Chiquita','https://thepadelschool.com/padel-tips/use-the-chiquita'],['Ramón-Llin u. a. 2019, Studie zu Return und Aufschlag','https://pmc.ncbi.nlm.nih.gov/articles/PMC6546820']];
+/* Eigene Situationen (nur lokal) */
+const PLMAX=40;let PLAYS=LS.get('padel.plays',[]);if(!Array.isArray(PLAYS))PLAYS=[];
+let cbg='auf';
+function cbNew(){const mk=side=>SLOTS[side].map(([x,y],i)=>({x,y,s:i,r:ROLES[i]}));return{own:mk('own'),opp:mk('opp'),ball:{x:5,y:8.5},lines:[],lab:'role',mode:'move',pen:PENS[0][0],ti:'',note:''}}
+const cbOk=c=>c&&Array.isArray(c.own)&&Array.isArray(c.opp)&&c.ball&&Array.isArray(c.lines);
+let CB=LS.get('padel.board',null);if(!cbOk(CB))CB=cbNew();if(!PENS.some(p=>p[0]===CB.pen))CB.pen=PENS[0][0];let CBH=[];
+const cbSave=()=>LS.set('padel.board',CB);
+const cbSnap=()=>{CBH.push(JSON.stringify(CB));if(CBH.length>50)CBH.shift()};
+const r2=v=>Math.round(v*100)/100;
+function cbLabel(t){return CB.lab==='off'?'':CB.lab==='num'?String(t.s+1):t.r}
+function cbTok(t,id,cls){return `<g class="tok ${cls}" data-tok="${id}" transform="translate(${t.x} ${t.y})"><circle class="hit" r="0.85"/><circle class="body" r="0.56"/><text y="0.02">${esc(cbLabel(t))}</text></g>`}
+function courtPD(){return `<rect x="0" y="0" width="10" height="20" class="court"/>
+  <g class="cl"><rect x="0" y="0" width="10" height="20" fill="none"/><line x1="0" y1="3.05" x2="10" y2="3.05"/><line x1="0" y1="16.95" x2="10" y2="16.95"/><line x1="5" y1="3.05" x2="5" y2="16.95"/></g>
+  <g class="glass"><path d="M0,4V0H10V4M0,16V20H10V16"/></g><g class="mesh"><path d="M0,4V16M10,4V16"/></g>
+  <line class="net" x1="-0.4" y1="10" x2="10.4" y2="10"/>
+  <text class="side" x="5" y="-0.35">Gegner</text><text class="side" x="5" y="20.65">Eigenes Team</text>`}
+function cbSVG(){const[vx,vy,vw,vh]=VIEWB;
+  const lines=CB.lines.map(l=>{const pi=Math.max(0,PENS.findIndex(p=>p[0]===l.c));return `<polyline points="${l.pts.map(p=>p.join(',')).join(' ')}" stroke="${PENS[pi][0]}"${PENS[pi][2]?' stroke-dasharray=".34 .26"':''} marker-end="url(#ar${pi})"/>`}).join('');
+  return `<svg id="cb" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Padelplatz">
+  <defs>${PENS.map(([c],i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>
+  <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="free"/>${courtPD()}
+  <g class="lines">${lines}<polyline id="live" points="" stroke="${CB.pen}"/></g>
+  ${CB.opp.map((t,i)=>cbTok(t,'p'+i,'opp')).join('')}${CB.own.map((t,i)=>cbTok(t,'o'+i,'own')).join('')}
+  <g class="tok ball" data-tok="b" transform="translate(${CB.ball.x} ${CB.ball.y})"><circle class="hit" r="0.6"/><circle class="body" r="0.24"/></g>
+  </svg>`}
+function viewCoach(){const mine=cbg==='own';
+  const mode=`<div class="seg"><button class="${CB.mode==='move'?'on':''}" data-a="cbm" data-v="move">✥ Verschieben</button><button class="${CB.mode==='draw'?'on':''}" data-a="cbm" data-v="draw">✎ Zeichnen</button></div>`;
+  const pi=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note);
+  return `<div class="cbl"><div class="cbmain"><div class="cbwrap ${CB.mode==='draw'?'drawing':''}">${cbSVG()}</div>
+  <div class="step"><button data-a="cbstep" data-v="-1" aria-label="Vorherige Situation">‹</button><b>${esc(CB.ti||'Situation wählen')}<small>${pi>=0?(pi+1)+' / '+PRE.length:CB.ti?'Eigene Situation':'oder mit ‹ › blättern'}</small></b><button data-a="cbstep" data-v="1" aria-label="Nächste Situation">›</button></div></div>
+  <div class="cbside">${CB.note?`<div class="cbnote"><p>${esc(CB.note)}</p></div>`:''}${mode}
+  ${CB.mode==='draw'?`<div class="cbrow">${PENS.map(([c,l])=>`<button class="chip penc ${CB.pen===c?'on':''}" data-a="cbpen" data-v="${c}"><i style="background:${c}"></i>${l}</button>`).join('')}<button data-a="cbclr" ${CB.lines.length?'':'disabled'}>Pfeile löschen</button></div>`:''}
+  <div class="cbbar"><div class="seg segn">${[...PREG,['own','Eigene']].map(([k,l])=>`<button class="${cbg===k?'on':''}" data-a="cbg" data-v="${k}">${l}</button>`).join('')}</div>
+   <div class="chips">${mine?(PLAYS.map(p=>`<span class="pl"><button class="plo" data-a="cbload" data-v="${esc(p.id)}">${esc(p.t)}</button><button data-a="cbdel" data-v="${esc(p.id)}" aria-label="${esc(p.t)} löschen">×</button></span>`).join('')||'<span class="hint">Noch nichts gespeichert. Stell eine Situation auf und tippe unten auf „Speichern“.</span>')
+     :PRE.map((p,i)=>p.g===cbg?`<button class="chip ${i===pi?'on':''}" data-a="cbpre" data-v="${i}">${esc(p.t)}</button>`:'').join('')}</div></div>
+  <div class="cbrow"><button data-a="cbundo" ${CBH.length?'':'disabled'}>↶ Rückgängig</button><button data-a="cbreset">Leeren</button><button data-a="cbsave" style="background:var(--acc);color:#1b0f00">Speichern</button></div>
+  <div class="cbrow"><span class="lbl">Beschriftung</span><div class="chips">${[['off','Aus'],['role','Rollen'],['num','Nummern']].map(([k,l])=>`<button class="chip ${CB.lab===k?'on':''}" data-a="cblab" data-v="${k}">${l}</button>`).join('')}</div></div>
+  <p class="hint">Blau = wir, Orange = Gegner. Gelb = Ballweg, gestrichelt = Laufweg. L = linke Seite, R = rechte Seite. ${CB.mode==='draw'?'Mit dem Finger ziehen, am Ende erscheint ein Pfeil.':'Spieler und Ball mit dem Finger verschieben.'}</p>
+  <details class="srcs"><summary>Quellen zu den Situationen</summary><p class="hint">Positionen sind Richtwerte, abgeleitet am 23. Dezember 2026 aus:<br>${CBSRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p></details></div></div>`}
+function cbStep(d){const i=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note),n=PRE.length,k=i<0?(d>0?0:n-1):(i+d+n)%n;cbg=PRE[k].g;cbApplyPre(k)}
+function cbApplyPre(i){const p=PRE[i];if(!p)return;cbSnap();const N=cbNew();
+  [['own',p.own],['opp',p.opp]].forEach(([k,a])=>{CB[k]=N[k].map((t,x)=>({...t,x:a[x][0],y:a[x][1]}))});
+  CB.ball={x:p.ball[0],y:p.ball[1]};CB.lines=p.l.map(([c,pts])=>({c:PENS[c][0],pts:pts.map(q=>[...q])}));CB.ti=p.t;CB.note=p.n;cbSave()}
+function cbStore(){if(PLAYS.length>=PLMAX){toast('Max. '+PLMAX+' eigene Situationen');return}
+  let nm='';dlg('<p><b>Situation speichern</b></p><p><input id="cbnm" maxlength="30" placeholder="Name, z. B. Lob links" aria-label="Name"></p>',[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{
+    const t=nm.trim();if(!t){toast('Bitte einen Namen eingeben');return}
+    if(PLAYS.some(p=>p.t.toLowerCase()===t.toLowerCase())){toast('Name existiert bereits');return}
+    const{own,opp,ball,lines}=CB;PLAYS.push(JSON.parse(JSON.stringify({id:Date.now(),t,own,opp,ball,lines})));LS.set('padel.plays',PLAYS);CB.ti=t;CB.note='';cbSave();cbg='own';toast('Gespeichert');render()}}]);
+  const i=document.getElementById('cbnm');i.oninput=()=>{nm=i.value};i.focus()}
+function cbLoad(id){const p=PLAYS.find(x=>String(x.id)===id);if(!cbOk(p))return;cbSnap();const c=JSON.parse(JSON.stringify(p));Object.assign(CB,{own:c.own,opp:c.opp,ball:c.ball,lines:c.lines,ti:p.t,note:''});cbSave()}
+function cbFind(id){return id==='b'?CB.ball:(id[0]==='o'?CB.own:CB.opp)[+id.slice(1)]}
+function svgPt(svg,e){const m=svg.getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]}
+const cbClamp=(x,y)=>{const V=VIEWB;return[Math.min(V[0]+V[2]-0.4,Math.max(V[0]+0.4,x)),Math.min(V[1]+V[3]-0.4,Math.max(V[1]+0.4,y))]};
+let cdrag=null;
+app.addEventListener('pointerdown',e=>{const svg=e.target.closest('#cb');if(!svg||view!=='coach')return;
+  const[x,y]=svgPt(svg,e);
+  if(CB.mode==='draw'){e.preventDefault();cdrag={k:'line',pts:[[r2(x),r2(y)]],el:svg.querySelector('#live')};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
+  const g=e.target.closest('[data-tok]');if(!g)return;e.preventDefault();const o=cbFind(g.dataset.tok);if(!o)return;
+  cdrag={k:'tok',o,el:g,dx:o.x-x,dy:o.y-y,pre:JSON.stringify(CB),moved:false};g.classList.add('grab');svg.appendChild(g);try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+app.addEventListener('pointermove',e=>{if(!cdrag)return;const svg=document.getElementById('cb');if(!svg)return;e.preventDefault();let[x,y]=svgPt(svg,e);
+  if(cdrag.k==='tok'){[x,y]=cbClamp(x+cdrag.dx,y+cdrag.dy);cdrag.o.x=r2(x);cdrag.o.y=r2(y);cdrag.moved=true;cdrag.el.setAttribute('transform',`translate(${cdrag.o.x} ${cdrag.o.y})`);return}
+  const l=cdrag.pts[cdrag.pts.length-1];if(Math.hypot(x-l[0],y-l[1])<0.15)return;if(cdrag.pts.length>400)return;
+  cdrag.pts.push([r2(x),r2(y)]);cdrag.el.setAttribute('points',cdrag.pts.map(p=>p.join(',')).join(' '))});
+function cbEnd(){if(!cdrag)return;const d=cdrag;cdrag=null;
+  if(d.k==='tok'){d.el.classList.remove('grab');if(d.moved){CBH.push(d.pre);if(CBH.length>50)CBH.shift();cbSave();const u=document.querySelector('[data-a=cbundo]');if(u)u.disabled=false}return}
+  let len=0;for(let i=1;i<d.pts.length;i++)len+=Math.hypot(d.pts[i][0]-d.pts[i-1][0],d.pts[i][1]-d.pts[i-1][1]);
+  if(len>0.6&&d.pts.length>=2){cbSnap();CB.lines.push({c:CB.pen,pts:d.pts});if(CB.lines.length>60)CB.lines.shift();cbSave()}
+  render()}
+app.addEventListener('pointerup',cbEnd);app.addEventListener('pointercancel',cbEnd);
+
+/* ---------- Regelkunde (eigene Worte, abgeglichen am 23.12.2026) ----------
+   Eintrag: [Text, Fundstelle, 1 = neu ab 2026, zusätzliche Suchwörter] */
+const RSRC={fip:['FIP Rules of Padel, gültig ab 1.1.2026','https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf'],apu:['APU-Wettspielordnung, Version 1.1.2026','https://padel-austria.at/Wettspielordnung_APU_Version_01.01.2026.pdf']};
+const RULES=[
+  ['Platz & Netz',[
+    ['Gespielt wird 2 gegen 2 auf 10 × 20 m, umschlossen von Wänden und Metallgitter.','FIP Platz',0,'feld größe maße glas'],
+    ['Die Aufschlaglinien liegen 6,95 m vom Netz entfernt, dazwischen teilt die Mittellinie die Aufschlagfelder.','FIP Platz',0,'maße abstand'],
+    ['Das Netz ist in der Mitte 0,88 m und außen höchstens 0,92 m hoch.','FIP Platz',0,'höhe maße']]],
+  ['Ball & Schläger',[
+    ['Ball: 6,35–6,77 cm Durchmesser, 56,0–59,4 g schwer.','FIP Ball',0,'maße gewicht'],
+    ['Die Ballfarbe ist frei, wenn sie sich klar vom Platz abhebt.','FIP Ball',1,'gelb weiß'],
+    ['Schläger: höchstens 45,5 cm lang, 26 cm breit und 38 mm dick.','FIP Schläger',0,'racket maße'],
+    ['Die Sicherheitsschlaufe am Handgelenk ist Pflicht.','FIP Schläger',0,'racket band schnur']]],
+  ['Zählweise',[
+    ['Game: 15, 30, 40, Spiel – wie im Tennis.','FIP 1',0,'punkte'],
+    ['Satz: 6 Games mit 2 Games Vorsprung. Bei 5:5 wird bis 7:5 gespielt, bei 6:6 entscheidet der Tiebreak.','FIP 1',0,'set'],
+    ['Match: Wer zwei Sätze gewinnt, gewinnt das Match.','FIP 1',0,'spiel best of 3'],
+    ['Tiebreak: bis 7 Punkte mit 2 Punkten Vorsprung.','FIP 1',0,'tie-break'],
+    ['Super-Tiebreak: ersetzt den 3. Satz, bis 10 Punkte mit 2 Punkten Vorsprung.','FIP 1',0,'match champions tie-break'],
+    ['Mini-Satz: bis 4 Games mit 2 Games Vorsprung, bei 4:4 Tiebreak.','FIP 1',0,'kurzsatz set']]],
+  ['Einstand',[
+    ['Der Veranstalter wählt eine von drei Varianten: Vorteil, Star Point oder Golden Point.','FIP 1',0,'40:40 deuce advantage'],
+    ['Vorteil: Nach Einstand braucht ein Paar zwei Punkte in Folge.','FIP 1',0,'40:40 deuce advantage'],
+    ['Star Point: Die ersten beiden Einstände werden mit Vorteil gespielt, beim dritten entscheidet ein einziger Punkt.','FIP 1',1,'40:40 deuce'],
+    ['Golden Point: Schon beim ersten Einstand entscheidet ein einziger Punkt.','FIP 1',0,'40:40 deuce punto de oro'],
+    ['Bei Star Point und Golden Point wählt das rückschlagende Paar die Seite, darf dafür aber nicht die Positionen tauschen.','FIP 1',0,'return rückschlag'],
+    ['Im Mixed retourniert bei Star Point und Golden Point die Person mit demselben Geschlecht wie der Aufschläger.','FIP 1',0,'gemischt']]],
+  ['Losen & Reihenfolge',[
+    ['Wer die Auslosung gewinnt, wählt Aufschlag oder Rückschlag, die Seite, oder lässt die Gegner zuerst wählen.','FIP 4',0,'münze los toss'],
+    ['Jedes Paar bestimmt zu Satzbeginn, wer zuerst aufschlägt. Die Reihenfolge gilt bis zum Satzende.','FIP 6.8',0,'service'],
+    ['Auch wer zuerst retourniert, wird zu Satzbeginn festgelegt und bleibt den ganzen Satz gleich.','FIP 8.2',0,'return rückschlag seite'],
+    ['Tiebreak: Der erste Aufschläger serviert einen Punkt von rechts, danach serviert jeder zwei Punkte, beginnend von links.','FIP 1',0,'service tie-break'],
+    ['Nach einem Tiebreak beginnt im nächsten Satz das Paar mit Aufschlag, das den Tiebreak nicht begonnen hat.','FIP 1',0,'service tie-break']]],
+  ['Aufschlag',[
+    ['Der Aufschläger steht mit mindestens einem Fuß hinter der Aufschlaglinie, zwischen Mittellinie und Seitenwand. Die Füße dürfen Aufschlaglinie und gedachte Mittellinie nicht berühren.','FIP 6.1, 6.3',0,'service fußfehler'],
+    ['Der Ball springt zuerst auf und wird höchstens in Hüfthöhe getroffen. Mindestens ein Fuß bleibt am Boden.','FIP 6.4',0,'service taille unterhand'],
+    ['Vor dem Treffen darf der Ball die Aufschlaglinie und ihre gedachte Verlängerung nicht überqueren.','FIP 6.2',1,'service'],
+    ['Gespielt wird diagonal ins gegenüberliegende Aufschlagfeld, zuerst von rechts, dann abwechselnd.','FIP 6.5',0,'service'],
+    ['Es gibt zwei Versuche. Zwei Fehler hintereinander kosten den Punkt.','FIP 13q',0,'service doppelfehler'],
+    ['Auch ein Luftschlag beim Aufschlag ist ein Fehler.','FIP 7b',0,'service verfehlt'],
+    ['Fehler: Der Ball landet außerhalb des Aufschlagfelds. Die Linien zählen als gut.','FIP 7c',0,'service aus'],
+    ['Fehler: Der Ball springt im Aufschlagfeld auf und berührt vor dem zweiten Aufsprung das Metallgitter.','FIP 7e',0,'service zaun']]],
+  ['Netzaufschlag & Wiederholung',[
+    ['Berührt der Aufschlag Netz oder Pfosten und landet korrekt im Feld, wird er wiederholt, sofern er danach nicht vor dem zweiten Aufsprung das Gitter trifft.','FIP 9',0,'let netzroller service'],
+    ['Wiederholung beim ersten Aufschlag: wieder zwei Versuche. Beim zweiten Aufschlag: nur der zweite wird wiederholt.','FIP 9.2',0,'let service'],
+    ['Auch wenn der Rückschläger noch nicht bereit war, wird wiederholt.','FIP 9',0,'let service return'],
+    ['Ein Ballwechsel wird wiederholt, wenn der Ball platzt oder ein fremder Gegenstand auf den Platz kommt.','FIP 10',0,'let kaputt'],
+    ['Behinderung: absichtlich = Punkt für die Gegner. Unabsichtlich = Wiederholung, beim zweiten Mal Punktverlust.','FIP 11',0,'let stören']]],
+  ['Rückschlag & gültige Schläge',[
+    ['Der Aufschlag muss einmal aufspringen, bevor er retourniert wird. Ein Volley ist hier nicht erlaubt.','FIP 8',0,'return'],
+    ['Der Ball muss vor dem zweiten Aufsprung gespielt werden.','FIP 13c',0,'doppelt'],
+    ['Der Ball darf über die eigene Wand gespielt werden, wenn er danach direkt im gegnerischen Feld aufspringt.','FIP 14b',0,'glas contrapared'],
+    ['Ein Ball, der im Ballwechsel Netz oder Pfosten berührt und im gegnerischen Feld landet, ist gut.','FIP 14e',0,'netzroller'],
+    ['Nach dem Aufsprung im gegnerischen Feld darf der Ball Wand, Gitter oder Decke berühren oder den Platz verlassen.','FIP 14c, 14d',0,'glas zaun por tres'],
+    ['Springt der Ball ins eigene Feld zurück, darf man ihn über dem Netz spielen, wenn man Netz, Pfosten und gegnerisches Feld nicht berührt.','FIP 14g',0,'zurück rückprall'],
+    ['Bleibt der Ball nach dem Aufsprung im Gitter oder auf der Wandoberkante liegen, zählt der Punkt für das schlagende Paar.','FIP 15',0,'zaun loch hängen']]],
+  ['Punktverlust',[
+    ['Körper, Schläger oder Kleidung berühren Netz, Pfosten oder gegnerisches Feld.','FIP 13a',0,'fehler netzberührung'],
+    ['Der Ball wird getroffen, bevor er das Netz überquert hat.','FIP 13f',0,'fehler übergreifen'],
+    ['Der Ball trifft Wand oder Gitter der Gegner, ohne vorher in deren Feld aufzuspringen.','FIP 13g',0,'fehler aus glas zaun'],
+    ['Der Ball berührt nach dem eigenen Schlag das Gitter oder den Boden der eigenen Seite.','FIP 13l',0,'fehler zaun'],
+    ['Der Ball trifft einen selbst oder den Partner, oder nach dem Schlag der Gegner etwas anderes als den Schläger.','FIP 13j, 13k',0,'fehler körper angeschossen'],
+    ['Doppelschlag, oder beide Partner treffen den Ball. Zwei Berührungen in einer Bewegung sind erlaubt, wenn sie die Flugbahn nicht wesentlich ändern.','FIP 13i, 13o, 14h',0,'fehler'],
+    ['Der Schläger fällt im Ballwechsel aus der Hand oder die Schlaufe reißt.','FIP 13r',1,'fehler racket band'],
+    ['Der Schläger wird nach dem Ball geworfen, oder jemand springt über das Netz.','FIP 13m, 13n',0,'fehler racket']]],
+  ['Spiel außerhalb des Platzes',[
+    ['Man darf den Platz nur dann verlassen, um den Ball zu spielen, wenn der Platz dafür zugelassen ist und die Sicherheitszone passt.','FIP 16',0,'outdoor tür draußen'],
+    ['Verlässt der Ball nach dem Aufsprung den Platz über die Rückwand, ist der Punkt entschieden: verloren für das Paar, auf dessen Seite er aufgesprungen ist.','FIP 13e',0,'por tres draußen aus'],
+    ['Geht er über die Seite oder durch die Tür hinaus, darf er bei zugelassenem Platz bis zum zweiten Aufsprung zurückgespielt werden.','FIP 13e',0,'por cuatro draußen']]],
+  ['Zeiten & Seitenwechsel',[
+    ['Einspielen: verpflichtend 3 Minuten.','FIP 2',0,'aufwärmen'],
+    ['Höchstens 20 Sekunden zwischen den Punkten.','FIP 2',0,'pause'],
+    ['Seitenwechsel nach dem 1., 3. und jedem weiteren ungeraden Game, höchstens 90 Sekunden. Nach dem 1. Game eines Satzes ohne Pause.','FIP 2, 5',0,'pause'],
+    ['Im Tiebreak nach je 6 Punkten Seite wechseln, höchstens 20 Sekunden.','FIP 2, 5',0,'pause tie-break'],
+    ['Nach jedem Satz höchstens 120 Sekunden Pause.','FIP 2',0,'satzpause'],
+    ['Verletzung: 3 Minuten Behandlung.','FIP 2',0,'pause arzt'],
+    ['Nach einer Unterbrechung über 20 Minuten gibt es 3 Minuten Einspielen, nach 5 bis 20 Minuten 1 Minute.','FIP 2',1,'regen pause aufwärmen'],
+    ['Vergessener Seitenwechsel: nachholen, sobald er auffällt. Die gespielten Punkte zählen.','FIP 5',0,'fehler'],
+    ['Wer 10 Minuten nach dem angesetzten Beginn nicht bereit ist, verliert kampflos. Bei APU-Bewerben gilt eine eigene Frist.','FIP 2',0,'walkover w.o. verspätung']]],
+  ['Verhalten & Coaching',[
+    ['Coaching durch zugelassene Trainer ist nur in den Pausen erlaubt.','FIP Verhalten',0,'trainer betreuer'],
+    ['Verstöße: zuerst Verwarnung, dann Verwarnung mit Punktverlust, dann Disqualifikation. Bei schwerer Aggression sofort Disqualifikation.','FIP Verhalten',0,'strafe']]],
+  ['Österreich (APU)',[
+    ['Gespielt wird nach den FIP-Regeln, in der Regel ohne Schiedsrichter. Die Turnierleitung entscheidet.','APU 1.2, 1.9',0,'austria'],
+    ['Wer 15 Minuten nach Aufruf des Spiels nicht spielbereit ist, verliert kampflos.','APU 3.1.1',0,'walkover w.o. verspätung austria'],
+    ['Für APU-Turniere braucht man eine Jahreslizenz (12 Monate ab Bezahlung) oder eine Schnupperlizenz des Veranstalters.','APU 1.4',0,'austria spielerlizenz'],
+    ['Bei Ranglistenturnieren sind nur als „Padel Bälle“ gekennzeichnete Bälle zugelassen.','APU 1.8',0,'austria'],
+    ['Spielstärke APN von 1,0 bis 8,0. Starter 1,0–2,5, Advanced 1,0–4,5, Expert 2,5–5,5, Professional und Elite ab 3,5.','APU 5.1, 5.2',0,'austria niveau level klasse'],
+    ['Bundesliga: Teambewerb der Mitgliedsstandorte, eine Begegnung besteht in der Regel aus drei Doppeln. Genaueres steht in der Ausschreibung.','APU 6.1',0,'austria mannschaft liga'],
+    ['Vereins-, Jux- und Trainingsformate sind frei gestaltbar und zählen nicht zur Rangliste.','APU 2.5.8',0,'austria americano mexicano team']]]];
+let rq='';
+/* Suche ohne Groß-/Kleinschreibung und Umlautpunkte; Länge bleibt gleich, damit die Markierung passt */
+const fold=t=>[...t.normalize('NFC')].map(c=>{const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return f.length===c.length?f:c}).join('');
+function markHits(t,w){t=t.normalize('NFC');const f=fold(t),on=Array(t.length).fill(false);
+  w.forEach(x=>{for(let i=f.indexOf(x);i>=0;i=f.indexOf(x,i+1))on.fill(true,i,i+x.length)});
+  let h='';for(let i=0;i<t.length;){let j=i;while(j<t.length&&on[j]===on[i])j++;h+=on[i]?`<mark>${esc(t.slice(i,j))}</mark>`:esc(t.slice(i,j));i=j}return h}
+function rulesList(){const w=fold(rq).split(/\s+/).filter(Boolean);let n=0;
+  const h=RULES.map(([sec,items],i)=>{const it=items.filter(([t,src,,k])=>{const f=fold([sec,t,src,k].join(' '));return w.every(x=>f.includes(x))});n+=it.length;
+    return it.length?`<details ${w.length||i===2?'open':''}><summary><span>${markHits(sec,w)}</span></summary><ul>${it.map(([t,src,neu])=>`<li${neu?' class="new"':''}>${markHits(t,w)} <small class="src">${esc(src)}</small></li>`).join('')}</ul></details>`:''}).join('');
+  return `<p class="hint" role="status">${w.length?(n?n+' Treffer'+' für „'+esc(rq.trim())+'“':'Keine Regel zu „'+esc(rq.trim())+'“ gefunden. Versuche ein einzelnes, kürzeres Wort.'):RULES.reduce((a,x)=>a+x[1].length,0)+' Regeln in '+RULES.length+' Abschnitten'}</p>${h}`}
+function viewRules(){
+  return `<div class="rsearch"><input id="rq" type="search" value="${esc(rq)}" placeholder="Regel suchen, z. B. Aufschlag Netz" aria-label="Regel suchen" autocomplete="off" maxlength="60"></div>
+  <div class="rules" id="rlist">${rulesList()}</div>
+  <p class="hint"><span class="newtag">Neu</span> markiert Änderungen ab 2026. Kurzfassung in eigenen Worten, Stand 23. Dezember 2026. Verbindlich sind die Originaltexte und die jeweilige Ausschreibung:<br>${Object.values(RSRC).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p>`}
 
 /* ---------- Setup-Ansichten ---------- */
-const sportIcon=v=>v?'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3"><circle cx="32" cy="32" r="26"/><path d="M32 6c-6 12-4 26 6 36M10 20c14 2 26 10 30 24M14 48c10-10 24-14 40-10"/></svg>':'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="26" cy="24" rx="16" ry="19"/><path d="M34 40l14 16"/><circle cx="50" cy="16" r="6" fill="#d7ff3d" stroke="none"/><circle cx="21" cy="18" r="2" fill="#fff"/><circle cx="30" cy="22" r="2" fill="#fff"/><circle cx="22" cy="29" r="2" fill="#fff"/></svg>';
+const padelIcon='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="26" cy="24" rx="16" ry="19"/><path d="M34 40l14 16"/><circle cx="50" cy="16" r="6" fill="#d7ff3d" stroke="none"/><circle cx="21" cy="18" r="2" fill="#fff"/><circle cx="30" cy="22" r="2" fill="#fff"/><circle cx="22" cy="29" r="2" fill="#fff"/></svg>';
 function viewHome(){let h='';
-  if(M&&!M.done)h+=`<div class="resume"><div><b>Laufendes Spiel</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume" style="background:var(--acc);color:#1b0f00">Fortsetzen</button></div>`;
-  else if(M)h+=`<div class="resume"><div><b>Letztes Spiel</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume">Ansehen</button></div>`;
-  h+=`<div class="sec"><h2>Welche Sportart?</h2></div><div class="pick"><button class="pv" data-a="go" data-v="vb">${sportIcon(1)}<b>Volleyball</b>Halle, Beach, Statistik</button><button class="pp" data-a="go" data-v="pd">${sportIcon(0)}<b>Padel</b>Match, Americano, Mexicano</button></div>
+  if(M&&!M.done)h+=`<div class="resume"><div><b>${M.mode==='match'?'Laufendes Spiel':'Laufendes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume" style="background:var(--acc);color:#1b0f00">Fortsetzen</button></div>`;
+  else if(M)h+=`<div class="resume"><div><b>${M.mode==='match'?'Letztes Spiel':'Letztes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume">Ansehen</button></div>`;
+  h+=`<div class="sec"><h2>Was wird gespielt?</h2></div><div class="pick">${Object.entries(PDM).map(([k,o])=>`<button data-a="go" data-v="${k}">${k==='match'?padelIcon:''}<b>${o.l}</b>${o.d}</button>`).join('')}</div>
+  <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP-Regeln 2026 und APU, mit Suche</span></button>
+  <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen von Aufschlag bis Bajada, eigene speichern</span></button>
   <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length} von ${HMAX} gespeicherten Spielen</span></button>
   ${NATIVE?'<button class="hbtn" data-a="shapp"><b>App an Freunde weitergeben</b><span>per WhatsApp, Quick Share, Bluetooth …</span></button>':''}`;
   return h}
 function chips(key,obj,cur){return `<div class="chips">${Object.entries(obj).map(([k,o])=>`<button class="chip ${cur===k?'on':''}" data-a="${key}" data-v="${k}">${esc(o.l)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`}
-function viewSetupVB(){
-  return `<div class="sec"><h2>Spielmodus</h2>${chips('vbmode',VBM,sv.mode)}</div>
-  <div class="sec"><h2>Bis zu welchem Spielstand?</h2><div class="grid3"><label><span class="lbl">Gewinnsätze</span><input type="number" inputmode="numeric" data-s="sv" data-f="stw" value="${sv.stw}" min="1" max="3"></label>
-   <label><span class="lbl">Punkte/Satz</span><input type="number" inputmode="numeric" data-s="sv" data-f="pts" value="${sv.pts}" min="5" max="50"></label>
-   <label><span class="lbl">Entscheidungssatz</span><input type="number" inputmode="numeric" data-s="sv" data-f="dec" value="${sv.dec}" min="5" max="50"></label></div><p class="hint">Satzgewinn immer mit 2 Punkten Vorsprung.</p></div>
-  <div class="sec"><h2>Teams</h2><div class="grid2"><input data-s="sv" data-f="n0" value="${esc(sv.names[0])}" maxlength="24" aria-label="Team A"><input data-s="sv" data-f="n1" value="${esc(sv.names[1])}" maxlength="24" aria-label="Team B"></div></div>
-  <div class="sec"><h2>Spieler eigenes Team (optional, für Statistik)</h2>
-   <div class="row"><input id="vno" style="flex:0 0 80px" type="number" inputmode="numeric" placeholder="Nr." min="0" max="99"><input id="vnm" placeholder="Name (optional)" maxlength="20"><button data-a="vbadd" style="flex:0 0 auto">Hinzufügen</button></div>
-   <div class="plist">${sv.players.map((p,i)=>`<span class="pl"><b>#${esc(p.no)}</b> ${esc(p.name)}<button data-a="vbdel" data-i="${i}" aria-label="entfernen">×</button></span>`).join('')||'<span class="hint">Noch keine Spieler eingetragen. Kann auch später in „Statistik“ erfolgen.</span>'}</div></div>
-  <button class="cta" data-a="startvb">Spiel starten</button>`}
-const PDM={match:{l:'Match',d:'Sätze & Games'},am:{l:'Americano',d:'Partner rotieren'},mx:{l:'Mexicano',d:'Paarung nach Tabelle'}};
-function viewSetupPD(){let h=`<div class="sec"><h2>Turnierart</h2>${chips('pdmode',PDM,sp.mode)}</div>`;
+const PDM={match:{l:'Match',d:'2 gegen 2, Sätze und Games'},am:{l:'Americano',d:'Partner rotieren'},mx:{l:'Mexicano',d:'Paarung nach Tabelle'}};
+function viewSetupPD(){let h=`<div class="sec"><b class="num" style="font-size:24px">${PDM[sp.mode].l}</b><p class="hint">${PDM[sp.mode].d}</p></div>`;
   if(sp.mode==='match'){
     h+=`<div class="sec"><h2>Bis zu welchem Spielstand?</h2>${chips('pdbo',{b3:{l:'Best of 3',d:'2 Gewinnsätze'},b1:{l:'1 Satz'},pro:{l:'Pro-Set',d:'bis 9 Games'}},sp.games===9?'pro':sp.bestOf===3?'b3':'b1')}</div>
     ${sp.games!==9?`<div class="sec"><h2>Games pro Satz</h2>${chips('pdg',{6:{l:'6 Games',d:'Tiebreak bei 6:6'},4:{l:'4 Games',d:'Kurzsatz, TB bei 4:4'}},String(sp.games))}</div>`:''}
     <div class="sec"><h2>Einstand</h2>${chips('pdd',{adv:{l:'Vorteil',d:'klassisch'},golden:{l:'Golden Point',d:'40:40 entscheidet'},star:{l:'Star Point',d:'3. Einstand entscheidet'}},sp.deuce)}</div>
-    ${sp.bestOf===3&&sp.games!==9?`<div class="sec"><label class="chk"><input type="checkbox" data-s="sp" data-f="stb" ${sp.stb?'checked':''}> 3. Satz als Super-Tiebreak (bis 10)</label></div>`:''}
-    <div class="sec"><h2>Teams</h2><div class="grid2"><input data-s="sp" data-f="n0" value="${esc(sp.names[0])}" maxlength="30" aria-label="Team A"><input data-s="sp" data-f="n1" value="${esc(sp.names[1])}" maxlength="30" aria-label="Team B"></div></div>
+    ${sp.bestOf===3&&sp.games!==9?`<div class="sec"><label class="chk"><input type="checkbox" data-f="stb" ${sp.stb?'checked':''}> 3. Satz als Super-Tiebreak (bis 10)</label></div>`:''}
+    <div class="sec"><h2>Teams</h2><div class="grid2"><input data-f="n0" value="${esc(sp.names[0])}" maxlength="30" aria-label="Team A"><input data-f="n1" value="${esc(sp.names[1])}" maxlength="30" aria-label="Team B"></div></div>
     <button class="cta" data-a="startpd">Spiel starten</button>`}
   else{const n=sp.pl.length,maxC=Math.max(1,Math.floor(n/4)),defR=n%4===0?Math.max(n-1,1):n;
     h+=`<div class="sec"><h2>Spieler (${n}) – mind. 4</h2><div class="row"><input id="pnm" placeholder="Name" maxlength="20"><button data-a="pdadd" style="flex:0 0 auto">Hinzufügen</button></div>
     <div class="plist">${sp.pl.map((p,i)=>`<span class="pl">${esc(p)}<button data-a="pddel" data-i="${i}" aria-label="entfernen">×</button></span>`).join('')||'<span class="hint">Noch keine Spieler.</span>'}</div>
     ${n&&n%4?`<p class="hint">${n%4} Spieler pausieren pro Runde (rotierend).</p>`:''}</div>
     <div class="sec"><h2>Punkte pro Spiel</h2>${chips('pdt',{16:{l:'16'},21:{l:'21'},24:{l:'24'},32:{l:'32'}},String(sp.target))}<p class="hint">Jeder Punkt zählt, Spiel endet bei der Summe.</p></div>
-    <div class="sec"><div class="grid2"><label><span class="lbl">Plätze (max ${maxC})</span><input type="number" inputmode="numeric" data-s="sp" data-f="courts" value="${sp.courts||maxC}" min="1" max="${maxC}"></label>
-    <label><span class="lbl">Runden</span><input type="number" inputmode="numeric" data-s="sp" data-f="rounds" value="${sp.rounds||defR}" min="1" max="40"></label></div></div>
+    <div class="sec"><div class="grid2"><label><span class="lbl">Plätze (max ${maxC})</span><input type="number" inputmode="numeric" data-f="courts" value="${sp.courts||maxC}" min="1" max="${maxC}"></label>
+    <label><span class="lbl">Runden</span><input type="number" inputmode="numeric" data-f="rounds" value="${sp.rounds||defR}" min="1" max="40"></label></div></div>
     <button class="cta" data-a="startam" ${n<4?'disabled':''}>Turnier starten</button>`}
   return h}
 
 /* ---------- Render ---------- */
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
-  if(view==='home')h=viewHome();else if(view==='svb')h=viewSetupVB();else if(view==='spd')h=viewSetupPD();
-  else if(view==='hist')h=viewHist();else if(view==='old'&&RO)h=viewOld();
-  else if(M){h=M.sport==='vb'?viewVB():M.mode==='match'?viewPD():viewAM()}
-  app.innerHTML=h;
+  if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
+  else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
+  else if(M){h=M.mode==='match'?viewPD():viewAM()}
+  app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
-  if(hit){const el=document.getElementById(hit);if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}hit=null}
   bar.hidden=view!=='play';
   if(view==='play')bar.innerHTML=`<button data-a="undo" ${H.length?'':'disabled'}>↶ Rückgängig</button><button data-a="new">Neues Spiel</button>`;
   save()}
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,t=+b.dataset.t;
-  if(view==='old'&&!['home','hist','fil','srt','shimg','shtxt','csv','amtxt','amcsv'].includes(a))return;
+  if(view==='old'&&!['home','hist','shimg','shtxt','amcsv'].includes(a))return;
   const CM=view==='old'?RO:M;
   switch(a){
   case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
-  case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;fil='all';srt='no';view='old';window.scrollTo(0,0);break}
-  case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('pz.hist',HIST);if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}
+  case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
+  case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('padel.hist',HIST);if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}
   case'save':archive();break;
+  case'coach':view='coach';window.scrollTo(0,0);break;
+  case'rules':view='rules';window.scrollTo(0,0);break;
+  case'cbm':CB.mode=v==='draw'?'draw':'move';cbSave();break;
+  case'cbpen':if(PENS.some(p=>p[0]===v)){CB.pen=v;cbSave()}break;
+  case'cblab':if(['off','role','num'].includes(v)){CB.lab=v;cbSave()}break;
+  case'cbg':if(v==='own'||PREG.some(g=>g[0]===v))cbg=v;break;
+  case'cbsave':cbStore();return;
+  case'cbload':cbLoad(v);break;
+  case'cbdel':{const p=PLAYS.find(x=>String(x.id)===v);if(!p)return;dlg(`<p><b>Situation löschen?</b><br>${esc(p.t)}</p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{PLAYS=PLAYS.filter(x=>x.id!==p.id);LS.set('padel.plays',PLAYS);render()}}]);return}
+  case'cbstep':cbStep(v==='-1'?-1:1);break;
+  case'cbpre':cbApplyPre(+v);break;
+  case'cbundo':if(CBH.length){try{CB=JSON.parse(CBH.pop())}catch(_){}cbSave()}break;
+  case'cbclr':cbSnap();CB.lines=[];cbSave();break;
+  case'cbreset':{cbSnap();const N=cbNew();CB.own=N.own;CB.opp=N.opp;CB.ball=N.ball;CB.lines=[];CB.ti='';CB.note='';cbSave();break}
   case'shapp':if(NATIVE){try{Android.shareApp()}catch(_){toast('Weitergabe nicht möglich')}}return;
   case'home':view='home';break;
   case'resume':view='play';wake();break;
-  case'go':view=v==='vb'?'svb':'spd';break;
-  case'vbmode':{const o=VBM[v];sv.mode=v;sv.stw=o.stw;sv.pts=o.pts;sv.dec=o.dec;break}
-  case'vbadd':{const no=document.getElementById('vno'),nm=document.getElementById('vnm'),n=clampInt(no.value,0,99,NaN);
-    if(!Number.isFinite(n)){toast('Rückennummer eingeben');no.focus();return}
-    if(sv.players.some(p=>+p.no===n)){toast('Nummer existiert bereits');return}
-    if(sv.players.length>=20){toast('Max. 20 Spieler');return}
-    sv.players.push({no:n,name:nm.value.trim().slice(0,20)});sv.players.sort((x,y)=>x.no-y.no);LS.set('pz.vbpl',sv.players);render();document.getElementById('vno').focus();return}
-  case'vbdel':sv.players.splice(+b.dataset.i,1);LS.set('pz.vbpl',sv.players);break;
-  case'startvb':{const ps=sv.players.map(p=>({...p}));
-    const custom=VBM[sv.mode]&&(VBM[sv.mode].stw!==sv.stw||VBM[sv.mode].pts!==sv.pts||VBM[sv.mode].dec!==sv.dec);
-    M={sport:'vb',stw:sv.stw,pts:sv.pts,dec:sv.dec,beach:sv.mode==='beach',names:[sv.names[0]||'Heim',sv.names[1]||'Gast'],sets:[],cur:[0,0],done:false,players:ps,st:{},op:{},ss:0,
-      mlabel:`Volleyball · ${custom?'Eigener Modus':VBM[sv.mode].l} · ${sv.stw} Gewinns. · ${sv.pts}/${sv.dec}`};
-    H=[];tab='rec';fil='all';vt='score';view='play';wake();break}
-  case'vbp':vbPoint(t);break;case'vbm':vbMinus(t);break;
-  case'tab':tab=v;break;case'fil':fil=v;break;
-  case'vt':vt=v;window.scrollTo(0,0);break;
-  case'ss':M.ss=+v;break;case'srt':srt=v;break;
-  case'st':{snap();const pi=+b.dataset.i,k=b.dataset.k;stObj(M,M.ss,pi)[k][+v]++;hit='c'+pi+k;break}
-  case'op':{snap();M.op[M.ss]=M.op[M.ss]||{ap:0,ef:0};M.op[M.ss][b.dataset.k]++;break}
-  case'sadd':{const no=document.getElementById('sno'),nm=document.getElementById('snm'),n=clampInt(no.value,0,99,NaN);
-    if(!Number.isFinite(n)){toast('Rückennummer eingeben');no.focus();return}
-    if(M.players.some(p=>+p.no===n)){toast('Nummer existiert bereits');return}
-    if(M.players.length>=20){toast('Max. 20 Spieler');return}
-    snap();M.players.push({no:n,name:nm.value.trim().slice(0,20)});break}
-  case'csv':copyText(vbCSV(CM));return;
-  case'shimg':shareImg(CM,fil);return;
-  case'shtxt':shareTxt(vbText(CM,fil));return;
-  case'pdmode':sp.mode=v;break;
+  case'go':if(!PDM[v])return;sp.mode=v;view='spd';window.scrollTo(0,0);break;
   case'pdbo':if(v==='pro'){sp.games=9;sp.bestOf=1}else{if(sp.games===9)sp.games=6;sp.bestOf=v==='b3'?3:1}break;
   case'pdg':sp.games=+v;break;case'pdd':sp.deuce=v;break;case'pdt':sp.target=+v;break;
   case'startpd':{const c={bestOf:sp.bestOf,games:sp.games,deuce:sp.deuce,stb:sp.stb&&sp.bestOf===3&&sp.games!==9};
     const dl={adv:'Vorteil',golden:'Golden Point',star:'Star Point'}[c.deuce];
-    M={sport:'pd',mode:'match',cfg:c,names:[sp.names[0]||'Team A',sp.names[1]||'Team B'],sets:[],g:[0,0],p:[0,0],tb:false,stb:false,dc:0,done:false,
-      mlabel:`Padel · ${c.games===9?'Pro-Set':c.bestOf===3?'Best of 3':'1 Satz'}${c.games===4?' (4 Games)':''} · ${dl}${c.stb?' · Super-TB':''}`};
+    M={mode:'match',cfg:c,names:[sp.names[0]||'Team A',sp.names[1]||'Team B'],sets:[],g:[0,0],p:[0,0],tb:false,stb:false,done:false,
+      mlabel:`${c.games===9?'Pro-Set':c.bestOf===3?'Best of 3':'1 Satz'}${c.games===4?' (4 Games)':''} · ${dl}${c.stb?' · Super-TB':''}`};
     H=[];view='play';wake();break}
   case'pdadd':{const i=document.getElementById('pnm'),n=i.value.trim().slice(0,20);if(!n){i.focus();return}
     if(sp.pl.some(p=>p.toLowerCase()===n.toLowerCase())){toast('Name existiert bereits');return}
     if(sp.pl.length>=24){toast('Max. 24 Spieler');return}
-    sp.pl.push(n);LS.set('pz.pdpl',sp.pl);sp.courts=0;sp.rounds=0;render();document.getElementById('pnm').focus();return}
-  case'pddel':sp.pl.splice(+b.dataset.i,1);LS.set('pz.pdpl',sp.pl);sp.courts=0;sp.rounds=0;break;
+    sp.pl.push(n);LS.set('padel.players',sp.pl);sp.courts=0;sp.rounds=0;render();document.getElementById('pnm').focus();return}
+  case'pddel':sp.pl.splice(+b.dataset.i,1);LS.set('padel.players',sp.pl);sp.courts=0;sp.rounds=0;break;
   case'startam':{const n=sp.pl.length;if(n<4)return;const maxC=Math.floor(n/4);
-    M={sport:'pd',mode:sp.mode,pl:[...sp.pl],target:sp.target,courts:clampInt(sp.courts||maxC,1,maxC,maxC),total:clampInt(sp.rounds||(n%4===0?n-1:n),1,40,n),rounds:[],done:false};
-    M.mlabel=`Padel ${sp.mode==='mx'?'Mexicano':'Americano'} · ${n} Spieler · ${M.target} Pkt`;
+    M={mode:sp.mode,pl:[...sp.pl],target:sp.target,courts:clampInt(sp.courts||maxC,1,maxC,maxC),total:clampInt(sp.rounds||(n%4===0?n-1:n),1,40,n),rounds:[],done:false};
+    M.mlabel=`${amName(M)} · ${n} Spieler · ${M.target} Pkt`;
     M.rounds.push(amRound(M));H=[];view='play';wake();break}
   case'amp':case'amm':{const c=M.rounds[M.rounds.length-1].c[+b.dataset.c];const nv=c.s[t]+(a==='amp'?1:-1);
-    if(nv<0||(a==='amp'&&c.s[0]+c.s[1]>=M.target))return;snap();c.s[t]=nv;
+    if(nv<0||(a==='amp'&&c.s[0]+c.s[1]>=M.target))return;snap();c.s[t]=nv;amSync(M);
     if(c.s[0]+c.s[1]===M.target)toast(`Platz ${+b.dataset.c+1} fertig: ${c.s[0]}:${c.s[1]}`);break}
-  case'amnext':{if(!amDone(M.rounds[M.rounds.length-1]))return;snap();if(M.rounds.length>=M.total)M.total++;M.rounds.push(amRound(M));window.scrollTo(0,0);break}
-  case'amtxt':shareTxt(amText(CM));return;
+  case'amnext':{if(!amDone(M.rounds[M.rounds.length-1]))return;snap();if(M.rounds.length>=M.total)M.total++;M.rounds.push(amRound(M));amSync(M);window.scrollTo(0,0);break}
+  case'shimg':shareImg(CM);return;
+  case'shtxt':shareTxt(shareText(CM));return;
   case'amcsv':copyText('Rang;Spieler;Punkte;Spiele;Siege;Diff\n'+amStand(CM).map((s,i)=>[i+1,s.nm.replace(/;/g,','),s.pts,s.gp,s.w,s.diff].join(';')).join('\n'));return;
   case'ack':if(M)M.ann=null;break;
   case'undo':if(H.length){try{M=JSON.parse(H.pop())}catch(_){}}break;
@@ -485,15 +642,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'pdp':pdPoint(t);break;case'pdm':pdMinus(t);break;
   default:return}
   render()});
+document.addEventListener('input',e=>{if(e.target.id!=='rq')return;rq=e.target.value;document.getElementById('rlist').innerHTML=rulesList()});
 document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.am!==undefined){amSet(+el.dataset.am,+el.dataset.t,el.value);render();return}
-  const s=el.dataset.s,f=el.dataset.f;if(!s)return;const o=s==='sv'?sv:sp;
-  if(f==='n0'||f==='n1'){o.names[+f[1]]=el.value.trim().slice(0,30);return}
+  const f=el.dataset.f;if(!f)return;
+  if(f==='n0'||f==='n1'){sp.names[+f[1]]=el.value.trim().slice(0,30);return}
   if(f==='stb'){sp.stb=el.checked;return}
-  const lim={stw:[1,3,2],pts:[5,50,25],dec:[5,50,15],courts:[1,6,1],rounds:[1,40,3]}[f];if(!lim)return;
-  o[f]=clampInt(el.value,lim[0],lim[1],lim[2]);el.value=o[f];
-  if(s==='sv'){const k=Object.keys(VBM).find(k=>VBM[k].stw===sv.stw&&VBM[k].pts===sv.pts&&VBM[k].dec===sv.dec&&(k!=='beach'||sv.mode==='beach'));sv.mode=k||'custom';render()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();if(e.target.id==='vnm'||e.target.id==='vno')document.querySelector('[data-a=vbadd]').click();if(e.target.id==='snm'||e.target.id==='sno')document.querySelector('[data-a=sadd]').click()});
+  const lim={courts:[1,6,1],rounds:[1,40,3]}[f];if(!lim)return;
+  sp[f]=clampInt(el.value,lim[0],lim[1],lim[2]);el.value=sp[f]});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='play')wake()});
 window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.innerHTML='';return true}
   if(view==='play'&&M&&M.ann){M.ann=null;render();return true}
@@ -501,6 +658,9 @@ window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.inne
   if(view!=='home'){view='home';render();window.scrollTo(0,0);return true}return false};
 if(M&&!M.done)view='play';
 render();
+/* Claude-Artefakt: Eingaben im Setup über ein Neuladen nach einer neuen Version retten */
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(()=>({sp,view,rq}));hot.ready&&hot.ready(d=>{if(d&&d.sp&&d.view==='spd'){Object.assign(sp,d.sp);view='spd';render()}else if(d&&d.view==='rules'){rq=String(d.rq||'');view='rules';render()}})}}catch(_){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 }
 </script>
 </body>

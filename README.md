@@ -1,25 +1,16 @@
-Sportapp – Punktezähler für Volleyball & Padel
+Padel
 
-Android-App zum Mitzählen von Punkten und Sätzen in Volleyball- und Padel-Spielen, inklusive Spielerstatistik für Volleyball. Offline, ohne Konto, ohne Berechtigungen.
+App für Padel: Punkte zählen, Turniere leiten, Taktik zeigen, Regeln nachschlagen. Eine HTML-Datei ohne Framework, ohne Konto, Daten nur lokal.
 
 Funktionen
-Volleyball
-Modi: Best of 3, Best of 5, Beach (bis 21), 1 Satz – Punkte und Entscheidungssatz frei einstellbar
-Satzgewinn mit 2 Punkten Vorsprung, deutliche Anzeige des Satzgewinners
-Spielerstatistik (unabhängig vom Spielstand erfassbar):
-Matrix Spieler × Kategorie (Angriff, Block, Service, Annahme, Sonstiges), je + / −
-Gegner: Angriffspunkte, Eigenfehler
-Auswertung je Spieler und Satz: Punkte, Fehler, Bilanz
-Teilen als Text (WhatsApp), Bild oder CSV
-Padel
 Match: Best of 3, 1 Satz oder Pro-Set; 6 oder 4 Games; Vorteil, Golden Point oder Star Point; optional Super-Tiebreak
 Americano: 4–24 Spieler, rotierende Partner, Spiele bis 16/21/24/32 Punkte, Tabelle
 Mexicano: Paarung nach Tabellenstand
-Allgemein
-Rückgängig-Funktion
-Verlauf: bis zu 30 Spiele speichern, ansehen, teilen, löschen
-App direkt aus der App an Freunde weitergeben (Quick Share, WhatsApp, Bluetooth)
-Hell- und Dunkelmodus
+Taktikboard: 15 Situationen von Aufschlag bis Bajada, Laufwege zeichnen, eigene Situationen speichern
+Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
+Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
+Rückgängig, Verlauf mit bis zu 30 Spielen, Hell- und Dunkelmodus
+
 Installation
 Android
 Neueste APK unter Actions → letzter erfolgreicher Lauf → Artifacts herunterladen (oder von jemandem, der die App bereits hat, über „App an Freunde weitergeben“).
