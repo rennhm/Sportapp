@@ -6,6 +6,9 @@ Funktionen
 Match: Best of 3, 1 Satz oder Pro-Set; 6 oder 4 Games; Vorteil, Golden Point oder Star Point; optional Super-Tiebreak
 Americano: 4–24 Spieler, rotierende Partner, Spiele bis 16/21/24/32 Punkte, Tabelle
 Mexicano: Paarung nach Tabellenstand
+Team Americano: feste Paare, jedes Team gegen jedes
+Mixicano: Partner immer aus Gruppe A und B
+Zusatzrunden nach Tabelle, seltenen Paarungen, Zufall oder als Wiederholung; eigene Platznummern
 Taktikboard: 15 Situationen von Aufschlag bis Bajada, Laufwege zeichnen, eigene Situationen speichern
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
 Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
