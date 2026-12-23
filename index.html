@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c47">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Padel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Padel</title>
+<meta name="claude:search" content="Padel-App für das Handy: Punkte im Match zählen, Turniere als Americano, Mexicano, Team Americano oder Mixicano mit Paarungen und Tabelle leiten, Spielsituationen und Laufwege auf einem Taktikboard ansehen, zeichnen und speichern, Ergebnisse als Bild oder Tabelle per WhatsApp teilen Padel-Regeln durchsuchen, Vereinstermine mit Zu- und Absagen planen und offene Beträge je Spieler führen. Große Farbfelder zum Tippen, grüner Kopf, Hell- und Dunkelmodus. Auch: Padel-Punktezähler, Scoreboard, Turnierplaner.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, schnell, am Spielfeldrand mit einer Hand bedienbar
+   IDEA: Anzeigetafel am Platz – zwei große Farbfelder
+   PICTURE: die Tafel selbst: riesige Ziffern, tippen = Punkt
+   COLOUR/TYPE: Platzgrün #0d5c47, Team A Blau, Team B Orange; Outfit Ziffern, Inter Text
+   LAYOUT: eine Spalte, max 720px, Daumenzone unten */
+:root{--bg:#fff;--ink:#10223a;--mut:#5b6b80;--card:#eef3f9;--line:#d6e0ec;--a:#1f6fd1;--b:#d9481f;--ok:#11865a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1726;--ink:#e8f0fa;--mut:#93a6bf;--card:#13233a;--line:#243953;--a:#4d9bff;--b:#ff8358;--ok:#3fd08f}}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--mut:light-dark(#5b6b80,#93a6bf);--card:light-dark(#eef3f9,#13233a);--line:light-dark(#d6e0ec,#243953);--hall:#0d5c47;--a:light-dark(#1f6fd1,#4d9bff);--b:light-dark(#d9481f,#ff8358);--acc:#ff7a1a;--ok:light-dark(#11865a,#3fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 110px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--hall);color:#fff;padding:14px max(4vw,14px);display:flex;align-items:center;gap:10px}
+.top h1{font-size:22px;flex:1}.top button{background:rgba(255,255,255,.14);color:#fff;min-height:40px}
+.sec{margin-top:20px}.sec>h2{font-size:15px;color:var(--mut);font-weight:600;margin-bottom:8px;font-family:Inter,sans-serif}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.pick button{min-height:150px;border-radius:18px;color:#fff;text-align:left;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;font-size:15px;font-weight:500;position:relative;overflow:hidden}
+.pick button b{font:800 26px Outfit,sans-serif}.pick svg{position:absolute;top:14px;right:14px;width:64px;height:64px;opacity:.9}
+.pick button{background:linear-gradient(150deg,#12805f,#0d5c47)}.pick button:first-child{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;text-align:left;padding:8px 12px;line-height:1.25}
+.chip small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.lbl{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pl{display:inline-flex;align-items:center;gap:4px;background:var(--card);border-radius:999px;padding:2px 2px 2px 12px;font-size:15px}
+.pl button{min-height:34px;width:34px;padding:0;border-radius:50%;background:transparent;color:var(--mut)}
+.cta{width:100%;background:var(--acc);color:#1b0f00;font-size:18px;min-height:56px;margin-top:22px;font-family:Outfit,sans-serif;font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;min-height:22px;accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.resume{margin-top:16px;padding:14px;border-radius:14px;background:var(--card);display:flex;gap:10px;align-items:center}.resume div{flex:1}
+</style>
+<style>
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.team{border-radius:18px;color:#fff;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.team.A{background:var(--a)}.team.B{background:var(--b)}
+.team .nm{font-weight:600;font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.big{background:transparent;color:#fff;width:100%;min-height:clamp(120px,30vw,200px);font:800 clamp(72px,22vw,140px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;border-radius:14px}
+.big:active{background:rgba(255,255,255,.15)}
+.team .sw{display:flex;gap:6px;align-items:center;font-size:14px;width:100%;justify-content:space-between}
+.team .sw button{background:rgba(0,0,0,.18);color:#fff;min-height:40px;min-width:52px}
+.pips{display:flex;gap:4px}.pips i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}.pips i.f{background:#fff}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink)}
+.flag{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:600;text-align:center}
+.win{margin-top:12px;padding:16px;border-radius:16px;background:var(--ok);color:#fff;text-align:center;font:700 22px Outfit,sans-serif}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;background:var(--card);border-radius:14px}
+.seg button{background:transparent;min-height:42px}.seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:12px}
+.scroll{overflow-x:auto}
+.court{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.court h3{font-size:14px;color:var(--mut);font-family:Inter,sans-serif;font-weight:600;display:flex;justify-content:space-between}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px 44px;gap:6px;align-items:center;margin-top:8px}
+.side .who{font-weight:600;line-height:1.25;font-size:15px}
+.side input{text-align:center;font:700 22px Outfit,sans-serif;padding:0}
+.side button{padding:0;font-size:22px}
+.court.done{border-color:var(--ok)}.court .st{font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(14px,calc(50vw - 346px)) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
+.bar button{flex:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.ov{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:rgba(5,12,24,.6)}
+.ov>div{width:100%;max-width:420px;border-radius:22px;color:#fff;padding:26px 20px;text-align:center;animation:pop .25s ease-out}
+.ov .A{background:var(--a)}.ov .B{background:var(--b)}
+.ov h2{font:800 30px/1.1 Outfit,sans-serif}.ov .sc{font:800 64px/1 Outfit,sans-serif;margin:14px 0 4px;font-variant-numeric:tabular-nums}.ov p{margin:0 0 18px;opacity:.9}
+.ov button{width:100%;min-height:56px;background:#fff;color:#10223a;font:700 18px Outfit,sans-serif}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
+.hist span.h{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;color:#fff;font:700 15px Outfit,sans-serif}
+.hist .A{background:var(--a)}.hist .B{background:var(--b)}
+.hbtn{width:100%;margin-top:12px;text-align:left;padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-height:60px}.hbtn span{font-weight:400;font-size:14px;color:var(--mut)}
+.hrow{display:flex;gap:6px;margin-top:8px}.hopen{flex:1;text-align:left;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-height:64px}
+.hopen small{font-weight:400;color:var(--mut);font-size:12px}.hopen span{font-weight:400;font-size:14px}.hdel{flex:0 0 48px;padding:0;font-size:22px;color:var(--mut)}
+.ro .board,.ro .flag{display:none}
+[hidden]{display:none!important}
+.dlg .row{flex-wrap:wrap}
+.cbbar{display:grid;gap:8px;margin-top:12px}
+.cbwrap{margin-top:10px;border-radius:14px;overflow:hidden;max-width:min(100%,calc((100vh - 190px)*11.8/21.8));max-width:min(100%,calc((100dvh - 190px)*11.8/21.8));margin-inline:auto}
+/* Skalierung wie in „Volleyball Coaching“: Feld und Blätterleiste passen gemeinsam auf den Bildschirm */
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;margin-top:8px;max-width:min(100%,calc((100dvh - 190px)*11.8/21.8 + 40px));margin-inline:auto}.step button{padding:0;font-size:24px}.step b{text-align:center;line-height:1.2}.step small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+@media (min-width:900px){.wrap.wide{max-width:1100px}.cbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cbmain{position:sticky;top:12px}}
+#cb{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#cb .free{fill:#1d3d5c}#cb .court{fill:#2f8f5b}#cb .glass path{fill:none;stroke:#bfe6ff;stroke-width:.22}#cb .mesh path{fill:none;stroke:#9fb3c8;stroke-width:.12;stroke-dasharray:.3 .25}#cb .cl *{stroke:#fff;stroke-width:.07}#cb .net{stroke:#10223a;stroke-width:.14}
+#cb .side{fill:rgba(255,255,255,.85);font:600 .5px Inter,sans-serif;text-anchor:middle}
+#cb .lines polyline{fill:none;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}
+#cb .tok{cursor:grab}#cb .tok.grab{cursor:grabbing}#cb .hit{fill:transparent}
+#cb .tok .body{stroke:#fff;stroke-width:.08}#cb .own .body{fill:#1f6fd1}#cb .opp .body{fill:#d9481f}
+#cb .tok.grab .body{stroke:#ffd23f;stroke-width:.12}
+#cb .tok text{fill:#fff;font:800 .52px Outfit,Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#cb .ball .body{fill:#ffd23f;stroke:#10223a;stroke-width:.05}
+.drawing #cb .tok{cursor:crosshair}
+.cbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.cbrow .lbl{margin:0 4px 0 0}
+.penc{display:flex;gap:8px;align-items:center;padding:6px 10px}.penc i{width:16px;height:16px;border-radius:50%}.segn{grid-template-columns:repeat(5,auto)}.segn button{padding:0 2px;font-size:clamp(12.5px,3.6vw,15px)}.cbnote{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card)}.cbnote p{margin:0;font-size:15px}.pl .plo{width:auto;min-height:40px;color:var(--ink);padding:0 4px 0 0}.srcs{margin-top:10px}.srcs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+.rules{margin-top:12px;display:grid;gap:8px}
+.rules details{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.rules summary{cursor:pointer;padding:12px 14px;font:700 17px Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'+';font-size:22px;color:var(--mut)}.rules details[open] summary::after{content:'−'}
+.rules ul{margin:0;padding:0 14px 12px 32px}.rules li{margin:6px 0;line-height:1.45}
+.amt td:first-child{white-space:normal;overflow-wrap:anywhere}.amt small{color:var(--mut)}.pl.sel{outline:3px solid var(--acc)}.pl .gb{background:var(--a);color:#fff;font-weight:700}.pl .gb.b{background:var(--b)}.tmr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tmr>b{width:22px;color:var(--mut)}.rl{padding:0 14px 12px}.rl>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}.rl small{grid-column:1/-1;color:var(--mut)}.rl span:last-child{text-align:right}
+.segc{grid-template-columns:repeat(4,auto)}.segc button{padding:0 2px;font-size:clamp(13px,3.7vw,16px)}.gt{margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}.cal small{color:var(--mut);font-size:13px}.cal button{padding:0;min-height:42px;position:relative;background:transparent;font-weight:500}.cal button i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--acc)}.cal .td{background:var(--card);font-weight:800}.cal .on{outline:3px solid var(--acc);outline-offset:-3px}
+.evc{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;margin-top:8px}.evd{flex:0 0 46px;text-align:center;font-size:13px;font-weight:500;color:var(--mut)}.evd b{display:block;font:800 24px/1 Outfit,sans-serif;color:var(--ink)}.evt small{display:block;font-weight:400;font-size:14px;color:var(--mut)}.evt .ok{font-style:normal;color:var(--ok);font-weight:600}
+.rsp{display:grid;grid-template-columns:minmax(0,1fr) 52px 44px 60px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.rsp button{padding:0}.rsp small{color:var(--mut)}.rsp .y{background:var(--ok);color:var(--bg)}.rsp .n{background:var(--b);color:var(--bg)}.rsp .m{background:var(--acc);color:#1b0f00}
+.wasr span{flex:1}.chk input{flex:none}.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.kpi div{background:var(--card);border-radius:14px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:14px}.kpi b{font:800 26px/1.2 Outfit,sans-serif;font-variant-numeric:tabular-nums}.neg{color:var(--b)}.pos{color:var(--ok)}
+.acc{display:flex;gap:6px;align-items:center;margin-top:8px}.accn{flex:1;text-align:left}button.accn{padding:8px 14px}.accn small{display:block;font-size:14px;font-weight:500}.txr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.txr small{display:block;color:var(--mut);font-size:13px}.txr button{padding:0;font-size:20px}
+.share .wa{text-align:center;padding:0 8px}.acc select{flex:0 0 auto;width:auto;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px}.wasr button{padding:0 12px}.mtx td:first-child,.mtx th:first-child{position:sticky;left:0;background:var(--bg)}.mtx td{text-align:center;color:var(--mut)}.mtx td:first-child{text-align:left;color:var(--ink)}.mtx .y{color:var(--ok);font-weight:800}
+.rsearch{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 8px}.rsearch input{min-height:50px}mark{background:color-mix(in srgb,var(--acc) 38%,transparent);color:inherit;border-radius:3px}.src{color:var(--mut);font-size:13px;white-space:nowrap}main a:not(.wa){color:var(--a)}
+.rules li.new{list-style:none;margin-left:-18px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rules li.new::before{content:'Neu';font:700 11px Inter,sans-serif;background:var(--acc);color:#1b0f00;border-radius:6px;padding:1px 6px;margin-right:6px}
+.newtag{font:700 11px Inter,sans-serif;background:var(--acc);color:#1b0f00;border-radius:6px;padding:1px 6px}
+.dlg{position:fixed;inset:0;background:rgba(5,12,24,.55);display:grid;place-items:center;z-index:10;padding:20px}
+.dlg div{background:var(--bg);border-radius:16px;padding:18px;max-width:380px;width:100%}
+.dlg div.row{padding:0;border-radius:0}.dlg .row>button{flex:1 1 auto}
+.dlg p{margin:0 0 14px}
+.share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.share .shp{background:var(--acc);color:#1b0f00}.shimg{display:block;width:100%;max-height:50vh;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}.share a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#25d366;color:#06301a;font-weight:700;text-decoration:none}
+.dlg textarea{width:100%;height:180px;font:13px monospace;margin-bottom:10px;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:8px}
+</style>
+<header class="top"><h1>Padel</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
+<main class="wrap" id="app"></main>
+<nav class="bar" id="bar" hidden></nav>
+<div class="toast" id="toast" role="status"></div>
+<div id="dlg"></div>
+
+<script>
+{
+const app=document.getElementById('app'),bar=document.getElementById('bar');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clampInt=(v,lo,hi,d)=>{v=parseInt(v,10);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* Eigenes Präfix: unter github.io teilen sich alle Apps den localStorage; pz.* gehört der Volleyball-App */
+const saved=LS.get('padel.state',null);
+let M=saved&&saved.M||null, H=saved&&Array.isArray(saved.H)?saved.H:[];
+let RO=null;
+/* ---------- Verlauf (max. 30 Spiele, nur lokal) ---------- */
+const HMAX=30;
+let HIST=LS.get('padel.hist',[]);if(!Array.isArray(HIST))HIST=[];
+const isSaved=m=>!!m&&m.savedRev!=null&&m.savedRev===(m.rev||0);
+function histMeta(m){
+  if(m.mode==='match'){const w=m.sets.reduce((a,x)=>(a[x.g[0]>x.g[1]?0:1]++,a),[0,0]);return{sp:'Match',ti:m.names[0]+' – '+m.names[1],re:w[0]+':'+w[1]+(m.sets.length?' ('+m.sets.map(x=>x.stb?'['+x.tb.join(':')+']':x.g.join(':')).join(', ')+')':'')+(m.done?'':' · abgebrochen')}}
+  return{sp:amName(m),ti:amUnits(m)+' · '+(m.done?m.rounds.length+' Runden':'Runde '+m.rounds.length+' von '+m.total),re:amResult(m)}}
+function archive(){if(!M)return;const c=JSON.parse(JSON.stringify(M));delete c.ann;
+  const id=M.hid||Date.now();M.hid=id;c.hid=id;const e={id,ts:Date.now(),...histMeta(c),m:c};
+  HIST=[e,...HIST.filter(x=>x.id!==id)];let drop=false;if(HIST.length>HMAX){HIST=HIST.slice(0,HMAX);drop=true}
+  LS.set('padel.hist',HIST);M.savedRev=M.rev||0;toast(drop?'Gespeichert – ältestes Spiel entfernt (max. '+HMAX+')':'Im Verlauf gespeichert')}
+const fmtD=ts=>new Date(ts).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'});
+function viewHist(){
+  return `<div class="sec"><h2>Gespeicherte Spiele (${HIST.length}/${HMAX})</h2></div>`+(HIST.length?HIST.map(e=>`<div class="hrow"><button class="hopen" data-a="hopen" data-v="${esc(e.id)}"><small>${esc(fmtD(e.ts))} · ${esc(e.sp)}</small><b>${esc(e.ti)}</b><span>${esc(e.re)}</span></button><button class="hdel" data-a="hdel" data-v="${esc(e.id)}" aria-label="Löschen">×</button></div>`).join('')
+   :'<p class="hint">Noch keine Spiele gespeichert. Am Spielende oder bei „Neues Spiel“ auf „Speichern“ tippen.</p>')}
+function viewOld(){const m=RO,e=HIST.find(x=>x.id===m.hid)||{};
+  let h=`<button data-a="hist" style="margin-top:12px">← Verlauf</button><div class="meta"><span>${esc(fmtD(e.ts||Date.now()))}</span><span>${esc(e.sp||'')}</span></div><div class="ro">`;
+  if(m.mode==='match')h+=viewPD(m);
+  else h+=(m.done?`<div class="win">${esc(amResult(m))}</div>`:`<p class="hint">${esc(amResult(m))}</p>`)+amTable(m)+amRounds(m);
+  return h+'</div>'}
+
+let view='home';
+const save=()=>LS.set('padel.state',{M,H:H.slice(-60)});
+const snap=()=>{H.push(JSON.stringify(M));if(H.length>200)H.shift();M.rev=(M.rev||0)+1};
+
+/* ---------- Setup-Zustand ---------- */
+const sp={mode:'match',bestOf:3,games:6,deuce:'adv',stb:false,names:['Team A','Team B'],pl:LS.get('padel.players',[]),target:24,courts:0,rounds:0,cn:String(LS.get('padel.courts','')||''),grp:LS.get('padel.groups',{})};
+if(!sp.grp||typeof sp.grp!=='object')sp.grp={};
+let SWP=null; // Team Americano: zum Tauschen angetippter Spieler
+const grpOf=p=>sp.grp[p]===1?1:0;
+
+/* ---------- Helfer UI ---------- */
+let tt;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function dlg(html,btns){const d=document.getElementById('dlg');d.innerHTML=`<div class="dlg"><div>${html}<div class="row">${btns.map((b,i)=>`<button data-dlg="${i}" ${b.p?'style="background:var(--acc);color:#1b0f00"':''}>${esc(b.t)}</button>`).join('')}</div></div></div>`;d.onclick=e=>{const b=e.target.closest('[data-dlg]');if(!b)return;d.innerHTML='';const f=btns[+b.dataset.dlg].f;f&&f()}}
+const NATIVE=typeof window.Android==='object'&&window.Android!==null;
+function copyText(txt){if(NATIVE){try{Android.copy(txt);return}catch(_){}}const show=()=>dlg(`<p>Text markieren und kopieren:</p><textarea readonly>${esc(txt)}</textarea>`,[{t:'Schließen'}]);try{navigator.clipboard.writeText(txt).then(()=>toast('Kopiert'),show)}catch(e){show()}}
+let wl=null;function wake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}}
+const pip=(n,max)=>`<span class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
+
+function shareTxt(txt){if(NATIVE){try{Android.shareText(txt);return}catch(_){}}try{if(navigator.share){navigator.share({text:txt}).catch(e=>{if(!e||e.name!=='AbortError')copyText(txt)});return}}catch(_){}copyText(txt)}
+/* ---------- Ergebnisse teilen: Texttabelle und Bild ---------- */
+const shareDate=m=>fmtD((HIST.find(x=>x.id===m.hid)||{}).ts||Date.now());
+const cutTo=(t,n)=>{t=[...String(t).replace(/`/g,"'").replace(/\s+/g,' ')];return t.length>n?t.slice(0,n-1).join('')+'…':t.join('')};
+const padR=(t,n)=>t+' '.repeat(Math.max(0,n-[...t].length)),padL=(t,n)=>' '.repeat(Math.max(0,n-[...String(t)].length))+t;
+const signed=n=>n>0?'+'+n:String(n);
+/* Einheitliche Daten für Text und Bild. Spalten: [Überschrift, Textbreite] */
+function shareData(m){
+  if(m.mode==='match'){const w=pdSetWins(m),val=(s,t)=>s.stb?s.tb[t]:s.g[t],notes=[];
+    m.sets.forEach((s,i)=>{if(s.stb)notes.push('Satz '+(i+1)+' als Super-Tiebreak');else if(s.tb)notes.push('Tiebreak Satz '+(i+1)+': '+s.tb.join(':'))});
+    if(!m.done&&m.g[0]+m.g[1]>0)notes.push('Satz '+(m.sets.length+1)+' beim Abbruch: '+m.g.join(':'));
+    return{title:'Padel Match',sub:m.mlabel,res:m.done?m.names[m.winner]+' gewinnt '+w[m.winner]+':'+w[1-m.winner]:'Abgebrochen bei '+w.join(':')+' Sätzen',
+      cols:[['Team',20],...m.sets.map((_,i)=>['S'+(i+1),2])],rows:[0,1].map(t=>({win:m.done&&m.winner===t,v:[m.names[t],...m.sets.map(s=>val(s,t))]})),notes}}
+  const S=amStand(m);
+  return{title:'Padel '+amName(m),sub:amUnits(m)+' · '+(m.done?'Endstand nach '+m.rounds.length+' Runden':'Runde '+m.rounds.length+' von '+m.total)+' · bis '+m.target+' Punkte',
+    res:m.done?'Sieger: '+S[0].nm:m===M?'Zwischenstand':amResult(m),rank:true,
+    cols:[m.mode==='tam'?['Team',15]:['Spieler',12],['Pkt',3],['S-U-N',Math.max(5,...S.map(s=>(s.w+'-'+s.t+'-'+s.l).length))],['+/-',4]],rows:S.map((s,i)=>({win:m.done&&i===0,sh:s.sh,v:[s.nm,s.pts,s.w+'-'+s.t+'-'+s.l,signed(s.diff)]})),notes:['S-U-N = Siege, Unentschieden, Niederlagen']}}
+function shareText(m){const d=shareData(m),nw=Math.min(d.cols[0][1],Math.max([...d.cols[0][0]].length,...d.rows.map(r=>[...String(r.sh||r.v[0])].length)));
+  const line=(rk,v)=>(d.rank?padL(rk,2)+' ':'')+padR(cutTo(v[0],nw),nw)+v.slice(1).map((x,i)=>' '+padL(x,d.cols[i+1][1])).join('');
+  return `*${d.title}*\n${d.sub}\n${shareDate(m)}\n\n*${d.res.replace(/\*/g,'')}*\n\`\`\`${[line('#',d.cols.map(c=>c[0])),...d.rows.map((r,i)=>line(i+1,[r.sh||r.v[0],...r.v.slice(1)]))].join('\n')}\`\`\`${d.notes.length?'\n'+d.notes.join('\n'):''}`}
+function shareCanvas(m){const d=shareData(m),W=1080,X=48,RH=d.rank?74:120,big=!d.rank;
+  const H=330+64+RH*d.rows.length+d.notes.length*38+100,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const F=(w,z)=>`${w} ${z}px Outfit, Inter, system-ui, sans-serif`;
+  const put=(t,x,y,max)=>{t=String(t);if(max&&c.measureText(t).width>max){let a=[...t];while(a.length>1&&c.measureText(a.join('')+'…').width>max)a.pop();t=a.join('')+'…'}c.fillText(t,x,y)};
+  c.textBaseline='middle';c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#0d5c47';c.fillRect(0,0,W,180);c.fillStyle='#fff';c.font=F(800,56);put(d.title,X,72,W-2*X);c.font=F(500,30);put(d.sub,X,132,W-2*X);
+  c.fillStyle='#d7ff3d';c.fillRect(0,180,W,104);c.fillStyle='#10223a';c.font=F(800,44);put(d.res,X,233,W-2*X);
+  const cw=big?120:150,n=d.cols.length-1,x0=X+(d.rank?72:16),cx=i=>W-X-cw*(n-i)+cw/2,nameW=W-X-cw*n-x0-16;let y=330;
+  c.fillStyle='#5b6b80';c.font=F(600,28);c.fillText(d.cols[0][0],x0,y);c.textAlign='center';d.cols.slice(1).forEach((k,i)=>c.fillText(k[0],cx(i),y));y+=34;
+  d.rows.forEach((r,i)=>{if(i%2===0){c.fillStyle='#eef5f1';c.fillRect(X-16,y,W-2*X+32,RH)}const cy=y+RH/2+2;
+    if(d.rank){c.textAlign='right';c.fillStyle='#5b6b80';c.font=F(600,32);c.fillText(i+1,x0-18,cy)}
+    c.textAlign='left';c.fillStyle='#10223a';c.font=F(r.win?800:600,big?44:36);put(r.v[0],x0,cy,nameW);
+    c.textAlign='center';r.v.slice(1).forEach((v,k)=>{const o=d.rows[1-i];c.font=F(big?(+v>+o.v[k+1]?800:500):k===0?800:500,big?56:34);c.fillStyle=big&&+v<+o.v[k+1]?'#5b6b80':'#10223a';c.fillText(v,cx(k),cy)});y+=RH});
+  y+=44;c.textAlign='left';c.fillStyle='#5b6b80';c.font=F(500,26);d.notes.forEach(t=>{put(t,X,y,W-2*X);y+=38});
+  c.fillText(shareDate(m),X,H-40);return cv}
+/* Artefakt: Speichern nur über die Plattform, Web Share ist dort gesperrt */
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
+function shareImg(m){const url=shareCanvas(m).toDataURL('image/png'),name='padel-ergebnis.png';
+  if(NATIVE){try{Android.shareImage(url.split(',')[1]);return}catch(_){}}
+  const bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:'image/png'});
+  const show=()=>{const b=[{t:'Schließen'}];
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)b.push({t:'Bild kopieren',f:()=>{const no=()=>{toast('Kopieren hier nicht möglich');show()};try{navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('Bild kopiert, in WhatsApp einfügen'),no)}catch(_){no()}}});
+    if(DL)b.push({t:'Speichern',p:1,f:()=>{DL.save({filename:name,data:blob}).then(()=>toast('Bild gespeichert'),e=>{const x=e&&e.code;if(x&&!['declined','rate_limited'].includes(x))DL=null;toast(DL?'Nicht gespeichert':'Speichern geht in dieser Ansicht nicht');show()})}});
+    else if(!window.claude)b.push({t:'Speichern',p:1,f:()=>{const a=document.createElement('a'),o=URL.createObjectURL(blob);a.href=o;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(o),5000)}});
+    dlg(`<p><b>Ergebnis als Bild</b></p><img class="shimg" src="${url}" alt="Ergebnis als Bild"><p class="hint">Direktes Teilen ist hier nicht möglich. Bild speichern, kopieren oder lange drücken und dann in WhatsApp senden.</p>`,b)};
+  try{const file=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')show()});return}}catch(_){}
+  show()}
+const shareRow=m=>`<div class="sec"><h2>Ergebnis teilen</h2><div class="share"><button data-a="shimg" class="shp">Als Bild</button><a class="wa" href="${esc(waHref(shareText(m)))}" target="_blank" rel="noopener noreferrer">WhatsApp-Tabelle</a><button data-a="shtxt">Text teilen …</button>${m.mode==='match'?'':'<button data-a="amcsv">CSV kopieren</button>'}</div></div>`;
+const waHref=txt=>'https://wa.me/?text='+encodeURIComponent(txt);
+
+/* ---------- Padel Match ---------- */
+const PT=['0','15','30','40'];
+function pdNeed(m){return m.cfg.bestOf===3?2:1}
+function pdSetWins(m){return m.sets.reduce((w,s)=>(w[s.g[0]>s.g[1]?0:1]++,w),[0,0])}
+/* Zahl der Einstände im laufenden Game, direkt aus den Punkten: 3:3 = 1., 4:4 = 2., 5:5 = 3. Einstand */
+const pdDeuces=m=>Math.max(0,Math.min(...m.p)-2);
+function pdPoint(t){const m=M;if(m.done)return;snap();const o=1-t;m.p[t]++;
+  if(m.tb){const tg=m.stb?10:7;if(m.p[t]>=tg&&m.p[t]-m.p[o]>=2){const tbp=[...m.p];
+      if(m.stb){m.sets.push({g:t?[0,1]:[1,0],tb:tbp,stb:true})}else{m.g[t]++;m.sets.push({g:[...m.g],tb:tbp})}
+      m.p=[0,0];m.g=[0,0];m.tb=false;m.stb=false;pdAfterSet(t)}return}
+  const a=m.p[t],b=m.p[o],d=m.cfg.deuce;let won=false;
+  if(d==='golden')won=a>=4;
+  else{won=a>=4&&a-b>=2;if(d==='star'&&!won&&a>=4&&a-1===b&&pdDeuces(m)>=3)won=true}
+  if(!won)return;
+  m.g[t]++;m.p=[0,0];const G=m.cfg.games,tbAt=G===9?8:G;
+  if(m.g[t]>=G&&m.g[t]-m.g[o]>=2){m.sets.push({g:[...m.g],tb:null});m.g=[0,0];pdAfterSet(t);return}
+  if(m.g[0]===tbAt&&m.g[1]===tbAt){m.tb=true;toast('Tiebreak')}}
+function pdAfterSet(t){const m=M,w=pdSetWins(m);
+  const l=m.sets[m.sets.length-1],ls=l.stb?'['+l.tb[0]+':'+l.tb[1]+']':l.g[0]+':'+l.g[1];
+  if(w[t]>=pdNeed(m)){m.done=true;m.winner=t;m.ann={t,h:m.names[t]+' gewinnt das Spiel',sc:pdNeed(m)>1?w[0]+':'+w[1]+' Sätze':ls,p:pdNeed(m)>1?'Letzter Satz '+ls:'',b:'Ergebnis ansehen'};return}
+  m.ann={t,h:'Satz '+m.sets.length+' an '+m.names[t],sc:ls,p:'Satzstand '+w[0]+':'+w[1],b:(m.cfg.stb&&w[0]===1&&w[1]===1)?'Weiter zum Super-Tiebreak':'Weiter zu Satz '+(m.sets.length+1)};
+  if(m.cfg.bestOf===3&&w[0]===1&&w[1]===1&&m.cfg.stb){m.tb=true;m.stb=true}}
+function pdMinus(t){const m=M,o=1-t;if(m.done||m.p[t]<1)return;snap();m.p[t]--;
+  // Vorteil des Gegners ohne Einstand gibt es nicht: z. B. 4:2 wird wieder 40:30
+  if(!m.tb)m.p[o]=Math.min(m.p[o],Math.max(3,m.p[t]+1))}
+function pdLabel(m){if(m.tb)return m.stb?'Super-Tiebreak bis 10':'Tiebreak bis 7';const[a,b]=m.p;
+  if(a>=3&&b>=3){if(a===b){if(m.cfg.deuce==='golden')return'Golden Point';if(m.cfg.deuce==='star'&&pdDeuces(m)>=3)return'Star Point';return'Einstand'}return'Vorteil '+m.names[a>b?0:1]}return'Game '+(m.g[0]+m.g[1]+1)}
+function pdShow(m,t){if(m.tb)return m.p[t];const a=m.p[t],b=m.p[1-t];if(a>=3&&b>=3)return a>b?'AD':'40';return PT[Math.min(a,3)]}
+function viewPD(m=M){const w=pdSetWins(m);
+  let h=`<div class="meta"><span>${m.done?'Spiel beendet':'Satz <b>'+(m.sets.length+1)+'</b>'}</span><span>${esc(m.mlabel)}</span></div>
+  <div class="board">${[0,1].map(t=>`<div class="team ${t?'B':'A'}"><div class="nm">${esc(m.names[t])}</div>
+   <div class="num" style="font-size:20px;font-weight:700">Games ${m.g[t]}</div>
+   <button class="big num" data-a="pdp" data-t="${t}" aria-label="Punkt für ${esc(m.names[t])}" ${m.done?'disabled':''}>${pdShow(m,t)}</button>
+   <div class="sw">${pip(w[t],pdNeed(m))}<button data-a="pdm" data-t="${t}" aria-label="Punkt abziehen">−1</button></div></div>`).join('')}</div>`;
+  if(!m.done)h+=`<div class="flag">${esc(pdLabel(m))}</div>`;
+  if(m.sets.length)h+=`<div class="hist">Sätze:${m.sets.map((s,i)=>{const t=s.g[0]>s.g[1]?0:1;return `<span class="h ${t?'B':'A'}">S${i+1} ${s.stb?`[${s.tb[0]}:${s.tb[1]}]`:`${s.g[0]}:${s.g[1]}${s.tb?`<sup>${Math.min(...s.tb)}</sup>`:''}`} ✓ ${esc(m.names[t])}</span>`}).join('')}</div>`;
+  if(m.done)h+=`<div class="win">${esc(m.names[m.winner])} gewinnt</div>`+saveBtn(m);
+  if(m.done||m!==M)h+=shareRow(m);
+  return h}
+
+/* ---------- Americano / Mexicano ---------- */
+/* Modi: am Americano, mx Mexicano, tam Team Americano (feste Paare: Spieler 0+1, 2+3 …), mix Mixicano (m.grp: 0 = A, 1 = B) */
+const mat=n=>Array.from({length:n},()=>Array(n).fill(0));
+const AMN={am:'Americano',mx:'Mexicano',tam:'Team Americano',mix:'Mixicano'};
+const amName=m=>AMN[m.mode]||'Americano';
+const amUnits=m=>m.mode==='tam'?m.pl.length/2+' Teams':m.pl.length+' Spieler';
+const courtLbl=(m,i)=>{const c=m.cn&&m.cn[i]||String(i+1);return /^\d+$/.test(c)?'Platz '+c:c};
+function amStand(m){const team=m.mode==='tam',u=i=>team?i>>1:i;
+  const S=(team?m.pl.filter((_,i)=>i%2===0).map((nm,i)=>[nm+' & '+m.pl[2*i+1],cutTo(nm,7)+'&'+cutTo(m.pl[2*i+1],7)]):m.pl.map(nm=>[nm,nm])).map(([nm,sh],i)=>({i,nm,sh,pts:0,gp:0,w:0,t:0,l:0,diff:0}));
+  m.rounds.forEach(r=>r.c.forEach(c=>{if(c.s[0]+c.s[1]!==m.target)return;[[c.a,0],[c.b,1]].forEach(([ps,k])=>new Set(ps.map(u)).forEach(i=>{const x=S[i],d=c.s[k]-c.s[1-k];x.pts+=c.s[k];x.gp++;x.diff+=d;x[d>0?'w':d<0?'l':'t']++}))}));
+  return S.sort((x,y)=>y.pts-x.pts||y.diff-x.diff||y.w-x.w||x.nm.localeCompare(y.nm))}
+/* Bisherige Pausen (sit), Partner (P) und Gegner (O) */
+function amHist(m){const n=m.pl.length,sit=Array(n).fill(0),P=mat(n),O=mat(n);
+  m.rounds.forEach(r=>{r.sit.forEach(i=>sit[i]++);r.c.forEach(c=>{[c.a,c.b].forEach(([x,y])=>{P[x][y]++;P[y][x]++});c.a.forEach(x=>c.b.forEach(y=>{O[x][y]++;O[y][x]++}))})});return{sit,P,O}}
+/* Rundlauf: in n−1 Runden (n gerade) trifft jeder jeden genau einmal */
+function circle(a,r){const n=a.length,k=r%(n-1),q=[a[0],...a.slice(1).map((_,i,x)=>x[(i+k)%(n-1)])];return Array.from({length:n/2},(_,i)=>[q[i],q[n-1-i]])}
+/* Whist-Pläne für Americano ohne Pausen: Basisrunde, die pro Runde um 1 weiterrückt (mod n−1, -1 = fester Spieler).
+   In n−1 Runden ist jeder mit jedem genau einmal Partner und gegen jeden genau zweimal Gegner. */
+const WHIST={4:[[-1,0,1,2]],8:[[-1,0,2,6],[1,3,4,5]],12:[[-1,0,9,5],[1,6,2,3],[4,7,8,10]],16:[[-1,0,13,14],[1,10,6,9],[2,7,4,11],[3,5,8,12]],20:[[-1,0,8,13],[1,11,5,6],[2,15,3,18],[4,16,12,14],[7,10,9,17]],24:[[-1,0,17,19],[1,12,11,15],[2,20,9,10],[3,13,6,21],[4,18,16,22],[5,8,7,14]]};
+/* Teilt eine gerade Liste so in Zweiergruppen, dass die Summe der Kosten minimal ist */
+function pairMin(a,cost){let best=null,bc=Infinity;(function go(rest,acc,c){if(c>=bc)return;if(!rest.length){best=acc;bc=c;return}
+  const[x,...o]=rest;o.map((y,i)=>[cost(x,y),i]).sort((p,q)=>p[0]-q[0]).forEach(([v,i])=>go(o.filter((_,j)=>j!==i),[...acc,[x,o[i]]],c+v))})(a,[],0);return{p:best||[],c:bc}}
+const mkGame=(a,b)=>({a:[...a],b:[...b],s:[0,0]});
+/* how: fair = wenig gespielte Paarungen, table = nach Tabelle, rnd = Zufall, rep = Runden ab Runde 1 wiederholen */
+function amRound(m,how){const n=m.pl.length,h=amHist(m),rn=m.rounds.length;
+  how=how||(m.mode==='mx'&&rn?'table':m.mode==='mx'?'rnd':'fair');
+  if(how==='rep'){const src=m.rounds[m.rounds.filter(r=>r.k==='rep').length%rn];return{c:src.c.map(c=>mkGame(c.a,c.b)),sit:[...src.sit],k:'rep'}}
+  const all=[...Array(n).keys()],bySit=(a,f)=>shuffle([...a]).sort((x,y)=>f(y)-f(x)); // wer öfter pausiert hat, spielt zuerst
+  const rank=how==='table'?amStand(m).map(x=>x.i):null;
+  const done=(c)=>{const on=new Set(c.flatMap(g=>[...g.a,...g.b]));return{c,sit:all.filter(i=>!on.has(i)),k:how}};
+  const meet=(p,q)=>p.reduce((v,x)=>v+q.reduce((w,y)=>w+h.O[x][y]**2,0),0);
+  if(m.mode==='tam'){const T=n/2,ct=Math.min(m.courts,Math.floor(T/2)),tm=i=>[2*i,2*i+1],game=([x,y])=>mkGame(tm(x),tm(y)),ids=[...Array(T).keys()];
+    if(rank)return done(Array.from({length:ct},(_,g)=>game([rank[2*g],rank[2*g+1]])));
+    const pick=()=>bySit(ids,i=>h.sit[2*i]).slice(0,2*ct);
+    if(how==='rnd'){const q=shuffle(pick());return done(Array.from({length:ct},(_,g)=>game([q[2*g],q[2*g+1]])))}
+    if(m.ord&&ct===Math.floor(T/2)){const a=T%2?[...m.ord,-1]:m.ord;return done(circle(a,rn).filter(([x,y])=>x>=0&&y>=0).map(game))}
+    let best=null;for(let t=0;t<60&&(!best||best.c>0);t++){const r=pairMin(pick(),(x,y)=>h.O[2*x][2*y]**2);if(!best||r.c<best.c)best=r}
+    return done(best.p.map(game))}
+  if(m.mode==='mix'){const G=[0,1].map(g=>all.filter(i=>m.grp[i]===g)),ct=Math.min(m.courts,...G.map(x=>Math.floor(x.length/2))),k=2*ct;
+    if(rank){const[A,B]=[0,1].map(g=>rank.filter(i=>m.grp[i]===g));return done(Array.from({length:ct},(_,g)=>mkGame([A[2*g],B[2*g+1]],[A[2*g+1],B[2*g]])))}
+    const pick=g=>shuffle(bySit(G[g],i=>h.sit[i]).slice(0,k));
+    if(how==='rnd'){const A=pick(0),B=pick(1);return done(Array.from({length:ct},(_,g)=>mkGame([A[2*g],B[2*g]],[A[2*g+1],B[2*g+1]])))}
+    let best=null;const full=m.ord&&G.every(x=>x.length===k),ordG=full&&[0,1].map(g=>m.ord.filter(i=>m.grp[i]===g));
+    for(let t=0;t<(full?1:200);t++){const A=full?ordG[0]:pick(0),B=full?ordG[1].map((_,i,x)=>x[(i+rn)%k]):pick(1),pr=A.map((x,i)=>[x,B[i]]);
+      const pc=pr.reduce((v,[x,y])=>v+h.P[x][y]**2,0);if(best&&pc>best.pc)continue;const r=pairMin(pr,meet);if(!best||pc<best.pc||r.c<best.c)best={pc,c:r.c,p:r.p};if(!best.pc&&!best.c)break}
+    return done(best.p.map(([x,y])=>mkGame(x,y)))}
+  const ct=Math.min(m.courts,Math.floor(n/4)),k=ct*4;
+  if(rank){const q0=rn&&m.mode==='mx'&&rn<m.total?(on=>rank.filter(i=>on.has(i)))(new Set(bySit(all,i=>h.sit[i]).slice(0,k))):rank;
+    return done(Array.from({length:ct},(_,g)=>{const q=q0.slice(g*4,g*4+4);return mkGame([q[0],q[3]],[q[1],q[2]])}))}
+  if(how==='rnd'){const q=shuffle(bySit(all,i=>h.sit[i]).slice(0,k));return done(Array.from({length:ct},(_,g)=>mkGame(q.slice(g*4,g*4+2),q.slice(g*4+2,g*4+4))))}
+  if(m.ord&&k===n&&WHIST[n]){const at=x=>x<0?m.ord[n-1]:m.ord[(x+rn)%(n-1)];return done(shuffle(WHIST[n].map(([a,b,x,y])=>mkGame([at(a),at(b)],[at(x),at(y)]))))}
+  let best=null,bc=Infinity;
+  for(let t=0;t<500&&bc>0;t++){const p=shuffle(bySit(all,i=>h.sit[i]).slice(0,k)),c=[];let cost=0;
+    for(let g=0;g<ct;g++){const[w,x,y,z]=p.slice(g*4,g*4+4);let bo=null,bv=Infinity;
+      [[[w,x],[y,z]],[[w,y],[x,z]],[[w,z],[x,y]]].forEach(([a,b])=>{const v=(h.P[a[0]][a[1]]+h.P[b[0]][b[1]])*10+a.reduce((q,i)=>q+b.reduce((r,j)=>r+h.O[i][j],0),0);if(v<bv){bv=v;bo=mkGame(a,b)}});
+      c.push(bo);cost+=bv}
+    if(cost<bc){bc=cost;best=c}}
+  return done(best)}
+/* Vorgaben je Modus für das Setup: höchste Platzzahl, sinnvolle Rundenzahl, Hinweis und Startfreigabe */
+function amPlan(mode,n,grp,courts){
+  if(mode==='tam'){const T=Math.floor(n/2),maxC=Math.max(1,Math.floor(T/2)),c=Math.min(courts||maxC,maxC);return{maxC,defR:Math.max(1,Math.min(40,T%2&&c===maxC?T:Math.ceil(T*(T-1)/2/c))),ok:n>=4&&n%2===0,why:n%2?'Ein Spieler hat noch keinen Partner.':n<4?'Mindestens 2 Teams.':'',sit:Math.max(0,T-2*c),unit:'Teams'}}
+  if(mode==='mix'){const a=grp.filter(g=>!g).length,b=n-a,maxC=Math.max(1,Math.floor(Math.min(a,b)/2)),c=Math.min(courts||maxC,maxC);return{maxC,defR:Math.max(1,a,b),ok:a>=2&&b>=2,why:a<2||b<2?'Mindestens 2 Spieler je Gruppe.':'',sit:Math.max(0,n-4*c),unit:'Spieler'}}
+  const maxC=Math.max(1,Math.floor(n/4)),c=Math.min(courts||maxC,maxC);return{maxC,defR:n%4===0?Math.max(n-1,1):Math.max(n,1),ok:n>=4,why:n<4?'Mindestens 4 Spieler.':'',sit:Math.max(0,n-4*c),unit:'Spieler'}}
+const amDone=(r,m=M)=>r.c.every(c=>c.s[0]+c.s[1]===m.target);
+const amAll=m=>m.rounds.every(r=>amDone(r,m));
+/* Nach jeder Ergebnisänderung: beendet, sobald alle geplanten Runden vollständig sind */
+const amSync=m=>{m.done=m.rounds.length>=m.total&&amAll(m)};
+function amResult(m){const S=amStand(m)[0];if(m.done)return'Sieger: '+S.nm;
+  const k=m.rounds.filter(r=>amDone(r,m)).length;return`Abgebrochen nach ${k} von ${m.total} Runden`+(S.gp?' · Führend: '+S.nm:'')}
+/* Angezeigte Runde: null = aktuelle */
+let RV=null;const amRi=()=>RV==null?M.rounds.length-1:Math.min(RV,M.rounds.length-1);
+const HOW=[['table','Playoff nach Tabelle'],['fair','Seltene Paarungen'],['rnd','Zufall'],['rep','Ab Runde 1 wiederholen']];
+/* Alle Runden nur zum Lesen, für den Verlauf */
+const amRounds=m=>{const nm=i=>esc(m.pl[i]);return `<div class="sec"><h2>Runden</h2><div class="rules">${m.rounds.map((r,i)=>`<details><summary><span>Runde ${i+1}</span></summary><div class="rl">${r.c.map((c,ci)=>`<div><small>${esc(courtLbl(m,ci))}</small><span>${c.a.map(nm).join(' &amp; ')}</span><b>${c.s[0]}:${c.s[1]}</b><span>${c.b.map(nm).join(' &amp; ')}</span></div>`).join('')}${r.sit.length?`<p class="hint">Pause: ${r.sit.map(nm).join(', ')}</p>`:''}</div></details>`).join('')}</div></div>`};
+function viewAM(){const m=M,last=m.rounds.length-1,ri=amRi(),r=m.rounds[ri],nm=i=>esc(m.pl[i]),fin=m.done;
+  const open=m.rounds.findIndex(x=>!amDone(x,m));
+  let h=`<div class="meta"><span>${amName(m)}</span><span>bis ${m.target} Punkte</span></div>
+  <div class="step"><button data-a="amrv" data-v="${ri-1}" aria-label="Vorherige Runde" ${ri?'':'disabled'}>‹</button><b>Runde ${ri+1}<small>von ${m.total}${ri<last?' · frühere Runde':''}</small></b><button data-a="amrv" data-v="${ri+1}" aria-label="Nächste gespielte Runde" ${ri<last?'':'disabled'}>›</button></div>`;
+  h+=r.c.map((c,ci)=>{const sum=c.s[0]+c.s[1],ok=sum===m.target;return `<div class="court ${ok?'done':''}"><h3><span>${esc(courtLbl(m,ci))}</span><span class="st">${ok?'✓ fertig':'noch '+(m.target-sum)}</span></h3>
+   ${[['a',0,'A'],['b',1,'B']].map(([k,x,cl])=>`<div class="side"><div class="who" style="color:var(--${cl.toLowerCase()})">${nm(c[k][0])} &amp; ${nm(c[k][1])}</div>
+   <button data-a="amm" data-c="${ci}" data-t="${x}" aria-label="minus">−</button><input inputmode="numeric" data-am="${ci}" data-t="${x}" value="${c.s[x]}" aria-label="Punkte"><button data-a="amp" data-c="${ci}" data-t="${x}" aria-label="plus">+</button></div>`).join('')}</div>`}).join('');
+  if(r.sit.length)h+=`<p class="hint">Pause: ${r.sit.map(nm).join(', ')}</p>`;
+  if(ri<last)h+=`<p class="hint">Korrekturen zählen sofort in der Tabelle. Bereits ausgeloste Runden bleiben gleich.</p><button class="cta" data-a="amrv" data-v="${last}">Zur aktuellen Runde</button>`;
+  else if(fin)h+=`<div class="win">Turnier beendet – Sieger: ${esc(amStand(m)[0].nm)}</div>${saveBtn(m)}<div class="sec"><h2>Zusatzrunde spielen</h2><div class="chips">${HOW.map(([k,l])=>`<button class="chip" data-a="amnext" data-v="${k}">${l}</button>`).join('')}</div></div>`;
+  else h+=(open>=0&&open<ri?`<p class="hint">Runde ${open+1} ist noch nicht vollständig.</p>`:'')+`<button class="cta" data-a="amnext" ${open<0?'':'disabled'}>Nächste Runde</button>`;
+  return h+amTable(m)}
+function amTable(m){const S=amStand(m),g=i=>m.mode==='mix'?` <small>${m.grp[i]?'B':'A'}</small>`:'';
+  return `<div class="sec"><h2>Tabelle${m===M?'':' · '+amName(m)+', '+m.rounds.length+' Runden'}</h2><div class="scroll"><table class="amt"><thead><tr><th>#&nbsp;${m.mode==='tam'?'Team':'Spieler'}</th><th>Pkt</th><th>Sp</th><th>S–U–N</th><th>+/−</th><th>Ø</th></tr></thead><tbody>
+  ${S.map((s,i)=>`<tr><td>${i+1}. ${esc(s.nm)}${g(s.i)}</td><td><b>${s.pts}</b></td><td>${s.gp}</td><td>${s.w}–${s.t}–${s.l}</td><td>${s.diff>0?'+':''}${s.diff}</td><td>${s.gp?(s.pts/s.gp).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div><p class="hint">S–U–N = Siege, Unentschieden, Niederlagen</p>
+  </div>`+shareRow(m)}
+const saveBtn=m=>m!==M?'':isSaved(m)?'<p class="hint" style="text-align:center">✓ Im Verlauf gespeichert</p>':'<button class="cta" style="margin-top:10px" data-a="save">Im Verlauf speichern</button>';
+function amSet(ci,t,v){const m=M,c=m.rounds[amRi()].c[ci];v=clampInt(v,0,m.target,0);const o=1-t;
+  snap();c.s[t]=v;if(c.s[0]+c.s[1]>m.target)c.s[o]=m.target-v;amSync(m)}
+
+/* ---------- Taktikboard ---------- */
+const VIEWB=[-0.9,-0.9,11.8,21.8];
+const SLOTS={own:[[2.5,16.5],[7.5,16.5]],opp:[[7.5,3.5],[2.5,3.5]]};
+const ROLES=['L','R'];
+/* [Farbe, Bedeutung, 1 = Laufweg (gestrichelt)] */
+const PENS=[['#1f6fd1','Laufweg wir',1],['#d9481f','Laufweg Gegner',1],['#ffd23f','Ballweg',0]];
+/* Situationen: own/opp = [L, R], ball, l = [PENS-Index, Punkte], n = Erklärung. y=10 ist das Netz, unten das eigene Team.
+   Positionen sind Richtwerte nach den Quellen in CBSRC, keine Messwerte. */
+const PREG=[['auf','Aufschlag'],['netz','Netz'],['kopf','Überkopf'],['abw','Abwehr']];
+const PRE=[
+  {g:'auf',t:'Aufschlag normal',own:[[2.8,13],[6.9,17.6]],opp:[[7.4,3.4],[2.2,1.8]],ball:[6.9,17.2],l:[[2,[[6.9,17],[2.3,4.9]]],[0,[[6.9,16.9],[6.5,13.4]]]],
+   n:'Der Aufschläger rückt sofort hinter dem Ball ans Netz nach, etwas zur Mitte. Der Partner steht schon vorne. Ziel: beide etwa 3 bis 4 m vom Netz, bevor der dritte Schlag kommt.'},
+  {g:'auf',t:'Australisch',own:[[5.7,17.6],[6.9,12.7]],opp:[[7.4,3.4],[2.2,1.8]],ball:[5.7,17.2],l:[[2,[[5.7,17],[2.3,4.9]]],[0,[[5.6,16.9],[2.8,13.4]]]],
+   n:'Beide starten auf derselben Seite. Nach dem Aufschlag läuft der Aufschläger auf die freie Seite und deckt den Longline-Return, der Partner deckt die Mitte. So bleibt jeder auf seiner Stammseite. Gut gegen Paare, die immer cross retournieren.'},
+  {g:'auf',t:'Return flach',own:[[2.5,17.8],[7.4,18]],opp:[[7.2,7],[3.1,2.4]],ball:[7.4,17.6],l:[[1,[[3.1,2.8],[3.4,6.2]]],[2,[[7.3,17.4],[3.6,7.3]]]],
+   n:'Flach auf die Füße des nachrückenden Aufschlägers oder tief durch die Mitte. In einer Studie mit 18 Matches waren rund 71 % der Returns flach, die meisten davon auf den Aufschläger.'},
+  {g:'auf',t:'Return als Lob',own:[[2.5,17.8],[7.4,18]],opp:[[7.2,7],[3.1,4.4]],ball:[7.4,17.6],l:[[2,[[7.4,17.4],[8.5,1.2]]],[1,[[7.3,6.6],[7.8,2.4]]],[0,[[2.5,17.4],[2.7,13.4]]],[0,[[7,17.6],[7.2,13.4]]]],
+   n:'Lob über den Netzspieler tief in die Ecke. Muss er zurück, rückt ihr gemeinsam ans Netz. Ein zu kurzer Lob lädt zum Smash ein.'},
+  {g:'netz',t:'Netzposition',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.3],[2.5,2.3]],ball:[5,2.8],l:[],
+   n:'Beide auf gleicher Höhe, etwa 3 bis 4 m vom Netz. Näher am Netz seid ihr für Lobs anfällig, weiter hinten verliert ihr den Druck.'},
+  {g:'netz',t:'Gemeinsam verschieben',own:[[2.7,13.2],[7.3,13.2]],opp:[[7,2.6],[1.5,2]],ball:[1.4,2.5],l:[[0,[[2.5,13.2],[1.7,13]]],[0,[[7,13.2],[5.7,13.2]]]],
+   n:'Ist der Ball in der Ecke, verschieben beide zur Ballseite. Der Abstand zwischen euch bleibt gleich und die Mitte zu. Offen bleibt der weite Cross-Winkel.'},
+  {g:'netz',t:'Volley durch die Mitte',own:[[3.9,12.9],[7.2,13.2]],opp:[[7.6,2.3],[2.4,2.3]],ball:[4.1,12.5],l:[[2,[[4.1,12.3],[5,2]]]],
+   n:'Tief zwischen die Gegner: Sie müssen sich absprechen und haben wenig Winkel für den Gegenschlag. Kontrolle vor Tempo.'},
+  {g:'kopf',t:'Bandeja',own:[[2.6,15.6],[6.9,13.4]],opp:[[7.4,3.4],[2.4,3.4]],ball:[2.8,15.2],l:[[2,[[2.8,15],[8.7,.9]]],[0,[[2.5,15.2],[2.7,13.3]]],[0,[[6.7,13.4],[5.7,13.3]]]],
+   n:'Antwort auf einen tiefen Lob: seitlich drehen, Ball vor dem Kopf mit Unterschnitt treffen. Kontrolliert und tief in die Ecke, longline oder cross, knapp vor die Rückwand. Danach sofort wieder nach vorne, der Partner sichert solange die Mitte.'},
+  {g:'kopf',t:'Víbora',own:[[2.6,14.4],[6.9,13.2]],opp:[[7.4,3.4],[2.4,3.4]],ball:[2.8,14],l:[[2,[[2.8,13.8],[9,1.4]]],[0,[[2.5,14],[2.7,13]]]],
+   n:'Fester und mit mehr Seitenschnitt als die Bandeja, Treffpunkt etwas tiefer und seitlich am Ball. Ziel ist die Ecke auf der Rückhandseite, damit der Ball flach aus dem Glas rutscht. Nur wenn ihr gut zum Ball steht, sonst Bandeja.'},
+  {g:'kopf',t:'Beide zurück nach Lob',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.4],[2.5,2.4]],ball:[7.5,2.7],l:[[2,[[7.4,2.9],[1.6,18.6]]],[0,[[2.7,13.6],[2.8,17.3]]],[0,[[7.3,13.6],[7.2,17.3]]],[1,[[7.4,3],[7.2,6.6]]],[1,[[2.5,2.8],[2.7,6.6]]]],
+   n:'Ist der Lob zu tief für eine Bandeja, gehen beide zurück. Nicht einer vorne und einer hinten, sonst ist die Diagonale offen. Die Gegner übernehmen das Netz.'},
+  {g:'abw',t:'Abwehrstellung',own:[[2.5,17.5],[7.5,17.5]],opp:[[7.3,6.8],[2.7,6.8]],ball:[5,7.2],l:[],
+   n:'Beide etwa 2 bis 3 m vor der Rückwand, damit der Ball aus dem Glas kommen kann. Geduldig bleiben, der Ausweg ans Netz ist Lob oder Chiquita.'},
+  {g:'abw',t:'Lob und aufrücken',own:[[2.5,17.8],[7.5,17.8]],opp:[[7.2,6.8],[2.8,6.8]],ball:[2.7,17.4],l:[[2,[[2.7,17.2],[8.5,1.2]]],[1,[[7.2,6.4],[7.6,2.8]]],[1,[[2.8,6.4],[2.7,2.8]]],[0,[[2.4,17.3],[2.7,13.4]]],[0,[[7.5,17.4],[7.3,13.4]]]],
+   n:'Hoch und tief in die hintere Ecke. Erst aufrücken, wenn die Gegner wirklich zurückmüssen, dann beide gleichzeitig.'},
+  {g:'abw',t:'Chiquita',own:[[2.6,16.8],[7.4,16.8]],opp:[[7.2,6.8],[2.8,6.8]],ball:[2.8,16.4],l:[[2,[[2.9,16.2],[6.9,7.7]]],[0,[[2.6,16.3],[2.7,13.4]]],[0,[[7.4,16.4],[7.3,13.4]]]],
+   n:'Langsamer, flacher Ball vor die Füße des Netzspielers. Er muss von unten spielen, ihr rückt gemeinsam nach. Nur bei einem angenehmen Ball, nicht mit dem Rücken am Glas.'},
+  {g:'abw',t:'Ball aus der Rückwand',own:[[2.4,18.2],[7.4,17.6]],opp:[[7,7],[3,7]],ball:[7,7.4],l:[[2,[[7,7.6],[3.2,17],[2.8,19.9],[2.9,18.4]]]],
+   n:'Früh mit dem Ball nach hinten mitgehen, ihn aus dem Glas kommen lassen und vor dem Körper treffen. Danach Lob oder flach durch die Mitte.'},
+  {g:'abw',t:'Bajada',own:[[2.5,16.6],[7.3,16]],opp:[[7,6.4],[3,6.4]],ball:[2.8,16.2],l:[[2,[[2.8,19.9],[2.8,16.5]]],[2,[[2.9,16],[5,7.2]]],[0,[[2.5,16.2],[2.7,13.4]]],[0,[[7.3,15.6],[7.3,13.4]]]],
+   n:'Kommt ein schwacher Lob hoch aus der Rückwand, greift ihr ihn von oben an, zum Beispiel durch die Mitte. Danach rücken beide nach.'}];
+const CBSRC=[['The Padel School: Aufschlagformation','https://thepadelschool.com/padel-tips/serve-formation-where-to-stand'],['Padel Rules: Formationen','https://padel-rules.pages.dev/strategy-and-tactics/padel-formations'],['Padelbrowser: Bandeja','https://www.padelbrowser.com/blog/how-to-hit-a-bandeja-in-padel'],['Padelbrowser: Víbora','https://www.padelbrowser.com/blog/how-to-hit-a-vibora-in-padel'],['The Padel School: Chiquita','https://thepadelschool.com/padel-tips/use-the-chiquita'],['Ramón-Llin u. a. 2019, Studie zu Return und Aufschlag','https://pmc.ncbi.nlm.nih.gov/articles/PMC6546820']];
+/* Eigene Situationen (nur lokal) */
+const PLMAX=40;let PLAYS=LS.get('padel.plays',[]);if(!Array.isArray(PLAYS))PLAYS=[];
+let cbg='auf';
+function cbNew(){const mk=side=>SLOTS[side].map(([x,y],i)=>({x,y,s:i,r:ROLES[i]}));return{own:mk('own'),opp:mk('opp'),ball:{x:5,y:8.5},lines:[],lab:'role',mode:'move',pen:PENS[0][0],ti:'',note:''}}
+const cbOk=c=>c&&Array.isArray(c.own)&&Array.isArray(c.opp)&&c.ball&&Array.isArray(c.lines);
+let CB=LS.get('padel.board',null);if(!cbOk(CB))CB=cbNew();if(!PENS.some(p=>p[0]===CB.pen))CB.pen=PENS[0][0];let CBH=[];
+const cbSave=()=>LS.set('padel.board',CB);
+const cbSnap=()=>{CBH.push(JSON.stringify(CB));if(CBH.length>50)CBH.shift()};
+const r2=v=>Math.round(v*100)/100;
+function cbLabel(t){return CB.lab==='off'?'':CB.lab==='num'?String(t.s+1):t.r}
+function cbTok(t,id,cls){return `<g class="tok ${cls}" data-tok="${id}" transform="translate(${t.x} ${t.y})"><circle class="hit" r="0.85"/><circle class="body" r="0.56"/><text y="0.02">${esc(cbLabel(t))}</text></g>`}
+function courtPD(){return `<rect x="0" y="0" width="10" height="20" class="court"/>
+  <g class="cl"><rect x="0" y="0" width="10" height="20" fill="none"/><line x1="0" y1="3.05" x2="10" y2="3.05"/><line x1="0" y1="16.95" x2="10" y2="16.95"/><line x1="5" y1="3.05" x2="5" y2="16.95"/></g>
+  <g class="glass"><path d="M0,4V0H10V4M0,16V20H10V16"/></g><g class="mesh"><path d="M0,4V16M10,4V16"/></g>
+  <line class="net" x1="-0.4" y1="10" x2="10.4" y2="10"/>
+  <text class="side" x="5" y="-0.35">Gegner</text><text class="side" x="5" y="20.65">Eigenes Team</text>`}
+function cbSVG(){const[vx,vy,vw,vh]=VIEWB;
+  const lines=CB.lines.map(l=>{const pi=Math.max(0,PENS.findIndex(p=>p[0]===l.c));return `<polyline points="${l.pts.map(p=>p.join(',')).join(' ')}" stroke="${PENS[pi][0]}"${PENS[pi][2]?' stroke-dasharray=".34 .26"':''} marker-end="url(#ar${pi})"/>`}).join('');
+  return `<svg id="cb" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Padelplatz">
+  <defs>${PENS.map(([c],i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>
+  <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="free"/>${courtPD()}
+  <g class="lines">${lines}<polyline id="live" points="" stroke="${CB.pen}"/></g>
+  ${CB.opp.map((t,i)=>cbTok(t,'p'+i,'opp')).join('')}${CB.own.map((t,i)=>cbTok(t,'o'+i,'own')).join('')}
+  <g class="tok ball" data-tok="b" transform="translate(${CB.ball.x} ${CB.ball.y})"><circle class="hit" r="0.6"/><circle class="body" r="0.24"/></g>
+  </svg>`}
+function viewCoach(){const mine=cbg==='own';
+  const mode=`<div class="seg"><button class="${CB.mode==='move'?'on':''}" data-a="cbm" data-v="move">✥ Verschieben</button><button class="${CB.mode==='draw'?'on':''}" data-a="cbm" data-v="draw">✎ Zeichnen</button></div>`;
+  const pi=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note);
+  return `<div class="cbl"><div class="cbmain"><div class="cbwrap ${CB.mode==='draw'?'drawing':''}">${cbSVG()}</div>
+  <div class="step"><button data-a="cbstep" data-v="-1" aria-label="Vorherige Situation">‹</button><b>${esc(CB.ti||'Situation wählen')}<small>${pi>=0?(pi+1)+' / '+PRE.length:CB.ti?'Eigene Situation':'oder mit ‹ › blättern'}</small></b><button data-a="cbstep" data-v="1" aria-label="Nächste Situation">›</button></div></div>
+  <div class="cbside">${CB.note?`<div class="cbnote"><p>${esc(CB.note)}</p></div>`:''}${mode}
+  ${CB.mode==='draw'?`<div class="cbrow">${PENS.map(([c,l])=>`<button class="chip penc ${CB.pen===c?'on':''}" data-a="cbpen" data-v="${c}"><i style="background:${c}"></i>${l}</button>`).join('')}<button data-a="cbclr" ${CB.lines.length?'':'disabled'}>Pfeile löschen</button></div>`:''}
+  <div class="cbbar"><div class="seg segn">${[...PREG,['own','Eigene']].map(([k,l])=>`<button class="${cbg===k?'on':''}" data-a="cbg" data-v="${k}">${l}</button>`).join('')}</div>
+   <div class="chips">${mine?(PLAYS.map(p=>`<span class="pl"><button class="plo" data-a="cbload" data-v="${esc(p.id)}">${esc(p.t)}</button><button data-a="cbdel" data-v="${esc(p.id)}" aria-label="${esc(p.t)} löschen">×</button></span>`).join('')||'<span class="hint">Noch nichts gespeichert. Stell eine Situation auf und tippe unten auf „Speichern“.</span>')
+     :PRE.map((p,i)=>p.g===cbg?`<button class="chip ${i===pi?'on':''}" data-a="cbpre" data-v="${i}">${esc(p.t)}</button>`:'').join('')}</div></div>
+  <div class="cbrow"><button data-a="cbundo" ${CBH.length?'':'disabled'}>↶ Rückgängig</button><button data-a="cbreset">Leeren</button><button data-a="cbsave" style="background:var(--acc);color:#1b0f00">Speichern</button></div>
+  <div class="cbrow"><span class="lbl">Beschriftung</span><div class="chips">${[['off','Aus'],['role','Rollen'],['num','Nummern']].map(([k,l])=>`<button class="chip ${CB.lab===k?'on':''}" data-a="cblab" data-v="${k}">${l}</button>`).join('')}</div></div>
+  <p class="hint">Blau = wir, Orange = Gegner. Gelb = Ballweg, gestrichelt = Laufweg. L = linke Seite, R = rechte Seite. ${CB.mode==='draw'?'Mit dem Finger ziehen, am Ende erscheint ein Pfeil.':'Spieler und Ball mit dem Finger verschieben.'}</p>
+  <details class="srcs"><summary>Quellen zu den Situationen</summary><p class="hint">Positionen sind Richtwerte, abgeleitet am 23. Dezember 2026 aus:<br>${CBSRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p></details></div></div>`}
+function cbStep(d){const i=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note),n=PRE.length,k=i<0?(d>0?0:n-1):(i+d+n)%n;cbg=PRE[k].g;cbApplyPre(k)}
+function cbApplyPre(i){const p=PRE[i];if(!p)return;cbSnap();const N=cbNew();
+  [['own',p.own],['opp',p.opp]].forEach(([k,a])=>{CB[k]=N[k].map((t,x)=>({...t,x:a[x][0],y:a[x][1]}))});
+  CB.ball={x:p.ball[0],y:p.ball[1]};CB.lines=p.l.map(([c,pts])=>({c:PENS[c][0],pts:pts.map(q=>[...q])}));CB.ti=p.t;CB.note=p.n;cbSave()}
+function cbStore(){if(PLAYS.length>=PLMAX){toast('Max. '+PLMAX+' eigene Situationen');return}
+  let nm='';dlg('<p><b>Situation speichern</b></p><p><input id="cbnm" maxlength="30" placeholder="Name, z. B. Lob links" aria-label="Name"></p>',[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{
+    const t=nm.trim();if(!t){toast('Bitte einen Namen eingeben');return}
+    if(PLAYS.some(p=>p.t.toLowerCase()===t.toLowerCase())){toast('Name existiert bereits');return}
+    const{own,opp,ball,lines}=CB;PLAYS.push(JSON.parse(JSON.stringify({id:Date.now(),t,own,opp,ball,lines})));LS.set('padel.plays',PLAYS);CB.ti=t;CB.note='';cbSave();cbg='own';toast('Gespeichert');render()}}]);
+  const i=document.getElementById('cbnm');i.oninput=()=>{nm=i.value};i.focus()}
+function cbLoad(id){const p=PLAYS.find(x=>String(x.id)===id);if(!cbOk(p))return;cbSnap();const c=JSON.parse(JSON.stringify(p));Object.assign(CB,{own:c.own,opp:c.opp,ball:c.ball,lines:c.lines,ti:p.t,note:''});cbSave()}
+function cbFind(id){return id==='b'?CB.ball:(id[0]==='o'?CB.own:CB.opp)[+id.slice(1)]}
+function svgPt(svg,e){const m=svg.getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]}
+const cbClamp=(x,y)=>{const V=VIEWB;return[Math.min(V[0]+V[2]-0.4,Math.max(V[0]+0.4,x)),Math.min(V[1]+V[3]-0.4,Math.max(V[1]+0.4,y))]};
+let cdrag=null;
+app.addEventListener('pointerdown',e=>{const svg=e.target.closest('#cb');if(!svg||view!=='coach')return;
+  const[x,y]=svgPt(svg,e);
+  if(CB.mode==='draw'){e.preventDefault();cdrag={k:'line',pts:[[r2(x),r2(y)]],el:svg.querySelector('#live')};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
+  const g=e.target.closest('[data-tok]');if(!g)return;e.preventDefault();const o=cbFind(g.dataset.tok);if(!o)return;
+  cdrag={k:'tok',o,el:g,dx:o.x-x,dy:o.y-y,pre:JSON.stringify(CB),moved:false};g.classList.add('grab');svg.appendChild(g);try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+app.addEventListener('pointermove',e=>{if(!cdrag)return;const svg=document.getElementById('cb');if(!svg)return;e.preventDefault();let[x,y]=svgPt(svg,e);
+  if(cdrag.k==='tok'){[x,y]=cbClamp(x+cdrag.dx,y+cdrag.dy);cdrag.o.x=r2(x);cdrag.o.y=r2(y);cdrag.moved=true;cdrag.el.setAttribute('transform',`translate(${cdrag.o.x} ${cdrag.o.y})`);return}
+  const l=cdrag.pts[cdrag.pts.length-1];if(Math.hypot(x-l[0],y-l[1])<0.15)return;if(cdrag.pts.length>400)return;
+  cdrag.pts.push([r2(x),r2(y)]);cdrag.el.setAttribute('points',cdrag.pts.map(p=>p.join(',')).join(' '))});
+function cbEnd(){if(!cdrag)return;const d=cdrag;cdrag=null;
+  if(d.k==='tok'){d.el.classList.remove('grab');if(d.moved){CBH.push(d.pre);if(CBH.length>50)CBH.shift();cbSave();const u=document.querySelector('[data-a=cbundo]');if(u)u.disabled=false}return}
+  let len=0;for(let i=1;i<d.pts.length;i++)len+=Math.hypot(d.pts[i][0]-d.pts[i-1][0],d.pts[i][1]-d.pts[i-1][1]);
+  if(len>0.6&&d.pts.length>=2){cbSnap();CB.lines.push({c:CB.pen,pts:d.pts});if(CB.lines.length>60)CB.lines.shift();cbSave()}
+  render()}
+app.addEventListener('pointerup',cbEnd);app.addEventListener('pointercancel',cbEnd);
+
+/* ---------- Regelkunde (eigene Worte, abgeglichen am 23.12.2026) ----------
+   Eintrag: [Text, Fundstelle, 1 = neu ab 2026, zusätzliche Suchwörter] */
+const RSRC={fip:['FIP Rules of Padel, gültig ab 1.1.2026','https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf'],apu:['APU-Wettspielordnung, Version 1.1.2026','https://padel-austria.at/Wettspielordnung_APU_Version_01.01.2026.pdf']};
+const RULES=[
+  ['Platz & Netz',[
+    ['Gespielt wird 2 gegen 2 auf 10 × 20 m, umschlossen von Wänden und Metallgitter.','FIP Platz',0,'feld größe maße glas'],
+    ['Die Aufschlaglinien liegen 6,95 m vom Netz entfernt, dazwischen teilt die Mittellinie die Aufschlagfelder.','FIP Platz',0,'maße abstand'],
+    ['Das Netz ist in der Mitte 0,88 m und außen höchstens 0,92 m hoch.','FIP Platz',0,'höhe maße']]],
+  ['Ball & Schläger',[
+    ['Ball: 6,35–6,77 cm Durchmesser, 56,0–59,4 g schwer.','FIP Ball',0,'maße gewicht'],
+    ['Die Ballfarbe ist frei, wenn sie sich klar vom Platz abhebt.','FIP Ball',1,'gelb weiß'],
+    ['Schläger: höchstens 45,5 cm lang, 26 cm breit und 38 mm dick.','FIP Schläger',0,'racket maße'],
+    ['Die Sicherheitsschlaufe am Handgelenk ist Pflicht.','FIP Schläger',0,'racket band schnur']]],
+  ['Zählweise',[
+    ['Game: 15, 30, 40, Spiel – wie im Tennis.','FIP 1',0,'punkte'],
+    ['Satz: 6 Games mit 2 Games Vorsprung. Bei 5:5 wird bis 7:5 gespielt, bei 6:6 entscheidet der Tiebreak.','FIP 1',0,'set'],
+    ['Match: Wer zwei Sätze gewinnt, gewinnt das Match.','FIP 1',0,'spiel best of 3'],
+    ['Tiebreak: bis 7 Punkte mit 2 Punkten Vorsprung.','FIP 1',0,'tie-break'],
+    ['Super-Tiebreak: ersetzt den 3. Satz, bis 10 Punkte mit 2 Punkten Vorsprung.','FIP 1',0,'match champions tie-break'],
+    ['Mini-Satz: bis 4 Games mit 2 Games Vorsprung, bei 4:4 Tiebreak.','FIP 1',0,'kurzsatz set']]],
+  ['Einstand',[
+    ['Der Veranstalter wählt eine von drei Varianten: Vorteil, Star Point oder Golden Point.','FIP 1',0,'40:40 deuce advantage'],
+    ['Vorteil: Nach Einstand braucht ein Paar zwei Punkte in Folge.','FIP 1',0,'40:40 deuce advantage'],
+    ['Star Point: Die ersten beiden Einstände werden mit Vorteil gespielt, beim dritten entscheidet ein einziger Punkt.','FIP 1',1,'40:40 deuce'],
+    ['Golden Point: Schon beim ersten Einstand entscheidet ein einziger Punkt.','FIP 1',0,'40:40 deuce punto de oro'],
+    ['Bei Star Point und Golden Point wählt das rückschlagende Paar die Seite, darf dafür aber nicht die Positionen tauschen.','FIP 1',0,'return rückschlag'],
+    ['Im Mixed retourniert bei Star Point und Golden Point die Person mit demselben Geschlecht wie der Aufschläger.','FIP 1',0,'gemischt']]],
+  ['Losen & Reihenfolge',[
+    ['Wer die Auslosung gewinnt, wählt Aufschlag oder Rückschlag, die Seite, oder lässt die Gegner zuerst wählen.','FIP 4',0,'münze los toss'],
+    ['Jedes Paar bestimmt zu Satzbeginn, wer zuerst aufschlägt. Die Reihenfolge gilt bis zum Satzende.','FIP 6.8',0,'service'],
+    ['Auch wer zuerst retourniert, wird zu Satzbeginn festgelegt und bleibt den ganzen Satz gleich.','FIP 8.2',0,'return rückschlag seite'],
+    ['Tiebreak: Der erste Aufschläger serviert einen Punkt von rechts, danach serviert jeder zwei Punkte, beginnend von links.','FIP 1',0,'service tie-break'],
+    ['Nach einem Tiebreak beginnt im nächsten Satz das Paar mit Aufschlag, das den Tiebreak nicht begonnen hat.','FIP 1',0,'service tie-break']]],
+  ['Aufschlag',[
+    ['Der Aufschläger steht mit mindestens einem Fuß hinter der Aufschlaglinie, zwischen Mittellinie und Seitenwand. Die Füße dürfen Aufschlaglinie und gedachte Mittellinie nicht berühren.','FIP 6.1, 6.3',0,'service fußfehler'],
+    ['Der Ball springt zuerst auf und wird höchstens in Hüfthöhe getroffen. Mindestens ein Fuß bleibt am Boden.','FIP 6.4',0,'service taille unterhand'],
+    ['Vor dem Treffen darf der Ball die Aufschlaglinie und ihre gedachte Verlängerung nicht überqueren.','FIP 6.2',1,'service'],
+    ['Gespielt wird diagonal ins gegenüberliegende Aufschlagfeld, zuerst von rechts, dann abwechselnd.','FIP 6.5',0,'service'],
+    ['Es gibt zwei Versuche. Zwei Fehler hintereinander kosten den Punkt.','FIP 13q',0,'service doppelfehler'],
+    ['Auch ein Luftschlag beim Aufschlag ist ein Fehler.','FIP 7b',0,'service verfehlt'],
+    ['Fehler: Der Ball landet außerhalb des Aufschlagfelds. Die Linien zählen als gut.','FIP 7c',0,'service aus'],
+    ['Fehler: Der Ball springt im Aufschlagfeld auf und berührt vor dem zweiten Aufsprung das Metallgitter.','FIP 7e',0,'service zaun']]],
+  ['Netzaufschlag & Wiederholung',[
+    ['Berührt der Aufschlag Netz oder Pfosten und landet korrekt im Feld, wird er wiederholt, sofern er danach nicht vor dem zweiten Aufsprung das Gitter trifft.','FIP 9',0,'let netzroller service'],
+    ['Wiederholung beim ersten Aufschlag: wieder zwei Versuche. Beim zweiten Aufschlag: nur der zweite wird wiederholt.','FIP 9.2',0,'let service'],
+    ['Auch wenn der Rückschläger noch nicht bereit war, wird wiederholt.','FIP 9',0,'let service return'],
+    ['Ein Ballwechsel wird wiederholt, wenn der Ball platzt oder ein fremder Gegenstand auf den Platz kommt.','FIP 10',0,'let kaputt'],
+    ['Behinderung: absichtlich = Punkt für die Gegner. Unabsichtlich = Wiederholung, beim zweiten Mal Punktverlust.','FIP 11',0,'let stören']]],
+  ['Rückschlag & gültige Schläge',[
+    ['Der Aufschlag muss einmal aufspringen, bevor er retourniert wird. Ein Volley ist hier nicht erlaubt.','FIP 8',0,'return'],
+    ['Der Ball muss vor dem zweiten Aufsprung gespielt werden.','FIP 13c',0,'doppelt'],
+    ['Der Ball darf über die eigene Wand gespielt werden, wenn er danach direkt im gegnerischen Feld aufspringt.','FIP 14b',0,'glas contrapared'],
+    ['Ein Ball, der im Ballwechsel Netz oder Pfosten berührt und im gegnerischen Feld landet, ist gut.','FIP 14e',0,'netzroller'],
+    ['Nach dem Aufsprung im gegnerischen Feld darf der Ball Wand, Gitter oder Decke berühren oder den Platz verlassen.','FIP 14c, 14d',0,'glas zaun por tres'],
+    ['Springt der Ball ins eigene Feld zurück, darf man ihn über dem Netz spielen, wenn man Netz, Pfosten und gegnerisches Feld nicht berührt.','FIP 14g',0,'zurück rückprall'],
+    ['Bleibt der Ball nach dem Aufsprung im Gitter oder auf der Wandoberkante liegen, zählt der Punkt für das schlagende Paar.','FIP 15',0,'zaun loch hängen']]],
+  ['Punktverlust',[
+    ['Körper, Schläger oder Kleidung berühren Netz, Pfosten oder gegnerisches Feld.','FIP 13a',0,'fehler netzberührung'],
+    ['Der Ball wird getroffen, bevor er das Netz überquert hat.','FIP 13f',0,'fehler übergreifen'],
+    ['Der Ball trifft Wand oder Gitter der Gegner, ohne vorher in deren Feld aufzuspringen.','FIP 13g',0,'fehler aus glas zaun'],
+    ['Der Ball berührt nach dem eigenen Schlag das Gitter oder den Boden der eigenen Seite.','FIP 13l',0,'fehler zaun'],
+    ['Der Ball trifft einen selbst oder den Partner, oder nach dem Schlag der Gegner etwas anderes als den Schläger.','FIP 13j, 13k',0,'fehler körper angeschossen'],
+    ['Doppelschlag, oder beide Partner treffen den Ball. Zwei Berührungen in einer Bewegung sind erlaubt, wenn sie die Flugbahn nicht wesentlich ändern.','FIP 13i, 13o, 14h',0,'fehler'],
+    ['Der Schläger fällt im Ballwechsel aus der Hand oder die Schlaufe reißt.','FIP 13r',1,'fehler racket band'],
+    ['Der Schläger wird nach dem Ball geworfen, oder jemand springt über das Netz.','FIP 13m, 13n',0,'fehler racket']]],
+  ['Spiel außerhalb des Platzes',[
+    ['Man darf den Platz nur dann verlassen, um den Ball zu spielen, wenn der Platz dafür zugelassen ist und die Sicherheitszone passt.','FIP 16',0,'outdoor tür draußen'],
+    ['Verlässt der Ball nach dem Aufsprung den Platz über die Rückwand, ist der Punkt entschieden: verloren für das Paar, auf dessen Seite er aufgesprungen ist.','FIP 13e',0,'por tres draußen aus'],
+    ['Geht er über die Seite oder durch die Tür hinaus, darf er bei zugelassenem Platz bis zum zweiten Aufsprung zurückgespielt werden.','FIP 13e',0,'por cuatro draußen']]],
+  ['Zeiten & Seitenwechsel',[
+    ['Einspielen: verpflichtend 3 Minuten.','FIP 2',0,'aufwärmen'],
+    ['Höchstens 20 Sekunden zwischen den Punkten.','FIP 2',0,'pause'],
+    ['Seitenwechsel nach dem 1., 3. und jedem weiteren ungeraden Game, höchstens 90 Sekunden. Nach dem 1. Game eines Satzes ohne Pause.','FIP 2, 5',0,'pause'],
+    ['Im Tiebreak nach je 6 Punkten Seite wechseln, höchstens 20 Sekunden.','FIP 2, 5',0,'pause tie-break'],
+    ['Nach jedem Satz höchstens 120 Sekunden Pause.','FIP 2',0,'satzpause'],
+    ['Verletzung: 3 Minuten Behandlung.','FIP 2',0,'pause arzt'],
+    ['Nach einer Unterbrechung über 20 Minuten gibt es 3 Minuten Einspielen, nach 5 bis 20 Minuten 1 Minute.','FIP 2',1,'regen pause aufwärmen'],
+    ['Vergessener Seitenwechsel: nachholen, sobald er auffällt. Die gespielten Punkte zählen.','FIP 5',0,'fehler'],
+    ['Wer 10 Minuten nach dem angesetzten Beginn nicht bereit ist, verliert kampflos. Bei APU-Bewerben gilt eine eigene Frist.','FIP 2',0,'walkover w.o. verspätung']]],
+  ['Verhalten & Coaching',[
+    ['Coaching durch zugelassene Trainer ist nur in den Pausen erlaubt.','FIP Verhalten',0,'trainer betreuer'],
+    ['Verstöße: zuerst Verwarnung, dann Verwarnung mit Punktverlust, dann Disqualifikation. Bei schwerer Aggression sofort Disqualifikation.','FIP Verhalten',0,'strafe']]],
+  ['Österreich (APU)',[
+    ['Gespielt wird nach den FIP-Regeln, in der Regel ohne Schiedsrichter. Die Turnierleitung entscheidet.','APU 1.2, 1.9',0,'austria'],
+    ['Wer 15 Minuten nach Aufruf des Spiels nicht spielbereit ist, verliert kampflos.','APU 3.1.1',0,'walkover w.o. verspätung austria'],
+    ['Für APU-Turniere braucht man eine Jahreslizenz (12 Monate ab Bezahlung) oder eine Schnupperlizenz des Veranstalters.','APU 1.4',0,'austria spielerlizenz'],
+    ['Bei Ranglistenturnieren sind nur als „Padel Bälle“ gekennzeichnete Bälle zugelassen.','APU 1.8',0,'austria'],
+    ['Spielstärke APN von 1,0 bis 8,0. Starter 1,0–2,5, Advanced 1,0–4,5, Expert 2,5–5,5, Professional und Elite ab 3,5.','APU 5.1, 5.2',0,'austria niveau level klasse'],
+    ['Bundesliga: Teambewerb der Mitgliedsstandorte, eine Begegnung besteht in der Regel aus drei Doppeln. Genaueres steht in der Ausschreibung.','APU 6.1',0,'austria mannschaft liga'],
+    ['Vereins-, Jux- und Trainingsformate sind frei gestaltbar und zählen nicht zur Rangliste.','APU 2.5.8',0,'austria americano mexicano team']]]];
+let rq='';
+/* Suche ohne Groß-/Kleinschreibung und Umlautpunkte; Länge bleibt gleich, damit die Markierung passt */
+const fold=t=>[...t.normalize('NFC')].map(c=>{const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return f.length===c.length?f:c}).join('');
+function markHits(t,w){t=t.normalize('NFC');const f=fold(t),on=Array(t.length).fill(false);
+  w.forEach(x=>{for(let i=f.indexOf(x);i>=0;i=f.indexOf(x,i+1))on.fill(true,i,i+x.length)});
+  let h='';for(let i=0;i<t.length;){let j=i;while(j<t.length&&on[j]===on[i])j++;h+=on[i]?`<mark>${esc(t.slice(i,j))}</mark>`:esc(t.slice(i,j));i=j}return h}
+function rulesList(){const w=fold(rq).split(/\s+/).filter(Boolean);let n=0;
+  const h=RULES.map(([sec,items],i)=>{const it=items.filter(([t,src,,k])=>{const f=fold([sec,t,src,k].join(' '));return w.every(x=>f.includes(x))});n+=it.length;
+    return it.length?`<details ${w.length||i===2?'open':''}><summary><span>${markHits(sec,w)}</span></summary><ul>${it.map(([t,src,neu])=>`<li${neu?' class="new"':''}>${markHits(t,w)} <small class="src">${esc(src)}</small></li>`).join('')}</ul></details>`:''}).join('');
+  return `<p class="hint" role="status">${w.length?(n?n+' Treffer'+' für „'+esc(rq.trim())+'“':'Keine Regel zu „'+esc(rq.trim())+'“ gefunden. Versuche ein einzelnes, kürzeres Wort.'):RULES.reduce((a,x)=>a+x[1].length,0)+' Regeln in '+RULES.length+' Abschnitten'}</p>${h}`}
+function viewRules(){
+  return `<div class="rsearch"><input id="rq" type="search" value="${esc(rq)}" placeholder="Regel suchen, z. B. Aufschlag Netz" aria-label="Regel suchen" autocomplete="off" maxlength="60"></div>
+  <div class="rules" id="rlist">${rulesList()}</div>
+  <p class="hint"><span class="newtag">Neu</span> markiert Änderungen ab 2026. Kurzfassung in eigenen Worten, Stand 23. Dezember 2026. Verbindlich sind die Originaltexte und die jeweilige Ausschreibung:<br>${Object.values(RSRC).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p>`}
+
+/* ---------- Setup-Ansichten ---------- */
+const padelIcon='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="26" cy="24" rx="16" ry="19"/><path d="M34 40l14 16"/><circle cx="50" cy="16" r="6" fill="#d7ff3d" stroke="none"/><circle cx="21" cy="18" r="2" fill="#fff"/><circle cx="30" cy="22" r="2" fill="#fff"/><circle cx="22" cy="29" r="2" fill="#fff"/></svg>';
+function viewHome(){let h='';
+  if(M&&!M.done)h+=`<div class="resume"><div><b>${M.mode==='match'?'Laufendes Spiel':'Laufendes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume" style="background:var(--acc);color:#1b0f00">Fortsetzen</button></div>`;
+  else if(M)h+=`<div class="resume"><div><b>${M.mode==='match'?'Letztes Spiel':'Letztes Turnier'}</b><br><span class="hint">${esc(M.mlabel||'')}</span></div><button data-a="resume">Ansehen</button></div>`;
+  h+=`<div class="sec"><h2>Was wird gespielt?</h2></div><div class="pick">${Object.entries(PDM).map(([k,o])=>`<button data-a="go" data-v="${k}">${k==='match'?padelIcon:''}<b>${o.l}</b>${o.d}</button>`).join('')}</div>
+  <button class="hbtn" data-a="club"><b>Termine und Kassa</b><span>${(n=>n?'Nächster Termin: '+esc(fDay(n.d))+' '+esc(n.s):'Kalender, Zu- und Absagen, wer gespielt hat, offene Beträge')(evSort(C.ev.filter(e=>e.d>=today()))[0])}</span></button>
+  <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP-Regeln 2026 und APU, mit Suche</span></button>
+  <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen von Aufschlag bis Bajada, eigene speichern</span></button>
+  <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length} von ${HMAX} gespeicherten Spielen</span></button>
+  ${NATIVE?'<button class="hbtn" data-a="shapp"><b>App an Freunde weitergeben</b><span>per WhatsApp, Quick Share, Bluetooth …</span></button>':''}`;
+  return h}
+function chips(key,obj,cur){return `<div class="chips">${Object.entries(obj).map(([k,o])=>`<button class="chip ${cur===k?'on':''}" data-a="${key}" data-v="${k}">${esc(o.l)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`}
+const PDM={match:{l:'Match',d:'2 gegen 2, Sätze und Games'},am:{l:'Americano',d:'Partner rotieren'},mx:{l:'Mexicano',d:'Paarung nach Tabelle'},tam:{l:'Team Americano',d:'Feste Paare, Gegner wechseln'},mix:{l:'Mixicano',d:'Partner aus Gruppe A und B'}};
+function viewSetupPD(){let h=`<div class="sec"><b class="num" style="font-size:24px">${PDM[sp.mode].l}</b><p class="hint">${PDM[sp.mode].d}</p></div>`;
+  if(sp.mode==='match'){
+    h+=`<div class="sec"><h2>Bis zu welchem Spielstand?</h2>${chips('pdbo',{b3:{l:'Best of 3',d:'2 Gewinnsätze'},b1:{l:'1 Satz'},pro:{l:'Pro-Set',d:'bis 9 Games'}},sp.games===9?'pro':sp.bestOf===3?'b3':'b1')}</div>
+    ${sp.games!==9?`<div class="sec"><h2>Games pro Satz</h2>${chips('pdg',{6:{l:'6 Games',d:'Tiebreak bei 6:6'},4:{l:'4 Games',d:'Kurzsatz, TB bei 4:4'}},String(sp.games))}</div>`:''}
+    <div class="sec"><h2>Einstand</h2>${chips('pdd',{adv:{l:'Vorteil',d:'klassisch'},golden:{l:'Golden Point',d:'40:40 entscheidet'},star:{l:'Star Point',d:'3. Einstand entscheidet'}},sp.deuce)}</div>
+    ${sp.bestOf===3&&sp.games!==9?`<div class="sec"><label class="chk"><input type="checkbox" data-f="stb" ${sp.stb?'checked':''}> 3. Satz als Super-Tiebreak (bis 10)</label></div>`:''}
+    <div class="sec"><h2>Teams</h2><div class="grid2"><input data-f="n0" value="${esc(sp.names[0])}" maxlength="30" aria-label="Team A"><input data-f="n1" value="${esc(sp.names[1])}" maxlength="30" aria-label="Team B"></div></div>
+    <button class="cta" data-a="startpd">Spiel starten</button>`}
+  else{const n=sp.pl.length,tam=sp.mode==='tam',mix=sp.mode==='mix',P=amPlan(sp.mode,n,sp.pl.map(grpOf),sp.courts),maxC=P.maxC,defR=P.defR;
+    const chip=(p,i)=>`<span class="pl ${tam&&SWP===i?'sel':''}">${tam?`<button class="plo" data-a="pdswap" data-i="${i}">${esc(p)}</button>`:esc(p)}${mix?`<button class="gb${grpOf(p)?' b':''}" data-a="pdgrp" data-i="${i}" aria-label="Gruppe von ${esc(p)} wechseln">${grpOf(p)?'B':'A'}</button>`:''}<button data-a="pddel" data-i="${i}" aria-label="${esc(p)} entfernen">×</button></span>`;
+    h+=`<div class="sec"><h2>${tam?'Teams ('+Math.floor(n/2)+')':'Spieler ('+n+') – mind. 4'}${mix?' · A '+sp.pl.filter(p=>!grpOf(p)).length+' · B '+sp.pl.filter(grpOf).length:''}</h2><div class="row"><input id="pnm" placeholder="Name" maxlength="20"><button data-a="pdadd" style="flex:0 0 auto">Hinzufügen</button></div>
+    ${n?tam?sp.pl.map((p,i)=>i%2?'':`<div class="tmr"><b>${i/2+1}</b>${chip(p,i)}${sp.pl[i+1]!=null?chip(sp.pl[i+1],i+1):'<span class="hint">Partner fehlt</span>'}</div>`).join(''):`<div class="plist">${sp.pl.map(chip).join('')}</div>`:'<p class="hint">Noch keine Spieler.</p>'}
+    ${tam&&n>2?'<p class="hint">Zum Tauschen zwei Namen nacheinander antippen.</p>':''}${mix&&n?'<p class="hint">Tippe auf A oder B, um die Gruppe zu wechseln.</p>':''}
+    ${P.ok&&P.sit?`<p class="hint">${P.sit} ${P.unit} pausieren pro Runde (abwechselnd).</p>`:''}</div>
+    <div class="sec"><h2>Punkte pro Spiel</h2>${chips('pdt',{16:{l:'16'},21:{l:'21'},24:{l:'24'},32:{l:'32'}},String(sp.target))}<p class="hint">Jeder Punkt zählt, Spiel endet bei der Summe.</p></div>
+    <div class="sec"><div class="grid2"><label><span class="lbl">Plätze (max ${maxC})</span><input type="number" inputmode="numeric" data-f="courts" value="${sp.courts||maxC}" min="1" max="${maxC}"></label>
+    <label><span class="lbl">Runden</span><input type="number" inputmode="numeric" data-f="rounds" value="${sp.rounds||defR}" min="1" max="40"></label></div>
+    <label style="display:block;margin-top:10px"><span class="lbl">Platznummern oder Namen (optional, mit Beistrich getrennt)</span><input data-f="cn" value="${esc(sp.cn)}" maxlength="80" placeholder="z. B. 2, 4"></label></div>
+    ${P.why&&n?`<p class="hint">${P.why}</p>`:''}
+    <button class="cta" data-a="startam" ${P.ok?'':'disabled'}>Turnier starten</button>`}
+  return h}
+
+/* ---------- Verein: Termine, Anwesenheit, Statistik, Kassa ----------
+   Alles liegt in einem Objekt C mit eindeutigen Kennungen, damit es später 1:1 auf einen Server passt.
+   set: Preise je Saison (Cent), Saisonbeginn MM-TT, noshow = Zugesagte ohne Teilnahme zahlen mit
+   mem: {id,n,off,role}  ·  ev: {id,t,d,s,e,loc,max,mode:std|split|fix,cost,fee,paid,waive:[mid],pays:[mid],resp:{mid:{r:y|m|n,ts}},was:[mid]|null,closed}
+   tx: {id,k:pay|fee|in|out,m,d,amt,note}. Beträge immer in Cent, Datum immer als JJJJ-MM-TT in Ortszeit. */
+const C=(c=>({v:1,mem:Array.isArray(c&&c.mem)?c.mem:[],ev:Array.isArray(c&&c.ev)?c.ev:[],tx:Array.isArray(c&&c.tx)?c.tx:[],set:{win:1600,som:1400,fs:'04-01',fw:'10-01',noshow:true,...(c&&c.set)}}))(LS.get('padel.club',null));
+const clubSave=()=>{try{localStorage.setItem('padel.club',JSON.stringify(C));return true}catch(e){toast('Achtung: konnte nicht gespeichert werden');return false}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&iso(dOf(s))===s;
+function dOf(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+const addDays=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return iso(d)};
+const fDay=s=>dOf(s).toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'short',year:s.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
+const eur=c=>(c<0?'−':'')+'€ '+(Math.abs(c)/100).toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* „12,50“, „1.234,50“ oder „12.5“ in Cent, sonst null */
+function cents(t){t=String(t).replace(/[€\s]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');if(!/^\d{1,6}(\.\d{1,2})?$/.test(t))return null;return Math.round(+t*100)}
+const memOf=id=>C.mem.find(m=>m.id===id),mName=id=>(memOf(id)||{n:'?'}).n;
+const byName=a=>[...a].sort((x,y)=>x.n.localeCompare(y.n,'de')),memAct=()=>byName(C.mem.filter(m=>!m.off));
+const evSort=a=>[...a].sort((x,y)=>(x.d+x.s).localeCompare(y.d+y.s)),evOf=id=>C.ev.find(e=>e.id===id);
+/* Zusagen nach Zeitpunkt; über der Höchstzahl beginnt die Warteliste */
+const evYes=e=>Object.entries(e.resp).filter(([id,r])=>r.r==='y'&&memOf(id)).sort((a,b)=>a[1].ts-b[1].ts).map(x=>x[0]);
+const evIn=e=>e.max?evYes(e).slice(0,e.max):evYes(e),evWait=e=>e.max?evYes(e).slice(e.max):[];
+const evWas=e=>(e.was||(e.d<=today()?evIn(e):[])).filter(memOf);
+const isSom=d=>{const m=d.slice(5),{fs,fw}=C.set;return fs<fw?m>=fs&&m<fw:m>=fs||m<fw};
+const evFee=e=>e.mode==='std'&&!e.closed?(isSom(e.d)?C.set.som:C.set.win):e.fee;
+/* zugesagt, aber nicht gespielt */
+const evMiss=e=>e.d<=today()?evIn(e).filter(i=>!evWas(e).includes(i)):[];
+/* Wer zahlt: beim Abrechnen eingefroren, damit spätere Änderungen an Preis oder Regel alte Termine nicht berühren */
+const evPays=e=>e.closed?e.pays:evWas(e).concat(C.set.noshow?evMiss(e).filter(i=>!(e.waive||[]).includes(i)):[]);
+/* Anteile je Spieler. Beim Aufteilen gehen Restcent an die ersten, die Summe stimmt immer genau. */
+function evShare(e){const w=evPays(e),o={};if(!w.length)return o;if(e.mode!=='split'){w.forEach(i=>o[i]=evFee(e));return o}
+  const q=Math.floor(e.cost/w.length),r=e.cost-q*w.length;w.forEach((i,k)=>o[i]=q+(k<r?1:0));return o}
+/* Konto eines Mitglieds: negativ = offen */
+function ledger(id){const L=C.ev.filter(e=>e.closed).map(e=>[e,evShare(e)[id]]).filter(x=>x[1]).map(([e,x])=>({d:e.d,t:e.t,amt:-x,ev:e.id}))
+  .concat(C.tx.filter(t=>t.m===id&&(t.k==='pay'||t.k==='fee')).map(t=>({d:t.d,t:t.note||(t.k==='pay'?'Zahlung':'Beitrag'),amt:t.k==='pay'?t.amt:-t.amt,tx:t.id})));
+  return L.sort((a,b)=>b.d.localeCompare(a.d))}
+const balance=id=>ledger(id).reduce((a,x)=>a+x.amt,0);
+/* Kassastand: tatsächlich geflossenes Geld */
+const cash=()=>C.tx.reduce((a,t)=>a+(t.k==='pay'||t.k==='in'?t.amt:t.k==='out'?-t.amt:0),0)-C.ev.reduce((a,e)=>a+(e.closed&&e.paid?e.cost:0),0);
+
+let CV={tab:'ev',mon:today().slice(0,7),day:null,id:null,rng:'y'},EF=null;
+const clubBack=t=>`<button data-a="cltab" data-v="${t||CV.tab}" style="margin-top:12px">← Zurück</button>`;
+const respN=e=>{const a=memAct(),n=a.filter(m=>(e.resp[m.id]||{}).r==='n').length,y=evYes(e).length,o=a.filter(m=>!e.resp[m.id]).length;return{y,n,o,m:Object.values(e.resp).filter(r=>r.r==='m').length}};
+function evCard(e){const r=respN(e),past=e.d<today();
+  return `<button class="evc" data-a="clev" data-v="${esc(e.id)}"><span class="evd"><b>${+e.d.slice(8)}</b>${dOf(e.d).toLocaleDateString('de-AT',{month:'short'})}</span><span class="evt"><b>${esc(e.t)}</b><small>${esc(dOf(e.d).toLocaleDateString('de-AT',{weekday:'short'}))} ${esc(e.s)}${e.e?'–'+esc(e.e):''}${e.loc?' · '+esc(e.loc):''}</small><small>${e.closed?'✓ abgerechnet · '+evWas(e).length+' gespielt':past?'noch nicht abgerechnet':`<i class="ok">${r.y}${e.max?'/'+e.max:''} zugesagt</i> · ${r.n} ab · ${r.o} offen`}</small></span></button>`}
+function clubEvents(){const[y,mo]=CV.mon.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,days=new Date(y,mo,0).getDate(),has={};C.ev.forEach(e=>has[e.d]=(has[e.d]||0)+1);
+  const cells=Array(off).fill('<span></span>').concat(Array.from({length:days},(_,i)=>{const d=CV.mon+'-'+p2(i+1);return `<button data-a="clday" data-v="${d}" class="${d===today()?'td ':''}${CV.day===d?'on':''}" aria-label="${esc(fDay(d))}${has[d]?', '+has[d]+' Termine':''}">${i+1}${has[d]?'<i></i>':''}</button>`}));
+  const L=evSort(C.ev.filter(e=>CV.day?e.d===CV.day:e.d.startsWith(CV.mon))),todo=evSort(C.ev.filter(e=>!e.closed&&e.d<today()&&!e.d.startsWith(CV.mon)));
+  return `<div class="step"><button data-a="clmon" data-v="-1" aria-label="Vorheriger Monat">‹</button><b>${first.toLocaleDateString('de-AT',{month:'long',year:'numeric'})}</b><button data-a="clmon" data-v="1" aria-label="Nächster Monat">›</button></div>
+  <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<small>${d}</small>`).join('')}${cells.join('')}</div>
+  <button class="cta" data-a="clnew">Termin anlegen${CV.day?' am '+esc(fDay(CV.day)):''}</button>
+  <div class="sec"><h2>${CV.day?esc(fDay(CV.day)):'Termine im Monat'}</h2>${L.map(evCard).join('')||'<p class="hint">Keine Termine.</p>'}</div>
+  ${todo.length&&!CV.day?`<div class="sec"><h2>Noch abzurechnen</h2>${todo.map(evCard).join('')}</div>`:''}`}
+const formOf=e=>({id:e.id,t:e.t,d:e.d,s:e.s,e:e.e,loc:e.loc,max:e.max?String(e.max):'',mode:e.mode,cost:e.cost?eur(e.cost).slice(2):'',fee:e.fee?eur(e.fee).slice(2):'',rep:'1'});
+function clubForm(){const f=EF,inp=(k,l,x)=>`<label><span class="lbl">${l}</span><input id="ef_${k}" data-ef="${k}" value="${esc(f[k])}" ${x||''}></label>`;
+  return clubBack()+`<div class="sec"><h2>${f.id?'Termin bearbeiten':'Neuer Termin'}</h2>${inp('t','Bezeichnung','maxlength="40"')}
+  <div class="grid2 gt">${inp('d','Datum','type="date"')}${inp('loc','Ort oder Platz','maxlength="40"')}${inp('s','Beginn','type="time"')}${inp('e','Ende','type="time"')}
+  ${inp('max','Höchstzahl Spieler (optional)','inputmode="numeric" maxlength="3"')}${f.id?'':inp('rep','Wöchentlich, Anzahl Termine','inputmode="numeric" maxlength="2"')}</div></div>
+  <div class="sec"><h2>Kosten</h2>${chips('clmode',{std:{l:'Saisonpreis',d:`Sommer ${eur(C.set.som)}, Winter ${eur(C.set.win)} pro Person`},split:{l:'Aufteilen',d:'Platzkosten durch alle, die zahlen'},fix:{l:'Eigener Betrag',d:'nur für diesen Termin, pro Person'}},f.mode)}
+  <div class="grid2 gt">${inp('cost','Platzkosten gesamt (€)'+(f.mode==='split'?'':', optional'),'inputmode="decimal" maxlength="10" placeholder="0,00"')}${f.mode==='fix'?inp('fee','Betrag pro Person (€)','inputmode="decimal" maxlength="10" placeholder="0,00"'):''}</div></div>
+  <button class="cta" data-a="clsave">Speichern</button>`}
+function clubEvent(){const e=evOf(CV.id);if(!e)return clubEvents();const past=e.d<=today(),was=evWas(e),sh=evShare(e),miss=evMiss(e),wait=evWait(e),ms=byName(C.mem.filter(m=>!m.off||e.resp[m.id]||was.includes(m.id)));
+  let h=clubBack('ev')+`<div class="sec"><b class="num" style="font-size:24px">${esc(e.t)}</b><p class="hint">${esc(fDay(e.d))} ${esc(e.s)}${e.e?'–'+esc(e.e):''}${e.loc?' · '+esc(e.loc):''}</p><p class="hint">${evPrice(e)}${e.cost?' · Platzkosten '+eur(e.cost):''}${e.max?' · höchstens '+e.max+' Spieler':''}</p></div>`;
+  if(!C.mem.length)return h+'<p class="hint">Lege zuerst unter „Mitglieder“ Personen an.</p>'+evTools(e);
+  if(!e.closed)h+=`<div class="sec"><h2>Zu- und Absagen (${evYes(e).length} zugesagt${wait.length?', davon '+wait.length+' auf Warteliste':''})</h2>${ms.map(m=>{const r=(e.resp[m.id]||{}).r;return `<div class="rsp"><span>${esc(m.n)}${wait.includes(m.id)?' <small>Warteliste</small>':''}</span>${[['y','Ja'],['m','?'],['n','Nein']].map(([k,l])=>`<button class="${r===k?'on '+k:''}" data-a="clresp" data-i="${esc(m.id)}" data-v="${k}" aria-label="${esc(m.n)}: ${l}" aria-pressed="${r===k}">${l}</button>`).join('')}</div>`}).join('')}</div>`;
+  if(past){h+=`<div class="sec"><h2>${e.closed?'Abgerechnet':'Wer hat gespielt?'} (${was.length})</h2>${(e.closed?ms.filter(m=>was.includes(m.id)||e.pays.includes(m.id)):ms).map(m=>`<label class="chk wasr"><input type="checkbox" data-was="${esc(m.id)}" ${was.includes(m.id)?'checked':''} ${e.closed?'disabled':''}><span>${esc(m.n)}${miss.includes(m.id)?' <small class="hint">gefehlt</small>':''}</span><b>${sh[m.id]!=null?eur(sh[m.id]):''}</b>${miss.includes(m.id)&&!e.closed&&C.set.noshow?`<button data-a="clwaive" data-v="${esc(m.id)}">${sh[m.id]!=null?'Erlassen':'Zahlt doch'}</button>`:''}</label>`).join('')}`;
+    if(!e.closed)h+=`<label class="chk"><input type="checkbox" data-paid="1" ${e.paid?'checked':''}> Platzkosten wurden aus der Kassa bezahlt</label><button class="cta" data-a="clclose" ${evPays(e).length?'':'disabled'}>Abrechnen</button><p class="hint">Die Beträge werden den Spielern als offen gebucht.</p>`;
+    else h+=`<p class="hint">Summe ${eur(Object.values(sh).reduce((a,b)=>a+b,0))}${e.cost?e.paid?' · Platzkosten aus der Kassa bezahlt':' · Platzkosten nicht aus der Kassa bezahlt':''}</p><button data-a="clopen" style="margin-top:10px">Abrechnung wieder öffnen</button>`;
+    h+='</div>'}
+  return h+evTools(e)}
+const evPrice=e=>e.mode==='split'?'Platzkosten werden aufgeteilt':eur(evFee(e))+' pro Person'+(e.mode==='std'?isSom(e.d)?' (Sommer)':' (Winter)':'');
+function evText(e){const L=[`*${e.t}*`,`${fDay(e.d)} ${e.s}${e.e?'–'+e.e:''}${e.loc?' · '+e.loc:''}`,evPrice(e),''],yes=evIn(e),w=evWait(e),o=memAct().filter(m=>!e.resp[m.id]);
+  L.push(`Zugesagt (${yes.length}${e.max?'/'+e.max:''}): ${yes.map(mName).join(', ')||'–'}`);if(w.length)L.push('Warteliste: '+w.map(mName).join(', '));if(o.length)L.push('Noch offen: '+o.map(m=>m.n).join(', '),'','Bitte zu- oder absagen.');return L.join('\n')}
+const waBtn=(t,l)=>`<a class="wa" href="${esc(waHref(t))}" target="_blank" rel="noopener noreferrer">${l}</a>`;
+const evTools=e=>`<div class="sec"><h2>Mehr</h2><div class="share">${e.closed?'':waBtn(evText(e),'WhatsApp-Info')}<button data-a="cltour" ${(evWas(e).length||evIn(e).length)>=4?'':'disabled'}>Turnier starten</button>${e.closed?'':'<button data-a="cledit">Bearbeiten</button>'}<button data-a="clcopy">In einer Woche erneut</button><button data-a="cldel">Löschen</button></div></div>`;
+/* Statistik */
+const rngFrom=()=>CV.rng==='y'?today().slice(0,4)+'-01-01':CV.rng==='q'?addDays(today(),-90):'0000-00-00';
+function clubStat(){const from=rngFrom(),E=evSort(C.ev.filter(e=>e.d<=today()&&e.d>=from&&(e.closed||e.was)));
+  const R=byName(C.mem).map(m=>{const W=E.filter(e=>evWas(e).includes(m.id));return{m,n:W.length,last:W.length?W[W.length-1].d:'',no:E.filter(e=>evIn(e).includes(m.id)&&!evWas(e).includes(m.id)).length}}).filter(r=>!r.m.off||r.n).sort((a,b)=>b.n-a.n);
+  return `<div class="chips" style="margin-top:14px">${[['q','90 Tage'],['y','Dieses Jahr'],['a','Gesamt']].map(([k,l])=>`<button class="chip ${CV.rng===k?'on':''}" data-a="clrng" data-v="${k}">${l}</button>`).join('')}</div>
+  ${E.length&&R.length?`<div class="sec"><h2>Teilnahme (${E.length} ${E.length===1?'Termin':'Termine'})</h2><div class="scroll"><table class="amt"><thead><tr><th>Spieler</th><th>Gespielt</th><th>Quote</th><th>Gefehlt</th><th>Zuletzt</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.m.n)}</td><td><b>${r.n}</b></td><td>${Math.round(100*r.n/E.length)} %</td><td>${r.no}</td><td>${r.last?esc(dOf(r.last).toLocaleDateString('de-AT',{day:'numeric',month:'numeric',year:'2-digit'})):'–'}</td></tr>`).join('')}</tbody></table></div><p class="hint">Gefehlt = zugesagt, aber nicht gespielt</p></div>
+  <div class="sec"><h2>Wer hat wann gespielt</h2><div class="scroll"><table class="mtx"><thead><tr><th>Spieler</th>${[...E].reverse().map(e=>`<th>${+e.d.slice(8)}.${+e.d.slice(5,7)}.</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.m.n)}</td>${[...E].reverse().map(e=>evWas(e).includes(r.m.id)?'<td class="y">✓</td>':'<td>·</td>').join('')}</tr>`).join('')}</tbody></table></div></div>
+  <button style="width:100%;margin-top:12px" data-a="clcsvs">Als CSV kopieren</button>`:'<p class="hint" style="margin-top:14px">Noch keine Daten. Sobald du bei einem vergangenen Termin die Anwesenheit bestätigst, erscheint er hier.</p>'}`}
+/* Kassa */
+function clubCash(){const R=byName(C.mem).map(m=>({m,b:balance(m.id)})).filter(r=>!r.m.off||r.b).sort((a,b)=>a.b-b.b),open=R.filter(r=>r.b<0),sum=-open.reduce((a,r)=>a+r.b,0);
+  const other=C.tx.filter(t=>t.k==='in'||t.k==='out').sort((a,b)=>b.d.localeCompare(a.d));
+  return `<div class="kpi"><div><small>Kassastand</small><b>${eur(cash())}</b></div><div><small>Offen von Spielern</small><b class="${sum?'neg':''}">${eur(sum)}</b></div></div>
+  <div class="sec"><h2>Konten der Spieler</h2>${R.map(r=>`<div class="acc"><button class="accn" data-a="clmem" data-v="${esc(r.m.id)}"><b>${esc(r.m.n)}</b><small class="${r.b<0?'neg':'pos'}">${r.b<0?eur(-r.b)+' offen':r.b>0?eur(r.b)+' Guthaben':'ausgeglichen'}</small></button><button data-a="clpay" data-v="${esc(r.m.id)}">Zahlung</button></div>`).join('')||'<p class="hint">Noch keine Mitglieder.</p>'}</div>
+  <div class="sec"><h2>Preise und Regeln</h2><p class="hint">Sommer ${eur(C.set.som)} ab ${fMD(C.set.fs)} · Winter ${eur(C.set.win)} ab ${fMD(C.set.fw)}, je Spieler und Termin</p><label class="chk"><input type="checkbox" data-noshow="1" ${C.set.noshow?'checked':''}> Wer zusagt und nicht kommt, zahlt trotzdem</label><button style="margin-top:8px" data-a="clset">Preise ändern</button></div>
+  <div class="sec"><h2>Buchen</h2><div class="share"><button data-a="clfee" ${memAct().length?'':'disabled'}>Beitrag für alle</button><button data-a="clio" data-v="out">Ausgabe</button><button data-a="clio" data-v="in">Sonstige Einnahme</button>${open.length?waBtn('*Offene Beträge Padel*\n'+open.map(r=>r.m.n+': '+eur(-r.b)).join('\n'),'Offene per WhatsApp'):''}<button data-a="clcsvk">CSV kopieren</button></div></div>
+  ${other.length?`<div class="sec"><h2>Sonstige Buchungen</h2>${other.map(t=>txRow({d:t.d,t:t.note||(t.k==='in'?'Einnahme':'Ausgabe'),amt:t.k==='in'?t.amt:-t.amt,tx:t.id})).join('')}</div>`:''}`}
+const fMD=m=>+m.slice(3)+'.'+ +m.slice(0,2)+'.';
+const txRow=x=>`<div class="txr"><span><b>${esc(x.t)}</b><small>${esc(fDay(x.d))}</small></span><b class="${x.amt<0?'neg':'pos'}">${x.amt>0?'+':''}${eur(x.amt)}</b>${x.tx?`<button data-a="cltxd" data-v="${esc(x.tx)}" aria-label="Buchung löschen">×</button>`:`<button data-a="clev" data-v="${esc(x.ev)}" aria-label="Termin öffnen">›</button>`}</div>`;
+function clubMember(){const m=memOf(CV.id);if(!m)return clubCash();const L=ledger(m.id),b=balance(m.id);
+  return clubBack('cash')+`<div class="sec"><b class="num" style="font-size:24px">${esc(m.n)}</b><p class="hint">${b<0?eur(-b)+' offen':b>0?eur(b)+' Guthaben':'Konto ausgeglichen'}</p></div>
+  <div class="share" style="margin-top:12px"><button data-a="clpay" data-v="${esc(m.id)}" class="shp">Zahlung buchen</button><button data-a="clfee" data-v="${esc(m.id)}">Beitrag buchen</button></div>
+  <div class="sec"><h2>Buchungen</h2>${L.map(txRow).join('')||'<p class="hint">Noch keine Buchungen.</p>'}</div>`}
+/* Mitglieder und Sicherung */
+const CROLES={mem:'Mitglied',cash:'Kassier',admin:'Admin'};
+function clubMembers(){const A=memAct(),off=byName(C.mem.filter(m=>m.off));
+  return `<div class="sec"><h2>Mitglieder (${A.length})</h2><div class="row"><input id="clnm" placeholder="Name" maxlength="30" aria-label="Name"><button data-a="cladd" style="flex:0 0 auto">Hinzufügen</button></div>
+  ${A.map(m=>`<div class="acc"><button class="accn" data-a="clren" data-v="${esc(m.id)}" aria-label="${esc(m.n)} umbenennen"><b>${esc(m.n)}</b></button><select data-role="${esc(m.id)}" aria-label="Rolle von ${esc(m.n)}">${Object.entries(CROLES).map(([k,l])=>`<option value="${k}" ${(m.role||'mem')===k?'selected':''}>${l}</option>`).join('')}</select><button data-a="clrem" data-v="${esc(m.id)}" aria-label="${esc(m.n)} entfernen">×</button></div>`).join('')}
+  ${A.length?'<p class="hint" style="margin-top:10px">Namen antippen zum Umbenennen. Vorgesehen: Admin darf alles, Kassier verwaltet die Kassa, Mitglied sagt zu und ab. Die Rollen sperren noch nichts, das geht erst mit gemeinsamer Anmeldung.</p>':''}
+  ${sp.pl.some(n=>!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))?'<button style="margin-top:10px" data-a="climp">Namen aus der Turnierliste übernehmen</button>':''}</div>
+  ${off.length?`<div class="sec"><h2>Ausgetreten</h2>${off.map(m=>`<div class="acc"><span class="accn">${esc(m.n)}</span><button data-a="clback" data-v="${esc(m.id)}">Reaktivieren</button></div>`).join('')}</div>`:''}
+  <div class="sec"><h2>Datensicherung</h2><p class="hint">Termine und Kassa liegen nur auf diesem Gerät. Sichere sie regelmäßig.</p><div class="share" style="margin-top:8px"><button data-a="clbak">Sicherung erstellen</button><button data-a="clres">Wiederherstellen</button></div><input type="file" id="clfile" accept=".json,application/json" hidden></div>`}
+function viewClub(){if(CV.tab==='form'&&EF)return clubForm();if(CV.tab==='one')return clubEvent();if(CV.tab==='mem1')return clubMember();
+  return `<div class="seg segc">${[['ev','Termine'],['stat','Statistik'],['cash','Kassa'],['mem','Mitglieder']].map(([k,l])=>`<button class="${CV.tab===k?'on':''}" data-a="cltab" data-v="${k}">${l}</button>`).join('')}</div>`+({stat:clubStat,cash:clubCash,mem:clubMembers}[CV.tab]||clubEvents)()}
+const csvC=v=>{v=String(v??'').replace(/[;\r\n]/g,',');return /^[=+@\t-]/.test(v)&&!/^-?\d+(,\d+)?$/.test(v)?"'"+v:v},csvE=c=>(c/100).toFixed(2).replace('.',',');
+/* Buchungsdialog: Betrag, Datum, Text */
+function askTx(title,def,note,ok){const st={amt:def,d:today(),note};
+  dlg(`<p><b>${esc(title)}</b></p><label><span class="lbl">Betrag (€)</span><input id="tx_amt" inputmode="decimal" maxlength="10" value="${esc(def)}" placeholder="0,00"></label><label><span class="lbl">Datum</span><input id="tx_d" type="date" value="${st.d}"></label><label><span class="lbl">Text</span><input id="tx_note" maxlength="40" value="${esc(note)}"></label><p></p>`,[{t:'Abbrechen'},{t:'Buchen',p:1,f:()=>{const c=cents(st.amt);if(!c||!isDay(st.d)){toast(c?'Datum fehlt':'Bitte einen gültigen Betrag eingeben');askTx(title,st.amt,st.note,ok);return}ok(c,st.d,st.note.trim());clubSave();toast('Gebucht: '+eur(c));render()}}]);
+  ['amt','d','note'].forEach(k=>document.getElementById('tx_'+k).oninput=e=>{st[k]=e.target.value})}
+/* Tag.Monat, z. B. 1.4. */
+function md(t){const m=/^\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*$/.exec(t);if(!m)return null;const r=p2(+m[2])+'-'+p2(+m[1]);return isDay('2027-'+r)?r:null}
+function askPrices(st){st=st||{som:eur(C.set.som).slice(2),win:eur(C.set.win).slice(2),fs:fMD(C.set.fs),fw:fMD(C.set.fw)};
+  const i=(k,l,m)=>`<label><span class="lbl">${l}</span><input id="pr_${k}" inputmode="${m}" maxlength="8" value="${esc(st[k])}"></label>`;
+  dlg(`<p><b>Preise je Spieler und Termin</b><br>Gilt für alle Termine mit Saisonpreis, die noch nicht abgerechnet sind.</p><div class="grid2">${i('som','Sommer (€)','decimal')}${i('fs','Sommer ab','text')}${i('win','Winter (€)','decimal')}${i('fw','Winter ab','text')}</div><p></p>`,[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{const n={som:cents(st.som),win:cents(st.win),fs:md(st.fs),fw:md(st.fw)};if(n.som==null||n.win==null||!n.fs||!n.fw||n.fs===n.fw){toast('Beträge als 16,00 und Tage als 1.4. eingeben');askPrices(st);return}Object.assign(C.set,n);clubSave();toast('Preise gespeichert');render()}}]);
+  Object.keys(st).forEach(k=>document.getElementById('pr_'+k).oninput=e=>{st[k]=e.target.value})}
+const confirmDlg=(q,l,f)=>dlg(`<p><b>${q}</b></p>`,[{t:'Abbrechen'},{t:l,p:1,f:()=>{f();clubSave();render()}}]);
+const goClub=(tab,id)=>{CV.tab=tab;if(id!==undefined)CV.id=id;view='club';window.scrollTo(0,0)};
+function saveForm(){const f=EF,t=f.t.trim(),cost=f.cost.trim()?cents(f.cost):0,fee=f.mode==='fix'?cents(f.fee):0,max=f.max.trim()?clampInt(f.max,1,200,0):0,rep=f.id?1:clampInt(f.rep,1,30,1);
+  if(!t){toast('Bezeichnung fehlt');return false}if(!isDay(f.d)||!f.s){toast('Datum und Beginn fehlen');return false}if(f.mode==='split'&&cost===0){toast('Zum Aufteilen fehlen die Platzkosten');return false}if(cost==null||fee==null){toast('Betrag bitte als 12,50 eingeben');return false}
+  const base={t,s:f.s,e:f.e,loc:f.loc.trim(),max,mode:f.mode,cost,fee};let id=f.id;
+  if(id)Object.assign(evOf(id),base,{d:f.d});else for(let i=0;i<rep;i++){const e={id:uid(),d:addDays(f.d,7*i),...base,paid:true,resp:{},was:null,waive:[],pays:[],closed:false};C.ev.push(e);if(!i)id=e.id}
+  clubSave();EF=null;CV.mon=f.d.slice(0,7);CV.day=null;toast(rep>1?rep+' Termine angelegt':'Gespeichert');goClub('one',id);return true}
+/* Liefert true = neu zeichnen, false = nichts tun, undefined = nicht zuständig */
+function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
+  case'club':goClub(['form','one','mem1'].includes(CV.tab)?'ev':CV.tab);return true;
+  case'cltab':EF=null;goClub(v);return true;
+  case'clmon':{const[y,m]=CV.mon.split('-').map(Number);CV.mon=iso(new Date(y,m-1+(+v),1)).slice(0,7);CV.day=null;return true}
+  case'clday':CV.day=CV.day===v?null:v;return true;
+  case'clnew':{const l=evSort(C.ev).pop();EF={id:null,t:l?l.t:'Padel',d:CV.day||(CV.mon===today().slice(0,7)?today():CV.mon+'-01'),s:l?l.s:'18:00',e:l?l.e:'20:00',loc:l?l.loc:'',max:l&&l.max?String(l.max):'',mode:l?l.mode:'std',cost:l&&l.cost?eur(l.cost).slice(2):'',fee:l&&l.fee?eur(l.fee).slice(2):'',rep:'1'};goClub('form');return true}
+  case'clmode':if(EF)EF.mode=['fix','split'].includes(v)?v:'std';return true;
+  case'clsave':return saveForm();
+  case'clev':goClub('one',v);return true;
+  case'cledit':EF=formOf(e);goClub('form');return true;
+  case'clresp':{const i=b.dataset.i;if((e.resp[i]||{}).r===v)delete e.resp[i];else e.resp[i]={r:v,ts:Date.now()};clubSave();return true}
+  case'clclose':e.fee=evFee(e);e.pays=evPays(e);e.was=evWas(e);e.closed=true;clubSave();toast('Abgerechnet');return true;
+  case'clwaive':{const w=new Set(e.waive||[]);w.has(v)?w.delete(v):w.add(v);e.waive=[...w];clubSave();return true}
+  case'clopen':confirmDlg('Abrechnung wieder öffnen? Die Beträge verschwinden bis zur neuen Abrechnung aus den Konten.','Öffnen',()=>{e.closed=false});return false;
+  case'clcopy':{const n={...JSON.parse(JSON.stringify(e)),id:uid(),d:addDays(e.d,7),resp:{},was:null,waive:[],pays:[],closed:false,paid:true};C.ev.push(n);clubSave();CV.mon=n.d.slice(0,7);toast('Angelegt: '+fDay(n.d));goClub('one',n.id);return true}
+  case'cldel':confirmDlg('Termin löschen?'+(e.closed?' Die Abrechnung wird aus allen Konten entfernt.':''),'Löschen',()=>{C.ev=C.ev.filter(x=>x!==e);CV.tab='ev'});return false;
+  case'cltour':{const ids=evWas(e).length?evWas(e):evIn(e),go=()=>{sp.pl=ids.slice(0,24).map(i=>cutTo(mName(i),20));sp.courts=0;sp.rounds=0;SWP=null;LS.set('padel.players',sp.pl);view='home';render();toast(sp.pl.length+' Spieler übernommen, jetzt Turnierart wählen')};
+    if(sp.pl.length)dlg('<p><b>Turnierliste ersetzen?</b><br>Die bisherige Spielerliste für Turniere wird durch die Teilnehmer dieses Termins ersetzt.</p>',[{t:'Abbrechen'},{t:'Ersetzen',p:1,f:go}]);else go();return false}
+  case'clrng':CV.rng=v;return true;
+  case'clset':askPrices();return false;
+  case'clmem':goClub('mem1',v);return true;
+  case'clpay':{const o=-balance(v);askTx('Zahlung von '+mName(v),o>0?eur(o).slice(2):'','Zahlung',(c,d,n)=>C.tx.push({id:uid(),k:'pay',m:v,d,amt:c,note:n}));return false}
+  case'clfee':{const T=v?[memOf(v)]:memAct();askTx(v?'Beitrag für '+T[0].n:'Beitrag für alle '+T.length+' Mitglieder','',v?'Beitrag':'Mitgliedsbeitrag',(c,d,n)=>T.forEach(m=>C.tx.push({id:uid(),k:'fee',m:m.id,d,amt:c,note:n})));return false}
+  case'clio':askTx(v==='in'?'Sonstige Einnahme':'Ausgabe','','',(c,d,n)=>C.tx.push({id:uid(),k:v==='in'?'in':'out',d,amt:c,note:n}));return false;
+  case'cltxd':{const t=C.tx.find(x=>x.id===v);if(!t)return false;confirmDlg('Buchung über '+eur(t.amt)+' löschen?','Löschen',()=>{C.tx=C.tx.filter(x=>x!==t)});return false}
+  case'cladd':{const i=document.getElementById('clnm'),n=i.value.trim();if(!n){i.focus();return false}if(C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase())){toast('Name existiert bereits');return false}
+    C.mem.push({id:uid(),n});clubSave();render();document.getElementById('clnm').focus();return false}
+  case'climp':sp.pl.forEach(n=>{if(!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))C.mem.push({id:uid(),n})});clubSave();return true;
+  case'clren':{const m=memOf(v);let n=m.n;dlg(`<p><b>Umbenennen</b></p><p><input id="clrn" maxlength="30" value="${esc(n)}" aria-label="Name"></p>`,[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{n=n.trim();if(!n||C.mem.some(x=>x!==m&&x.n.toLowerCase()===n.toLowerCase())){toast('Name fehlt oder existiert bereits');return}m.n=n;clubSave();render()}}]);document.getElementById('clrn').oninput=x=>{n=x.target.value};return false}
+  case'clrem':{const m=memOf(v),used=C.tx.some(t=>t.m===v)||C.ev.some(x=>x.resp[v]||(x.was||[]).includes(v)),bal=balance(v);
+    confirmDlg(esc(m.n)+' entfernen?'+(used?' Bisherige Termine und Buchungen bleiben erhalten.':'')+(bal?' Konto: '+eur(bal)+'.':''),'Entfernen',()=>{if(used)m.off=true;else C.mem=C.mem.filter(x=>x!==m)});return false}
+  case'clback':delete memOf(v).off;clubSave();return true;
+  case'clcsvs':{const E=evSort(C.ev.filter(x=>x.d<=today()&&x.d>=rngFrom()&&(x.closed||x.was)));copyText(['Datum;Termin;Spieler;Zugesagt;Gespielt;Betrag',...E.flatMap(x=>{const s=evShare(x),w=evWas(x);return byName(C.mem).filter(m=>w.includes(m.id)||evIn(x).includes(m.id)).map(m=>[x.d,csvC(x.t),csvC(m.n),evIn(x).includes(m.id)?'ja':'nein',w.includes(m.id)?'ja':'nein',x.closed?csvE(s[m.id]||0):''].join(';'))})].join('\n'));return false}
+  case'clcsvk':{const L=byName(C.mem).flatMap(m=>ledger(m.id).map(x=>[x.d,csvC(m.n),csvC(x.t),x.ev?'Spielkosten':x.amt>0?'Zahlung':'Beitrag',csvE(x.amt)])).concat(C.tx.filter(t=>t.k==='in'||t.k==='out').map(t=>[t.d,'',csvC(t.note),t.k==='in'?'Einnahme':'Ausgabe',csvE(t.k==='in'?t.amt:-t.amt)]),C.ev.filter(x=>x.closed&&x.paid&&x.cost).map(x=>[x.d,'',csvC(x.t),'Platzkosten',csvE(-x.cost)])).sort((p,q)=>p[0].localeCompare(q[0]));
+    copyText(['Datum;Spieler;Text;Art;Betrag',...L.map(x=>x.join(';'))].join('\n'));return false}
+  case'clbak':{const t=JSON.stringify({app:'padel-verein',ts:new Date().toISOString(),club:C},null,1),n='padel-verein-'+today()+'.json';
+    if(DL)DL.save({filename:n,data:t}).then(()=>toast('Sicherung gespeichert'),x=>{if(x&&x.code==='declined')toast('Nicht gespeichert');else copyText(t)});
+    else if(!window.claude&&!NATIVE){const l=document.createElement('a'),o=URL.createObjectURL(new Blob([t],{type:'application/json'}));l.href=o;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(o),5000)}else copyText(t);return false}
+  case'clres':document.getElementById('clfile').click();return false}}
+/* Sicherung streng prüfen, bevor sie vorhandene Daten ersetzt */
+function clubCheck(o){const c=o&&o.app==='padel-verein'&&o.club,str=(x,n)=>typeof x==='string'&&x.length<=n,int=x=>Number.isInteger(x)&&x>=0&&x<1e9;if(!c||![c.mem,c.ev,c.tx].every(Array.isArray))return null;
+  const ids=new Set(c.mem.map(m=>m&&m.id));
+  const ok=c.mem.every(m=>m&&str(m.id,40)&&str(m.n,40)&&(m.role===undefined||Object.keys(CROLES).includes(m.role)))&&c.ev.every(e=>e&&str(e.id,40)&&str(e.t,60)&&isDay(e.d)&&str(e.s,5)&&str(e.e,5)&&str(e.loc,60)&&int(e.max)&&int(e.cost)&&int(e.fee)&&['std','split','fix'].includes(e.mode)&&e.resp&&typeof e.resp==='object'&&Object.values(e.resp).every(r=>r&&['y','m','n'].includes(r.r))&&(e.was===null||Array.isArray(e.was)&&e.was.every(i=>ids.has(i)))&&[e.waive,e.pays].every(l=>Array.isArray(l)&&l.every(i=>ids.has(i))))&&c.tx.every(t=>t&&str(t.id,40)&&['pay','fee','in','out'].includes(t.k)&&isDay(t.d)&&int(t.amt)&&str(t.note,60)&&(t.k==='in'||t.k==='out'||ids.has(t.m)));
+  const t=c.set,okS=t&&int(t.win)&&int(t.som)&&[t.fs,t.fw].every(x=>str(x,5)&&isDay('2027-'+x))&&typeof t.noshow==='boolean';
+  return ok&&okS?c:null}
+document.addEventListener('change',async x=>{const el=x.target,e=evOf(CV.id);
+  if(el.dataset.was&&e){const w=new Set(evWas(e));el.checked?w.add(el.dataset.was):w.delete(el.dataset.was);e.was=[...w];clubSave();render();return}
+  if(el.dataset.noshow){C.set.noshow=el.checked;clubSave();render();return}
+  if(el.dataset.role){memOf(el.dataset.role).role=el.value;clubSave();return}
+  if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}
+  if(el.id==='clfile'&&el.files[0]){let c=null;try{c=clubCheck(JSON.parse(await el.files[0].text()))}catch(_){}el.value='';if(!c){toast('Das ist keine gültige Sicherung');return}
+    confirmDlg(`Sicherung einspielen? ${c.mem.length} Mitglieder, ${c.ev.length} Termine und ${c.tx.length} Buchungen ersetzen die jetzigen Daten.`,'Ersetzen',()=>{C.mem=c.mem;C.ev=c.ev;C.tx=c.tx;C.set=c.set;toast('Sicherung eingespielt')})}});
+document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF)EF[k]=x.target.value});
+
+/* ---------- Render ---------- */
+function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
+  if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
+  else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
+  else if(view==='club')h=viewClub();
+  else if(M){h=M.mode==='match'?viewPD():viewAM()}
+  app.classList.toggle('wide',view==='coach');app.innerHTML=h;
+  if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
+  bar.hidden=view!=='play';
+  if(view==='play')bar.innerHTML=`<button data-a="undo" ${H.length?'':'disabled'}>↶ Rückgängig</button><button data-a="new">Neues Spiel</button>`;
+  save()}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,t=+b.dataset.t;
+  if(view==='old'&&!['home','hist','shimg','shtxt','amcsv'].includes(a))return;
+  const CM=view==='old'?RO:M;
+  {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
+  switch(a){
+  case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
+  case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
+  case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('padel.hist',HIST);if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}
+  case'save':archive();break;
+  case'coach':view='coach';window.scrollTo(0,0);break;
+  case'rules':view='rules';window.scrollTo(0,0);break;
+  case'cbm':CB.mode=v==='draw'?'draw':'move';cbSave();break;
+  case'cbpen':if(PENS.some(p=>p[0]===v)){CB.pen=v;cbSave()}break;
+  case'cblab':if(['off','role','num'].includes(v)){CB.lab=v;cbSave()}break;
+  case'cbg':if(v==='own'||PREG.some(g=>g[0]===v))cbg=v;break;
+  case'cbsave':cbStore();return;
+  case'cbload':cbLoad(v);break;
+  case'cbdel':{const p=PLAYS.find(x=>String(x.id)===v);if(!p)return;dlg(`<p><b>Situation löschen?</b><br>${esc(p.t)}</p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{PLAYS=PLAYS.filter(x=>x.id!==p.id);LS.set('padel.plays',PLAYS);render()}}]);return}
+  case'cbstep':cbStep(v==='-1'?-1:1);break;
+  case'cbpre':cbApplyPre(+v);break;
+  case'cbundo':if(CBH.length){try{CB=JSON.parse(CBH.pop())}catch(_){}cbSave()}break;
+  case'cbclr':cbSnap();CB.lines=[];cbSave();break;
+  case'cbreset':{cbSnap();const N=cbNew();CB.own=N.own;CB.opp=N.opp;CB.ball=N.ball;CB.lines=[];CB.ti='';CB.note='';cbSave();break}
+  case'shapp':if(NATIVE){try{Android.shareApp()}catch(_){toast('Weitergabe nicht möglich')}}return;
+  case'home':view='home';break;
+  case'resume':RV=null;view='play';wake();break;
+  case'go':if(!PDM[v])return;sp.mode=v;view='spd';window.scrollTo(0,0);break;
+  case'pdbo':if(v==='pro'){sp.games=9;sp.bestOf=1}else{if(sp.games===9)sp.games=6;sp.bestOf=v==='b3'?3:1}break;
+  case'pdg':sp.games=+v;break;case'pdd':sp.deuce=v;break;case'pdt':sp.target=+v;break;
+  case'startpd':{const c={bestOf:sp.bestOf,games:sp.games,deuce:sp.deuce,stb:sp.stb&&sp.bestOf===3&&sp.games!==9};
+    const dl={adv:'Vorteil',golden:'Golden Point',star:'Star Point'}[c.deuce];
+    M={mode:'match',cfg:c,names:[sp.names[0]||'Team A',sp.names[1]||'Team B'],sets:[],g:[0,0],p:[0,0],tb:false,stb:false,done:false,
+      mlabel:`${c.games===9?'Pro-Set':c.bestOf===3?'Best of 3':'1 Satz'}${c.games===4?' (4 Games)':''} · ${dl}${c.stb?' · Super-TB':''}`};
+    H=[];view='play';wake();break}
+  case'pdadd':{const i=document.getElementById('pnm'),n=i.value.trim().slice(0,20);if(!n){i.focus();return}
+    if(sp.pl.some(p=>p.toLowerCase()===n.toLowerCase())){toast('Name existiert bereits');return}
+    if(sp.pl.length>=24){toast('Max. 24 Spieler');return}
+    {const b=sp.pl.filter(grpOf).length;sp.grp[n]=b<sp.pl.length-b?1:0;LS.set('padel.groups',sp.grp)}
+    SWP=null;sp.pl.push(n);LS.set('padel.players',sp.pl);sp.courts=0;sp.rounds=0;render();document.getElementById('pnm').focus();return}
+  case'pdswap':{const i=+b.dataset.i;if(SWP==null)SWP=i;else{if(SWP!==i){[sp.pl[SWP],sp.pl[i]]=[sp.pl[i],sp.pl[SWP]];LS.set('padel.players',sp.pl)}SWP=null}break}
+  case'pdgrp':{const p=sp.pl[+b.dataset.i];sp.grp[p]=grpOf(p)?0:1;sp.courts=0;sp.rounds=0;LS.set('padel.groups',sp.grp);break}
+  case'pddel':SWP=null;delete sp.grp[sp.pl[+b.dataset.i]];LS.set('padel.groups',sp.grp);sp.pl.splice(+b.dataset.i,1);LS.set('padel.players',sp.pl);sp.courts=0;sp.rounds=0;break;
+  case'startam':{const n=sp.pl.length,grp=sp.pl.map(grpOf),P=amPlan(sp.mode,n,grp,sp.courts);if(!P.ok)return;const courts=clampInt(sp.courts||P.maxC,1,P.maxC,P.maxC);
+    M={mode:sp.mode,pl:[...sp.pl],target:sp.target,courts,cn:sp.cn.split(/[,;]/).map(x=>x.trim().slice(0,14)).filter(Boolean).slice(0,courts),total:clampInt(sp.rounds||P.defR,1,40,P.defR),rounds:[],done:false};
+    if(M.mode==='mix')M.grp=grp;M.ord=shuffle([...Array(M.mode==='tam'?n/2:n).keys()]);
+    M.mlabel=`${amName(M)} · ${amUnits(M)} · ${M.target} Pkt`;
+    M.rounds.push(amRound(M));H=[];RV=null;view='play';wake();break}
+  case'amp':case'amm':{const c=M.rounds[amRi()].c[+b.dataset.c];const nv=c.s[t]+(a==='amp'?1:-1);
+    if(nv<0||(a==='amp'&&c.s[0]+c.s[1]>=M.target))return;snap();c.s[t]=nv;amSync(M);
+    if(c.s[0]+c.s[1]===M.target)toast(`${courtLbl(M,+b.dataset.c)} fertig: ${c.s[0]}:${c.s[1]}`);break}
+  case'amrv':{const i=+v;if(!M.rounds[i])return;RV=i>=M.rounds.length-1?null:i;break}
+  case'amnext':{if(!amAll(M))return;const x=M.rounds.length>=M.total;snap();if(x)M.total++;M.rounds.push(amRound(M,x&&HOW.some(h=>h[0]===v)?v:undefined));RV=null;amSync(M);window.scrollTo(0,0);break}
+  case'shimg':shareImg(CM);return;
+  case'shtxt':shareTxt(shareText(CM));return;
+  case'amcsv':copyText('Rang;Spieler;Punkte;Spiele;Siege;Unentschieden;Niederlagen;Diff\n'+amStand(CM).map((s,i)=>[i+1,s.nm.replace(/;/g,','),s.pts,s.gp,s.w,s.t,s.l,s.diff].join(';')).join('\n'));return;
+  case'ack':if(M)M.ann=null;break;
+  case'undo':if(H.length){RV=null;try{M=JSON.parse(H.pop())}catch(_){}}break;
+  case'new':{const go=()=>{view='home';render()};
+    if(isSaved(M))dlg('<p><b>Neues Spiel starten?</b><br>Dieses Spiel ist im Verlauf gespeichert.</p>',[{t:'Abbrechen'},{t:'Neues Spiel',p:1,f:go}]);
+    else dlg('<p><b>Neues Spiel starten?</b><br>Aktuelles Spiel im Verlauf speichern?</p>',[{t:'Abbrechen'},{t:'Nicht speichern',f:go},{t:'Speichern',p:1,f:()=>{archive();go()}}]);return}
+  case'pdp':pdPoint(t);break;case'pdm':pdMinus(t);break;
+  default:return}
+  render()});
+document.addEventListener('input',e=>{if(e.target.id!=='rq')return;rq=e.target.value;document.getElementById('rlist').innerHTML=rulesList()});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.am!==undefined){amSet(+el.dataset.am,+el.dataset.t,el.value);render();return}
+  const f=el.dataset.f;if(!f)return;
+  if(f==='cn'){sp.cn=el.value.trim();LS.set('padel.courts',sp.cn);return}
+  if(f==='n0'||f==='n1'){sp.names[+f[1]]=el.value.trim().slice(0,30);return}
+  if(f==='stb'){sp.stb=el.checked;return}
+  const lim={courts:[1,6,1],rounds:[1,40,3]}[f];if(!lim)return;
+  sp[f]=clampInt(el.value,lim[0],lim[1],lim[2]);el.value=sp[f];if(f==='courts'){sp.rounds=0;render()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='clnm')document.querySelector('[data-a=cladd]').click();if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='play')wake()});
+window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.innerHTML='';return true}
+  if(view==='play'&&M&&M.ann){M.ann=null;render();return true}
+  if(view==='club'&&['form','one','mem1'].includes(CV.tab)){EF=null;goClub(CV.tab==='mem1'?'cash':'ev');render();return true}
+  if(view==='old'){view='hist';RO=null;render();return true}
+  if(view!=='home'){view='home';render();window.scrollTo(0,0);return true}return false};
+if(M&&!M.done)view='play';
+render();
+/* Claude-Artefakt: Eingaben im Setup über ein Neuladen nach einer neuen Version retten */
+try{const hot=window.claude&&window.claude.hot;if(hot){hot.snapshot(()=>({sp,view,rq,EF,CV}));hot.ready&&hot.ready(d=>{if(d&&d.sp&&d.view==='spd'){Object.assign(sp,d.sp);view='spd';render()}else if(d&&d.view==='rules'){rq=String(d.rq||'');view='rules';render()}else if(d&&d.view==='club'&&d.CV){CV=d.CV;EF=d.EF;view='club';render()}})}}catch(_){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+}
+</script>
+</body>
+</html>
