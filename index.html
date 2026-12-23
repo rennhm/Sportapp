@@ -615,6 +615,7 @@ function viewHome(){let h='';
   <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP-Regeln 2026 und APU, mit Suche</span></button>
   <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen von Aufschlag bis Bajada, eigene speichern</span></button>
   <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length} von ${HMAX} gespeicherten Spielen</span></button>
+  <button class="hbtn" data-a="bk"><b>Datensicherung</b><span>Alles in einer Datei sichern oder einspielen</span></button>
   ${NATIVE?'<button class="hbtn" data-a="shapp"><b>App an Freunde weitergeben</b><span>per WhatsApp, Quick Share, Bluetooth …</span></button>':''}`;
   return h}
 function chips(key,obj,cur){return `<div class="chips">${Object.entries(obj).map(([k,o])=>`<button class="chip ${cur===k?'on':''}" data-a="${key}" data-v="${k}">${esc(o.l)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`}
@@ -746,7 +747,7 @@ function clubMembers(){const A=memAct(),off=byName(C.mem.filter(m=>m.off));
   ${A.length?'<p class="hint" style="margin-top:10px">Namen antippen zum Umbenennen. Vorgesehen: Admin darf alles, Kassier verwaltet die Kassa, Mitglied sagt zu und ab. Die Rollen sperren noch nichts, das geht erst mit gemeinsamer Anmeldung.</p>':''}
   ${sp.pl.some(n=>!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))?'<button style="margin-top:10px" data-a="climp">Namen aus der Turnierliste übernehmen</button>':''}</div>
   ${off.length?`<div class="sec"><h2>Ausgetreten</h2>${off.map(m=>`<div class="acc"><span class="accn">${esc(m.n)}</span><button data-a="clback" data-v="${esc(m.id)}">Reaktivieren</button></div>`).join('')}</div>`:''}
-  <div class="sec"><h2>Datensicherung</h2><p class="hint">Termine und Kassa liegen nur auf diesem Gerät. Sichere sie regelmäßig.</p><div class="share" style="margin-top:8px"><button data-a="clbak">Sicherung erstellen</button><button data-a="clres">Wiederherstellen</button></div><input type="file" id="clfile" accept=".json,application/json" hidden></div>`}
+  <div class="sec"><h2>Datensicherung</h2><p class="hint">Termine und Kassa liegen nur auf diesem Gerät. Sichere sie regelmäßig.</p><button data-a="bk" style="margin-top:8px">Zur Datensicherung</button></div>`}
 function viewClub(){if(CV.tab==='form'&&EF)return clubForm();if(CV.tab==='one')return clubEvent();if(CV.tab==='mem1')return clubMember();
   return `<div class="seg segc">${[['ev','Termine'],['stat','Statistik'],['cash','Kassa'],['mem','Mitglieder']].map(([k,l])=>`<button class="${CV.tab===k?'on':''}" data-a="cltab" data-v="${k}">${l}</button>`).join('')}</div>`+({stat:clubStat,cash:clubCash,mem:clubMembers}[CV.tab]||clubEvents)()}
 const csvC=v=>{v=String(v??'').replace(/[;\r\n]/g,',');return /^[=+@\t-]/.test(v)&&!/^-?\d+(,\d+)?$/.test(v)?"'"+v:v},csvE=c=>(c/100).toFixed(2).replace('.',',');
@@ -803,30 +804,86 @@ function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
   case'clcsvs':{const E=evSort(C.ev.filter(x=>x.d<=today()&&x.d>=rngFrom()&&(x.closed||x.was)));copyText(['Datum;Termin;Spieler;Zugesagt;Gespielt;Betrag',...E.flatMap(x=>{const s=evShare(x),w=evWas(x);return byName(C.mem).filter(m=>w.includes(m.id)||evIn(x).includes(m.id)).map(m=>[x.d,csvC(x.t),csvC(m.n),evIn(x).includes(m.id)?'ja':'nein',w.includes(m.id)?'ja':'nein',x.closed?csvE(s[m.id]||0):''].join(';'))})].join('\n'));return false}
   case'clcsvk':{const L=byName(C.mem).flatMap(m=>ledger(m.id).map(x=>[x.d,csvC(m.n),csvC(x.t),x.ev?'Spielkosten':x.amt>0?'Zahlung':'Beitrag',csvE(x.amt)])).concat(C.tx.filter(t=>t.k==='in'||t.k==='out').map(t=>[t.d,'',csvC(t.note),t.k==='in'?'Einnahme':'Ausgabe',csvE(t.k==='in'?t.amt:-t.amt)]),C.ev.filter(x=>x.closed&&x.paid&&x.cost).map(x=>[x.d,'',csvC(x.t),'Platzkosten',csvE(-x.cost)])).sort((p,q)=>p[0].localeCompare(q[0]));
     copyText(['Datum;Spieler;Text;Art;Betrag',...L.map(x=>x.join(';'))].join('\n'));return false}
-  case'clbak':{const t=JSON.stringify({app:'padel-verein',ts:new Date().toISOString(),club:C},null,1),n='padel-verein-'+today()+'.json';
-    if(DL)DL.save({filename:n,data:t}).then(()=>toast('Sicherung gespeichert'),x=>{if(x&&x.code==='declined')toast('Nicht gespeichert');else copyText(t)});
-    else if(!window.claude&&!NATIVE){const l=document.createElement('a'),o=URL.createObjectURL(new Blob([t],{type:'application/json'}));l.href=o;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(o),5000)}else copyText(t);return false}
-  case'clres':document.getElementById('clfile').click();return false}}
+  }}
 /* Sicherung streng prüfen, bevor sie vorhandene Daten ersetzt */
 function clubCheck(o){const c=o&&o.app==='padel-verein'&&o.club,str=(x,n)=>typeof x==='string'&&x.length<=n,int=x=>Number.isInteger(x)&&x>=0&&x<1e9;if(!c||![c.mem,c.ev,c.tx].every(Array.isArray))return null;
   const ids=new Set(c.mem.map(m=>m&&m.id));
   const ok=c.mem.every(m=>m&&str(m.id,40)&&str(m.n,40)&&(m.role===undefined||Object.keys(CROLES).includes(m.role)))&&c.ev.every(e=>e&&str(e.id,40)&&str(e.t,60)&&isDay(e.d)&&str(e.s,5)&&str(e.e,5)&&str(e.loc,60)&&int(e.max)&&int(e.cost)&&int(e.fee)&&['std','split','fix'].includes(e.mode)&&e.resp&&typeof e.resp==='object'&&Object.values(e.resp).every(r=>r&&['y','m','n'].includes(r.r))&&(e.was===null||Array.isArray(e.was)&&e.was.every(i=>ids.has(i)))&&[e.waive,e.pays].every(l=>Array.isArray(l)&&l.every(i=>ids.has(i))))&&c.tx.every(t=>t&&str(t.id,40)&&['pay','fee','in','out'].includes(t.k)&&isDay(t.d)&&int(t.amt)&&str(t.note,60)&&(t.k==='in'||t.k==='out'||ids.has(t.m)));
   const t=c.set,okS=t&&int(t.win)&&int(t.som)&&[t.fs,t.fw].every(x=>str(x,5)&&isDay('2027-'+x))&&typeof t.noshow==='boolean';
   return ok&&okS?c:null}
-document.addEventListener('change',async x=>{const el=x.target,e=evOf(CV.id);
+document.addEventListener('change',x=>{const el=x.target,e=evOf(CV.id);
   if(el.dataset.was&&e){const w=new Set(evWas(e));el.checked?w.add(el.dataset.was):w.delete(el.dataset.was);e.was=[...w];clubSave();render();return}
   if(el.dataset.noshow){C.set.noshow=el.checked;clubSave();render();return}
   if(el.dataset.role){memOf(el.dataset.role).role=el.value;clubSave();return}
-  if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}
-  if(el.id==='clfile'&&el.files[0]){let c=null;try{c=clubCheck(JSON.parse(await el.files[0].text()))}catch(_){}el.value='';if(!c){toast('Das ist keine gültige Sicherung');return}
-    confirmDlg(`Sicherung einspielen? ${c.mem.length} Mitglieder, ${c.ev.length} Termine und ${c.tx.length} Buchungen ersetzen die jetzigen Daten.`,'Ersetzen',()=>{C.mem=c.mem;C.ev=c.ev;C.tx=c.tx;C.set=c.set;toast('Sicherung eingespielt')})}});
+  if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}});
 document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF)EF[k]=x.target.value});
 
+/* ---------- Datensicherung: alle lokalen Daten als JSON exportieren / mit Prüfung einspielen ---------- */
+const BK_KEYS=['padel.state','padel.hist','padel.players','padel.groups','padel.courts','padel.board','padel.plays','padel.club'];
+const bStr=(v,n)=>String(v==null?'':v).slice(0,n),bInt=v=>Number.isInteger(v)&&v>=0&&v<=9999,bPair=a=>Array.isArray(a)&&a.length===2&&a.every(bInt),bObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+/* Baut ein Spiel nur aus bekannten, geprüften Feldern neu auf; sonst null */
+function normGame(m){if(!bObj(m))return null;
+  const x={done:m.done===true,mlabel:bStr(m.mlabel,80)};['rev','savedRev'].forEach(k=>{if(bInt(m[k]))x[k]=m[k]});if(Number.isFinite(m.hid))x.hid=m.hid;
+  if(m.mode==='match'){const c=m.cfg;if(!bObj(c)||![1,3].includes(c.bestOf)||![4,6,9].includes(c.games)||!['adv','golden','star'].includes(c.deuce))return null;
+    if(!Array.isArray(m.names)||m.names.length!==2||!bPair(m.g)||!bPair(m.p)||!Array.isArray(m.sets)||m.sets.length>3)return null;
+    if(!m.sets.every(s=>bObj(s)&&bPair(s.g)&&(s.tb==null||s.tb===false||bPair(s.tb))&&(!s.stb||bPair(s.tb))))return null;
+    if(x.done&&![0,1].includes(m.winner))return null;
+    Object.assign(x,{mode:'match',cfg:{bestOf:c.bestOf,games:c.games,deuce:c.deuce,stb:!!c.stb},names:m.names.map(n=>bStr(n,24)),sets:m.sets.map(s=>({g:[...s.g],tb:bPair(s.tb)?[...s.tb]:null,...(s.stb?{stb:true}:{})})),g:[...m.g],p:[...m.p],tb:!!m.tb,stb:!!m.stb});
+    if(x.done)x.winner=m.winner;return x}
+  if(!Object.prototype.hasOwnProperty.call(AMN,m.mode)||!Array.isArray(m.pl)||m.pl.length<4||m.pl.length>24||m.mode==='tam'&&m.pl.length%2)return null;
+  const n=m.pl.length,ix=i=>Number.isInteger(i)&&i>=0&&i<n,ct=clampInt(m.courts,1,6,1);
+  if(!bInt(m.target)||!m.target||!Array.isArray(m.rounds)||!m.rounds.length||m.rounds.length>200)return null;
+  const okR=r=>bObj(r)&&Array.isArray(r.sit)&&r.sit.every(ix)&&Array.isArray(r.c)&&r.c.length>0&&r.c.length<=6&&r.c.every(c=>bObj(c)&&[c.a,c.b].every(p=>bPair(p)&&p.every(ix))&&new Set([...c.a,...c.b]).size===4&&bPair(c.s));
+  if(!m.rounds.every(okR)||m.mode==='mix'&&!(Array.isArray(m.grp)&&m.grp.length===n&&m.grp.every(g=>g===0||g===1)))return null;
+  Object.assign(x,{mode:m.mode,pl:m.pl.map(p=>bStr(p,20)),target:m.target,courts:ct,cn:(Array.isArray(m.cn)?m.cn:[]).slice(0,6).map(c=>bStr(c,14)),total:clampInt(m.total,m.rounds.length,200,m.rounds.length),
+    rounds:m.rounds.map(r=>({c:r.c.map(c=>({a:[...c.a],b:[...c.b],s:[...c.s]})),sit:[...r.sit],...(HOW.some(h=>h[0]===r.k)?{k:r.k}:{})}))});
+  if(m.mode==='mix')x.grp=[...m.grp];
+  const on=m.mode==='tam'?n/2:n;if(Array.isArray(m.ord)&&m.ord.length===on&&[...m.ord].sort((a,b)=>a-b).every((v,i)=>v===i))x.ord=[...m.ord];
+  amSync(x);return x}
+function normBoard(c){if(!cbOk(c))return null;const num=v=>Number.isFinite(v)?Math.min(21,Math.max(-1,v)):null,pt=p=>p&&num(p.x)!=null&&num(p.y)!=null;
+  if(![c.own,c.opp].every(a=>a.length===2&&a.every(pt))||!pt(c.ball))return null;
+  const side=a=>a.map((p,i)=>({x:num(p.x),y:num(p.y),s:i,r:ROLES.includes(p.r)?p.r:ROLES[i]}));
+  return{own:side(c.own),opp:side(c.opp),ball:{x:num(c.ball.x),y:num(c.ball.y)},lines:c.lines.slice(0,60).filter(l=>l&&PENS.some(p=>p[0]===l.c)&&Array.isArray(l.pts)&&l.pts.length>1&&l.pts.length<=600&&l.pts.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))).map(l=>({c:l.c,pts:l.pts.map(q=>q.map(num))}))}}
+function bkCheck(o){const bad=t=>{throw new Error(t)};if(!bObj(o))bad('Keine Sicherung der Padel-App.');
+  if(o.app==='padel-verein')o={app:'padel',ts:Date.parse(o.ts),data:{'padel.club':o.club}}; // ältere Sicherung nur mit Vereinsdaten
+  if(o.app!=='padel'||!bObj(o.data))bad('Keine Sicherung der Padel-App.');
+  const d=o.data,out={},L=[],cnt=(n,a,b)=>L.push(n+' '+(n===1?a:b));let skip=0;
+  if(d['padel.club']!=null){const c=clubCheck({app:'padel-verein',club:d['padel.club']});if(!c)bad('Termine oder Kassa in der Datei sind beschädigt.');out['padel.club']=c;cnt(c.mem.length,'Mitglied','Mitglieder');cnt(c.ev.length,'Termin','Termine');cnt(c.tx.length,'Buchung','Buchungen')}
+  if(d['padel.hist']!=null){if(!Array.isArray(d['padel.hist']))bad('Der Verlauf in der Datei ist beschädigt.');const ids=new Set();
+    out['padel.hist']=d['padel.hist'].slice(0,HMAX).map(e=>{const m=normGame(e&&e.m);if(!m||!Number.isFinite(e.id)||ids.has(e.id)){skip++;return null}ids.add(e.id);m.hid=e.id;return{id:e.id,ts:Number.isFinite(e.ts)&&Math.abs(e.ts)<8e15?e.ts:Date.now(),...histMeta(m),m}}).filter(Boolean);cnt(out['padel.hist'].length,'gespeichertes Spiel','gespeicherte Spiele')}
+  if(d['padel.state']!=null){const s=d['padel.state'],m=s&&s.M?normGame(s.M):null;if(s&&s.M&&!m)skip++;out['padel.state']={M:m,H:[]};if(m&&!m.done)L.push('1 laufendes Spiel')}
+  if(Array.isArray(d['padel.players']))out['padel.players']=[...new Set(d['padel.players'].map(p=>bStr(p,20).trim()).filter(Boolean))].slice(0,24);
+  if(bObj(d['padel.groups']))out['padel.groups']=Object.fromEntries(Object.entries(d['padel.groups']).slice(0,200).map(([k,v])=>[bStr(k,20),v===1?1:0]));
+  if(d['padel.courts']!=null)out['padel.courts']=bStr(d['padel.courts'],80);
+  if(d['padel.board']!=null){const b=normBoard(d['padel.board']),c=d['padel.board'];if(b)out['padel.board']={...cbNew(),...b,ti:bStr(c.ti,60),note:bStr(c.note,600)};else skip++}
+  if(Array.isArray(d['padel.plays'])){out['padel.plays']=d['padel.plays'].slice(0,PLMAX).map(p=>{const b=normBoard(p);if(!b||!Number.isFinite(p.id)){skip++;return null}return{id:p.id,t:bStr(p.t,60),...b}}).filter(Boolean);cnt(out['padel.plays'].length,'eigene Situation','eigene Situationen')}
+  if(!Object.keys(out).length)bad('Die Datei enthält keine Daten.');return{out,L,skip,ts:Number.isFinite(o.ts)&&Math.abs(o.ts)<8e15?o.ts:null}}
+/* Speichern: im Artefakt über den Download-Dialog, am Handy über das Teilen-Menü, sonst als Download */
+function deliver(txt,name,type){const file=new File([txt],name,{type}),dl=()=>{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Sicherung wird gespeichert')};
+  if(DL){DL.save({filename:name,data:file}).then(()=>toast('Sicherung gespeichert'),e=>{const c=e&&e.code;if(c==='declined'||c==='rate_limited')toast('Nicht gespeichert');else copyText(txt)});return}
+  if(NATIVE||window.claude){copyText(txt);return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(e=>{if(!e||e.name!=='AbortError')dl()});return}}catch(_){}
+  dl()}
+function bkExport(){save();const data={};BK_KEYS.forEach(k=>{const v=LS.get(k,null);if(v!=null)data[k]=v});if(data['padel.state'])data['padel.state']={M:data['padel.state'].M,H:[]};
+  deliver(JSON.stringify({app:'padel',v:1,ts:Date.now(),data}),'padel-sicherung_'+today()+'.json','application/json')}
+function bkApply(o){const before={};try{Object.keys(o).forEach(k=>{before[k]=localStorage.getItem(k)});Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)))}
+  catch(e){Object.entries(before).forEach(([k,v])=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}});toast('Nicht genug Speicher, nichts geändert');return}
+  if(o['padel.state']){M=o['padel.state'].M;H=[];RV=null}if(o['padel.hist'])HIST=o['padel.hist'];if(o['padel.players'])sp.pl=o['padel.players'];if(o['padel.groups'])sp.grp=o['padel.groups'];if('padel.courts' in o)sp.cn=o['padel.courts'];
+  sp.courts=0;sp.rounds=0;SWP=null;if(o['padel.board']){CB=o['padel.board'];CBH=[]}if(o['padel.plays'])PLAYS=o['padel.plays'];
+  if(o['padel.club']){const c=o['padel.club'];Object.assign(C,{mem:c.mem,ev:c.ev,tx:c.tx,set:c.set});EF=null;CV.tab='ev';CV.id=null}
+  RO=null;view='home';render();window.scrollTo(0,0);toast('Sicherung eingespielt')}
+async function bkImport(f){if(!f)return;if(f.size>5*1024*1024){toast('Datei zu groß (max. 5 MB)');return}
+  let r;try{r=bkCheck(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}catch(e){dlg(`<p><b>Einspielen nicht möglich</b><br>${esc(e instanceof SyntaxError||e instanceof TypeError||!e.message?'Die Datei ist keine gültige Sicherung.':e.message)}</p>`,[{t:'OK'}]);return}
+  dlg(`<p><b>Sicherung einspielen?</b><br>${r.ts?'Vom '+esc(fmtD(r.ts))+'. ':''}Enthält: ${esc(r.L.join(', ')||'Einstellungen')}.${r.skip?`<br><b>${r.skip} beschädigte Einträge werden ausgelassen.</b>`:''}<br><span class="hint">Diese Daten werden auf dem Gerät ersetzt. Tipp: vorher selbst eine Sicherung erstellen.</span></p>`,[{t:'Abbrechen'},{t:'Ersetzen',p:1,f:()=>bkApply(r.out)}])}
+document.addEventListener('change',e=>{if(e.target.id==='bkfile'){const f=e.target.files&&e.target.files[0];bkImport(f);e.target.value=''}});
+function viewBk(){return `<div class="sec"><h2>Datensicherung</h2><p class="hint">Sichert alles in einer Datei: Termine, Kassa, Mitglieder, Verlauf, laufendes Spiel, Spielerliste und Taktikboard. Auf einem anderen Gerät einspielen, um umzuziehen.</p></div>
+  <button class="cta" data-a="bkexp">Sicherung erstellen</button><button data-a="bkimp" style="width:100%;margin-top:10px">Sicherung einspielen</button><input type="file" id="bkfile" accept=".json,application/json" hidden>
+  <p class="hint" style="margin-top:12px">Alle Daten liegen nur auf diesem Gerät. Die Datei enthält Namen und Beträge, gib sie nur an Vertrauenspersonen weiter.</p>`}
 /* ---------- Render ---------- */
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
-  else if(view==='club')h=viewClub();
+  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();
   else if(M){h=M.mode==='match'?viewPD():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
@@ -840,6 +897,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   const CM=view==='old'?RO:M;
   {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
   switch(a){
+  case'bk':view='bk';window.scrollTo(0,0);break;case'bkexp':bkExport();return;case'bkimp':document.getElementById('bkfile').click();return;
   case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
   case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
   case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('padel.hist',HIST);if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}

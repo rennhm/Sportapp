@@ -12,7 +12,8 @@ Zusatzrunden nach Tabelle, seltenen Paarungen, Zufall oder als Wiederholung; eig
 Taktikboard: 15 Situationen von Aufschlag bis Bajada, Laufwege zeichnen, eigene Situationen speichern
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
 Termine: Kalender, Zu- und Absagen mit Warteliste, Anwesenheit und Teilnahmestatistik
-Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen, Datensicherung
+Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen
+Datensicherung: alle Daten als JSON-Datei sichern und auf einem anderen Gerät einspielen, mit Prüfung und Bestätigung
 Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
 Rückgängig, Verlauf mit bis zu 30 Spielen, Hell- und Dunkelmodus
 
@@ -37,4 +38,4 @@ sw.js                  Offline-Betrieb
 
 Datenschutz
 Kein Konto, keine Tracker; Schriften kommen von Google Fonts
-Alle Daten (Spiele, Termine, Kassa) bleiben im jeweiligen Browser. Vereinsdaten deshalb regelmäßig unter Mitglieder → Sicherung erstellen sichern
+Alle Daten (Spiele, Termine, Kassa) bleiben im jeweiligen Browser. Vereinsdaten deshalb regelmäßig unter Datensicherung → Sicherung erstellen sichern
