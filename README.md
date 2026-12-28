@@ -13,7 +13,7 @@ Zusatzrunden nach Tabelle, seltenen Paarungen, Zufall oder als Wiederholung; eig
 Taktikboard: 15 Situationen mit 39 Varianten von Aufschlag bis Bajada, je mit Aufgabe und Netzabstand für beide Spieler, Laufwege zeichnen, eigene Situationen speichern
 Info und Anleitung am Startbildschirm. Bei jeder neuen Version `VERSION`, `HELP` und `HELP_NEW` in `index.html` anpassen
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
-Termine: Kalender, Antworten Ja, Reserve oder Nein mit Warteliste, Anmeldeschluss und Verlauf mit Zeitstempel, Anwesenheit und Teilnahmestatistik
+Termine: Kalender, Antworten Ja, Reserve oder Nein mit Warteliste, Anmeldeschluss, Erinnerung und Verlauf mit Zeitstempel, Anwesenheit und Teilnahmestatistik
 Kassa: Anzahl Courts × Courtpreis je Saison, gleichmäßig auf alle Spieler und Gäste aufgeteilt, offene Beträge, Zahlungen
 Kader: Spielerliste einmal anlegen, für Match, Turnier und Termin nur noch auswählen
 Datensicherung: alle Daten als JSON-Datei sichern und auf einem anderen Gerät einspielen, mit Prüfung und Bestätigung
