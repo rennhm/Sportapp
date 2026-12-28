@@ -406,8 +406,13 @@ function amTable(m){const S=amStand(m),g=i=>m.mode==='mix'?` <small>${m.grp[i]?'
   ${S.map((s,i)=>`<tr><td>${i+1}. ${esc(s.nm)}${g(s.i)}</td><td><b>${s.pts}</b></td><td>${s.gp}</td><td>${s.w}–${s.t}–${s.l}</td><td>${s.diff>0?'+':''}${s.diff}</td><td>${s.gp?(s.pts/s.gp).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div><p class="hint">S–U–N = Siege, Unentschieden, Niederlagen</p>
   </div>`+shareRow(m)}
 const saveBtn=m=>m!==M?'':isSaved(m)?'<p class="hint" style="text-align:center">✓ Im Verlauf gespeichert</p>':'<button class="cta" style="margin-top:10px" data-a="save">Im Verlauf speichern</button>';
-function amSet(ci,t,v){const m=M,c=m.rounds[amRi()].c[ci];v=clampInt(v,0,m.target,0);const o=1-t;
-  snap();c.s[t]=v;if(c.s[0]+c.s[1]>m.target)c.s[o]=m.target-v;amSync(m)}
+/* Jede Turnierart spielt auf eine feste Punktesumme: aus dem Ergebnis eines Teams folgt das andere. Leeres Feld = Spiel wieder offen */
+const amPair=(m,t,v)=>{const e=String(v).trim()==='',x=clampInt(v,0,m.target,0),s=[0,0];s[t]=x;s[1-t]=e?0:m.target-x;return s};
+function amSet(ci,t,v){const m=M,c=m.rounds[amRi()].c[ci],s=amPair(m,t,v);if(s[0]===c.s[0]&&s[1]===c.s[1])return;
+  snap();c.s=s;amSync(m);if(s[0]+s[1])toast(`${courtLbl(m,ci)}: ${s[0]}:${s[1]}`)}
+/* Übernimmt die Eingabe beim Verlassen des Felds, auch eine neu getippte 0. Gezeichnet wird danach, damit der Fokus im nächsten Feld bleibt */
+function amCommit(el){if(!el.dataset.dirty)return;delete el.dataset.dirty;amSet(+el.dataset.am,+el.dataset.t,el.value);save();
+  setTimeout(()=>{const f=document.activeElement,k=f&&f.dataset&&f.dataset.am!==undefined?`[data-am="${f.dataset.am}"][data-t="${f.dataset.t}"]`:'';render();const n=k&&document.querySelector(k);if(n){n.focus({preventScroll:true});n.select()}},0)}
 
 /* ---------- Taktikboard ---------- */
 const VIEWB=[-0.9,-0.9,11.8,21.8];
@@ -671,7 +676,7 @@ function viewSetupPD(){let h=`<div class="sec"><b class="num" style="font-size:1
     ${n?tam?sp.pl.map((p,i)=>i%2?'':`<div class="tmr"><b>${i/2+1}</b>${chip(p,i)}${sp.pl[i+1]!=null?chip(sp.pl[i+1],i+1):'<span class="hint">Partner fehlt</span>'}</div>`).join(''):G.length?`<div class="plist">${G.map(([p,i])=>chip(p,i)).join('')}</div>`:'':'<p class="hint">Noch keine Spieler.</p>'}
     ${tam&&n>2?'<p class="hint">Zum Tauschen zwei Namen nacheinander antippen.</p>':''}${mix&&n?'<p class="hint">Tippe auf A oder B, um die Gruppe zu wechseln.</p>':''}
     ${P.ok&&P.sit?`<p class="hint">${P.sit} ${P.unit} pausieren pro Runde (abwechselnd).</p>`:''}</div>
-    <div class="sec"><h2>Punkte pro Spiel</h2>${chips('pdt',{16:{l:'16'},21:{l:'21'},24:{l:'24'},32:{l:'32'}},String(sp.target))}<p class="hint">Jeder Punkt zählt, Spiel endet bei der Summe.</p></div>
+    <div class="sec"><h2>Punkte pro Spiel</h2>${chips('pdt',{16:{l:'16'},21:{l:'21'},24:{l:'24'},32:{l:'32'}},String(sp.target))}<p class="hint">Jeder Punkt zählt, Spiel endet bei der Summe. Du trägst nur ein Team ein, das andere rechnet die App aus.</p></div>
     <div class="sec"><div class="grid2"><label><span class="lbl">Plätze (max ${maxC})</span><input type="number" inputmode="numeric" data-f="courts" value="${sp.courts||maxC}" min="1" max="${maxC}"></label>
     <label><span class="lbl">Runden</span><input type="number" inputmode="numeric" data-f="rounds" value="${sp.rounds||defR}" min="1" max="40"></label></div>
     <label style="display:block;margin-top:10px"><span class="lbl">Platznummern oder Namen (optional, mit Beistrich getrennt)</span><input data-f="cn" value="${esc(sp.cn)}" maxlength="80" placeholder="z. B. 2, 4"></label></div>
@@ -995,16 +1000,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'pdp':pdPoint(t);break;case'pdm':pdMinus(t);break;
   default:return}
   render()});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.am===undefined)return;el.dataset.dirty=1;
+  const t=+el.dataset.t,o=document.querySelector(`[data-am="${el.dataset.am}"][data-t="${1-t}"]`);if(o)o.value=amPair(M,t,el.value)[1-t]});
+document.addEventListener('focusin',e=>{if(e.target.dataset.am!==undefined)e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.dataset.am!==undefined)amCommit(e.target)});
 document.addEventListener('input',e=>{if(e.target.id!=='rq')return;rq=e.target.value;document.getElementById('rlist').innerHTML=rulesList()});
 document.addEventListener('change',e=>{const el=e.target;
-  if(el.dataset.am!==undefined){amSet(+el.dataset.am,+el.dataset.t,el.value);render();return}
+  if(el.dataset.am!==undefined){amCommit(el);return}
   const f=el.dataset.f;if(!f)return;
   if(f==='cn'){sp.cn=el.value.trim();LS.set('padel.courts',sp.cn);return}
   if(f==='n0'||f==='n1'){const t=+f[1],x=el.value.trim().slice(0,44);sp.names[t]=x;[2*t,2*t+1].forEach(i=>{if(!x)sp.mt[i]=null;else if(sp.mt[i]===null)sp.mt[i]=''});return}
   if(f==='stb'){sp.stb=el.checked;return}
   const lim={courts:[1,6,1],rounds:[1,40,3]}[f];if(!lim)return;
   sp[f]=clampInt(el.value,lim[0],lim[1],lim[2]);el.value=sp[f];if(f==='courts'){sp.rounds=0;render()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='clnm')document.querySelector('[data-a=cladd]').click();if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.am!==undefined)e.target.blur();if(e.target.id==='clnm')document.querySelector('[data-a=cladd]').click();if(e.target.id==='pnm')document.querySelector('[data-a=pdadd]').click();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='play')wake()});
 window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.innerHTML='';return true}
   if(view==='play'&&M&&M.ann){M.ann=null;render();return true}
