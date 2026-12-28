@@ -174,6 +174,7 @@ table{font-size:13px}th{font-size:11px}.side input,.side button{font-size:19px}
 .hbody{padding:0 14px 12px}.rules .hbody ol,.rules .hbody ul,.hnew{margin:0;padding:0 0 0 20px}.hbody li,.hnew li{margin:6px 0;line-height:1.45}.info p{line-height:1.5;margin:6px 0;font-size:14px;overflow-wrap:anywhere}.info h3{font-size:15px;margin:18px 0 4px}.info a{color:var(--a)}
 .gst{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11px;font-weight:600;color:var(--mut)}.rsp .gx{grid-column:2/-1;font-size:13px}.accn .gl{color:var(--mut);font-weight:400;margin-top:2px}
 .cts{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.ctr{display:grid;grid-template-columns:1fr 44px 32px 44px;gap:6px;align-items:center;text-align:center;font-weight:600}.ctr span{text-align:left}.ctr button{padding:0;font-size:18px}.ctr>b:last-child{grid-column:4}.cts dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:8px 0 0}.cts dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.cts small{color:var(--mut)}.cts>button{width:100%;margin-top:10px}
+.mgk{align-items:flex-start;padding:6px 0}.mgk span{flex:1}.mgk small{display:block;color:var(--mut);font-size:12px}.mgc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.mgc .chip{text-align:left}.mgc small{display:block;font-weight:400;font-size:12px;white-space:normal}ol.hnew{font-size:14px}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px}} /* sonst zoomt iOS beim Antippen */
 </style>
 <header class="top"><h1>Padel</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
@@ -822,10 +823,10 @@ function viewSetupPD(){let h=`<div class="sec"><b class="num" style="font-size:1
    mem: {id,n,off,role,g:1 = Gast, nicht im Kader}  ·  ev: {id,t,d,s,e,loc,max,mode:std|split|fix,ct = Courts,cp = eigener Preis je Court|null,cost,fee,paid,waive:[mid],pays:[mid],resp:{mid:{r:y|m|n,ts}},was:[mid]|null,closed}
    tx: {id,k:pay|fee|in|out,m,d,amt,note}. Beträge immer in Cent, Datum immer als JJJJ-MM-TT in Ortszeit. */
 const SET0={win:1600,som:1400,cw:6400,cs:5600,fs:'04-01',fw:'10-01',noshow:true};
-const C=(c=>({v:1,mem:Array.isArray(c&&c.mem)?c.mem:[],ev:Array.isArray(c&&c.ev)?c.ev:[],tx:Array.isArray(c&&c.tx)?c.tx:[],set:{...SET0,...(c&&c.set)}}))(LS.get('padel.club',null));
+const C=(c=>({v:1,mem:Array.isArray(c&&c.mem)?c.mem:[],ev:Array.isArray(c&&c.ev)?c.ev:[],tx:Array.isArray(c&&c.tx)?c.tx:[],del:(c&&c.del)||{},ali:(c&&c.ali)||[],nd:(c&&c.nd)||[],set:{...SET0,...(c&&c.set)}}))(LS.get('padel.club',null));
 /* Offene Termine teilen den Endbetrag immer auf alle auf. „std“ (fixer Kopfpreis) gibt es nur noch in alten Abrechnungen. */
 const clubUp=()=>C.ev.forEach(e=>{if(!e.closed&&e.mode==='std')e.mode='split'});clubUp();
-const clubSave=()=>{clubUp();try{localStorage.setItem('padel.club',JSON.stringify(C));return true}catch(e){toast('Achtung: konnte nicht gespeichert werden');return false}};
+const clubSave=()=>{clubUp();clubStamp();try{localStorage.setItem('padel.club',JSON.stringify(C));return true}catch(e){toast('Achtung: konnte nicht gespeichert werden');return false}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
 const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&iso(dOf(s))===s;
@@ -1013,7 +1014,9 @@ function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
   }}
 /* Sicherung streng prüfen, bevor sie vorhandene Daten ersetzt */
 function clubCheck(o){const c=o&&o.app==='padel-verein'&&o.club,str=(x,n)=>typeof x==='string'&&x.length<=n,int=x=>Number.isInteger(x)&&x>=0&&x<1e9;if(!c||![c.mem,c.ev,c.tx].every(Array.isArray))return null;
-  const ids=new Set(c.mem.map(m=>m&&m.id));
+  const ids=new Set(c.mem.map(m=>m&&m.id)),idOk=i=>typeof i==='string'&&/^[\w-]{1,40}$/.test(i)&&i!=='__proto__',tim=x=>x===undefined||Number.isFinite(x)&&x>=0,tMap=o=>o===undefined||bObj(o)&&Object.entries(o).every(([k,v])=>idOk(k)&&Number.isFinite(v));
+  if(![...c.mem,...c.ev,...c.tx].every(x=>x&&idOk(x.id)&&tim(x.u))||[c.mem,c.ev,c.tx].some(l=>new Set(l.map(x=>x.id)).size!==l.length)||!tMap(c.del)||![c.ali,c.nd].every(l=>l===undefined||Array.isArray(l))||!(c.ali||[]).every(p=>Array.isArray(p)&&p.length===2&&p.every(idOk))||!(c.nd||[]).every(x=>typeof x==='string'&&x.length<=81))return null;
+  if(!c.ev.every(e=>tim(e.uc)&&tim(e.uo)&&tMap(e.rx)&&tMap(e.wt)&&tMap(e.vt)&&bObj(e.resp)&&Object.entries(e.resp).every(([k,r])=>idOk(k)&&r&&Number.isFinite(r.ts))))return null;
   const ok=c.mem.every(m=>m&&str(m.id,40)&&str(m.n,40)&&(m.role===undefined||Object.keys(CROLES).includes(m.role))&&[undefined,1].includes(m.g))&&c.ev.every(e=>e&&str(e.id,40)&&str(e.t,60)&&isDay(e.d)&&str(e.s,5)&&str(e.e,5)&&str(e.loc,60)&&int(e.max)&&(e.ct===undefined||int(e.ct)&&e.ct<=20)&&(e.cp==null||int(e.cp))&&int(e.cost)&&int(e.fee)&&['std','split','fix'].includes(e.mode)&&e.resp&&typeof e.resp==='object'&&Object.values(e.resp).every(r=>r&&['y','m','n'].includes(r.r))&&(e.was===null||Array.isArray(e.was)&&e.was.every(i=>ids.has(i)))&&[e.waive,e.pays].every(l=>Array.isArray(l)&&l.every(i=>ids.has(i))))&&c.tx.every(t=>t&&str(t.id,40)&&['pay','fee','in','out'].includes(t.k)&&isDay(t.d)&&int(t.amt)&&str(t.note,60)&&(t.k==='in'||t.k==='out'||ids.has(t.m)));
   const t=c.set,okS=t&&int(t.win)&&int(t.som)&&[t.cw,t.cs].every(x=>x===undefined||int(x))&&[t.fs,t.fw].every(x=>str(x,5)&&isDay('2027-'+x))&&typeof t.noshow==='boolean';
   return ok&&okS?c:null}
@@ -1024,6 +1027,116 @@ document.addEventListener('change',x=>{const el=x.target,e=evOf(CV.id);
   if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}});
 document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF)EF[k]=x.target.value});
 
+/* ---------- Zusammenführen mehrerer Geräte ----------
+   Änderungszeiten: mem.u, tx.u, set.u; Termin: u = Angaben, uc = abgerechnet, uo = wieder geöffnet, resp[].ts, rx = entfernte Antworten,
+   wt/vt = Anwesenheit und Erlass je Person. C.del = {id: Zeitpunkt} gelöschter Einträge ('h…' Verlauf, 'p…' Taktik), C.ali = gleiche Einträge
+   mit verschiedenen Kennungen, C.nd = Personennamen usw., die ausdrücklich verschieden sind. Die kleinste Kennung einer Gruppe gilt auf allen Geräten. */
+const J=JSON.stringify,clone=o=>JSON.parse(J(o)),nmK=n=>n.trim().replace(/\s+/g,' ').toLowerCase();
+const EVX=new Set(['id','oid','resp','was','waive','closed','pays','u','uc','uo','rx','wt','vt']);
+const evKeys=e=>Object.keys(e).filter(k=>!EVX.has(k)&&e[k]!=null).sort(),evD=e=>J(evKeys(e).map(k=>[k,e[k]]));
+const memK=m=>J([m.n,!!m.off,!!m.g,m.role||'mem']),setK=s=>J([s.cw,s.cs,s.fs,s.fw,s.noshow]);
+const evImpl=e=>e.was||(e.d<=today()?(y=>e.max?y.slice(0,e.max):y)(Object.entries(e.resp).filter(x=>x[1].r==='y').sort((a,b)=>a[1].ts-b[1].ts).map(x=>x[0])):[]);
+let SNAP;function snapNow(){SNAP=clone({mem:C.mem,ev:C.ev,tx:C.tx,set:C.set})}
+/* Vergleicht mit dem zuletzt gespeicherten Stand und merkt Zeitpunkt und Löschungen */
+function clubStamp(){const now=Date.now(),by=a=>new Map(a.map(x=>[x.id,x])),om=by(SNAP.mem),oe=by(SNAP.ev),ot=by(SNAP.tx);
+  C.mem.forEach(m=>{const o=om.get(m.id);if(!o||memK(o)!==memK(m))m.u=now});C.tx.forEach(t=>{if(!ot.has(t.id))t.u=now});
+  C.ev.forEach(e=>{const o=oe.get(e.id);if(!o){['uc','uo','rx','wt','vt'].forEach(k=>delete e[k]);e.u=now;return}
+    if(evD(o)!==evD(e))e.u=now;
+    const mark=(k,A,B)=>{const a=new Set(A),b=new Set(B);[...new Set([...A,...B])].forEach(i=>{if(a.has(i)!==b.has(i))(e[k]=e[k]||{})[i]=now})};
+    Object.keys(o.resp).forEach(i=>{if(!e.resp[i])(e.rx=e.rx||{})[i]=now});if(e.rx)Object.keys(e.resp).forEach(i=>delete e.rx[i]);
+    if(e.was&&J(o.was)!==J(e.was))mark('wt',evImpl(o),e.was);mark('vt',o.waive||[],e.waive||[]);
+    if(e.closed&&!o.closed)e.uc=now;if(!e.closed&&o.closed)e.uo=now});
+  [[om,C.mem],[oe,C.ev],[ot,C.tx]].forEach(([o,L])=>{const ids=new Set(L.map(x=>x.id));o.forEach((_,i)=>{if(!ids.has(i))C.del[i]=now});ids.forEach(i=>delete C.del[i])});
+  if(setK(SNAP.set)!==setK(C.set))C.set.u=now;snapNow()}
+const cashOf=c=>c.tx.reduce((a,t)=>a+(t.k==='pay'||t.k==='in'?t.amt:t.k==='out'?-t.amt:0),0)-c.ev.reduce((a,e)=>a+(e.closed&&e.paid?e.cost:0),0);
+/* Rechnet nur, ändert nichts. ch = Antworten des Benutzers {Schlüssel: Wert}. Liefert neuen Stand r, Fragen q, Hinweise. */
+function mergeClub(L0,F0,ch,now=Date.now()){
+  const S=[clone(L0),clone(F0)],P=new Map(),nd=new Set([...(L0.nd||[]),...(F0.nd||[])]),ali=[...(L0.ali||[]),...(F0.ali||[])],fresh=new Set();
+  const cn=i=>{while(P.has(i))i=P.get(i);return i},join=(a,b)=>{a=cn(a);b=cn(b);if(a!==b)a<b?P.set(b,a):P.set(a,b)},pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+  ali.forEach(([a,b])=>join(a,b));const q={per:[],ev:[],tx:[],con:[]},notes=[];
+  const dl=()=>{const o=new Map();S.forEach(s=>Object.entries(s.del||{}).forEach(([i,t])=>{i=cn(i);o.set(i,Math.max(o.get(i)||0,t))}));return o};
+  /* Einträge, die nur auf einer Seite bekannt sind, paarweise und höchstens einmal zuordnen */
+  const pairs=(kind,list,key,def)=>{const D=dl(),ids=S.map(s=>new Set(s[kind].map(x=>cn(x.id)))),lone=S.map((s,i)=>s[kind].filter(x=>!ids[1-i].has(cn(x.id))&&!D.has(cn(x.id)))),used=new Set();
+    lone[1].forEach(b=>{const a=lone[0].find(a=>!used.has(a.id)&&key(a,b)&&!nd.has(pk(a.id,b.id)));if(!a)return;used.add(a.id);
+      const k=kind+pk(a.id,b.id),on=ch[k]===undefined?def:ch[k];list.push({k,a,b,on});if(on){join(a.id,b.id);ali.push([a.id,b.id]);fresh.add(cn(a.id))}else nd.add(pk(a.id,b.id))})};
+  const pre=(a,b)=>{const x=nmK(a.n).replace(/\./g,''),y=nmK(b.n).replace(/\./g,'');return x!==y&&(x.startsWith(y+' ')||y.startsWith(x+' ')||x.includes(' ')&&y.includes(' ')&&(x.startsWith(y)||y.startsWith(x)))};
+  pairs('mem',q.per,(a,b)=>nmK(a.n)===nmK(b.n),true);pairs('mem',q.per,pre,false);
+  pairs('ev',q.ev,(a,b)=>a.d===b.d&&a.s===b.s&&nmK(a.t)===nmK(b.t),true);pairs('ev',q.ev,(a,b)=>a.d===b.d&&a.s===b.s,false);
+  pairs('tx',q.tx,(a,b)=>a.k===b.k&&a.d===b.d&&a.amt===b.amt&&(a.m!=null?cn(a.m)===cn(b.m):b.m==null&&nmK(a.note)===nmK(b.note)),true);
+  // Kennungen vereinheitlichen
+  {const f=[...fresh].map(cn);fresh.clear();f.forEach(i=>fresh.add(i))}
+  const uq=a=>[...new Set(a.map(cn))],mx=o=>{const r={};Object.entries(o||{}).forEach(([i,t])=>{i=cn(i);r[i]=Math.max(r[i]||0,t)});return r};
+  S.forEach(s=>{s.mem.forEach(m=>{m.oid=m.id;m.id=cn(m.id)});s.tx.forEach(t=>{t.id=cn(t.id);if(t.m!=null)t.m=cn(t.m)});
+    s.ev.forEach(e=>{e.id=cn(e.id);const r={};Object.entries(e.resp).forEach(([i,x])=>{i=cn(i);if(!r[i]||r[i].ts<x.ts)r[i]=x});e.resp=r;if(e.was)e.was=uq(e.was);e.waive=uq(e.waive||[]);e.pays=uq(e.pays||[]);['rx','wt','vt'].forEach(k=>{if(e[k])e[k]=mx(e[k])})})});
+  const base=clone(S[0]),D=dl(),group=(L,f)=>{const o=new Map();L.forEach(x=>o.set(x.id,o.has(x.id)?f(o.get(x.id),x):x));return[...o.values()]},T=x=>x||0;
+  const pickM=(a,b)=>{const u=Math.max(T(a.u),T(b.u));let w;if(fresh.has(a.id)&&!a.g!==!b.g)w=a.g?b:a;else if(T(a.u)!==T(b.u))w=T(a.u)>T(b.u)?a:b;else w=!a.g!==!b.g?(a.g?b:a):!a.off!==!b.off?(a.off?b:a):memK(a)<=memK(b)?a:b;return{...w,...(u?{u}:{})}};
+  const pick=(k,e,l,f)=>{const v=ch[k]||'L';q.con.push({k,e,l,f,v});return v};
+  const stl=e=>J([[...e.pays].sort(),[...(e.was||[])].sort(),e.cost,e.mode,e.mode==='split'?0:e.fee,!!e.paid]);
+  const set2=(k,A,B,a,b)=>{const at=a[k]||{},bt=b[k]||{};return i=>{const x=T(at[i]),y=T(bt[i]);return x===y?null:x>y?A.has(i):B.has(i)}};
+  function mergeEv(a,b){const r={id:a.id},det=x=>evKeys(x).forEach(k=>r[k]=x[k]),max=k=>{const v=Math.max(T(a[k]),T(b[k]));if(v)r[k]=v};
+    // Zu- und Absagen je Person
+    r.resp={};const rx={};new Set([...Object.keys(a.resp),...Object.keys(b.resp),...Object.keys(a.rx||{}),...Object.keys(b.rx||{})]).forEach(i=>{const x=a.resp[i],y=b.resp[i],w=!x?y:!y?x:x.ts!==y.ts?(x.ts>y.ts?x:y):x.r<=y.r?x:y,t=Math.max(T((a.rx||{})[i]),T((b.rx||{})[i]));if(w&&w.ts>=t)r.resp[i]=w;else if(t)rx[i]=t});if(Object.keys(rx).length)r.rx=rx;
+    let w=null,ask=false;if(a.closed&&b.closed){if(stl(a)===stl(b))w=T(a.uc)>=T(b.uc)?a:b;else if(a.uo&&a.uo>=T(b.uc))w=a;else if(b.uo&&b.uo>=T(a.uc))w=b;else{w=pick('c'+a.id,'abgerechnet',a,b)==='L'?a:b;ask=true}}
+    else if(a.closed!==b.closed){const c=a.closed?a:b,o=a.closed?b:a;if(!(T(o.uo)>T(c.uc)))w=c}
+    if(w){const o=w===a?b:a;det(w);Object.assign(r,{closed:true,pays:w.pays,was:w.was,waive:w.waive});['u','uc','uo','wt','vt'].forEach(k=>{if(w[k]!=null)r[k]=w[k]});if(ask){r.uc=r.uo=now}
+      if(!o.closed){const miss=Object.keys(r.resp).filter(i=>!w.pays.includes(i)&&!w.waive.includes(i)&&(r.resp[i].r==='y'&&!w.resp[i]||(o.was||[]).includes(i)));if(miss.length)notes.push({ev:r,miss})}
+      return r}
+    max('u');max('uc');max('uo');r.closed=false;r.pays=[];
+    if(evD(a)===evD(b))det(a);else if(fresh.has(a.id)||T(a.u)===T(b.u)){det(pick('d'+a.id,'angelegt',a,b)==='L'?a:b);r.u=now}else det(T(a.u)>T(b.u)?a:b);
+    const A=new Set(evImpl(a)),B=new Set(evImpl(b)),p=set2('wt',A,B,a,b),all=[...new Set([...A,...B])];
+    r.was=!a.was&&!b.was?null:all.filter(i=>{const x=p(i);return x!==null?x:!a.was?B.has(i):!b.was?A.has(i):true});
+    const VA=new Set(a.waive),VB=new Set(b.waive),v=set2('vt',VA,VB,a,b);r.waive=[...new Set([...VA,...VB])].filter(i=>{const x=v(i);return x===null?true:x});
+    ['wt','vt'].forEach(k=>{const o={...(a[k]||{})};Object.entries(b[k]||{}).forEach(([i,t])=>o[i]=Math.max(T(o[i]),t));if(Object.keys(o).length)r[k]=o});return r}
+  const r={v:1};r.ev=group([...S[0].ev,...S[1].ev],mergeEv).filter(e=>!D.has(e.id));r.tx=group([...S[0].tx,...S[1].tx],a=>a).filter(t=>!D.has(t.id));
+  const ref=new Set(r.tx.map(t=>t.m));r.ev.forEach(e=>[...Object.keys(e.resp),...(e.was||[]),...e.pays].forEach(i=>ref.add(i)));
+  r.mem=group([...S[0].mem,...S[1].mem],pickM).filter(m=>{if(!D.has(m.id))return true;if(T(m.u)>D.get(m.id)){D.delete(m.id);return true}if(!ref.has(m.id))return false;m.u=D.get(m.id)+1;D.delete(m.id);if(!m.g&&!m.off){m.off=true;notes.push({off:m.n})}return true});
+  // Verweise auf unbekannte Personen entfernen, Namen eindeutig halten
+  const ids=new Set(r.mem.map(m=>m.id));r.tx=r.tx.filter(t=>t.m==null||ids.has(t.m));r.ev.forEach(e=>{Object.keys(e.resp).forEach(i=>{if(!ids.has(i))delete e.resp[i]});['was','pays','waive'].forEach(k=>{if(e[k])e[k]=e[k].filter(i=>ids.has(i))})});
+  const seen=new Set();[...r.mem].sort((a,b)=>a.id<b.id?-1:1).forEach(m=>{if(seen.has(nmK(m.n))){let i=2,n;do n=m.n.slice(0,25).trim()+' ('+i+++')';while(seen.has(nmK(n)));m.n=n;m.u=now}seen.add(nmK(m.n));delete m.oid});
+  const a=S[0].set,b=S[1].set;r.set=setK(a)===setK(b)?a:T(a.u)!==T(b.u)?(T(a.u)>T(b.u)?a:b):{...(pick('s','Preise',a,b)==='L'?a:b),u:now};
+  r.del=Object.fromEntries(D);r.nd=[...nd];r.ali=[...new Map(ali.map(p=>[pk(...p),p])).values()];
+  // Übersicht gegenüber dem eigenen Stand
+  const by=L=>new Map(L.map(x=>[x.id,x])),bm=by(base.mem),be=by(base.ev),bt=by(base.tx),rm=by(r.mem),re=by(r.ev),rt=by(r.tx),ek=e=>J([evD(e),Object.entries(e.resp).map(([i,x])=>[i,x.r]).sort(),e.was&&[...e.was].sort(),[...(e.waive||[])].sort(),!!e.closed,e.pays]);
+  const uni=(m,k)=>[...m.values()].filter(x=>!k.has(x.id));
+  return{r,q,notes,base,add:{mem:uni(rm,bm),ev:uni(re,be),tx:uni(rt,bt)},chg:r.ev.filter(e=>be.has(e.id)&&ek(be.get(e.id))!==ek(e)),rem:{ev:uni(be,re),tx:uni(bt,rt),mem:uni(bm,rm)}}}
+function mergeHist(A,B,D){const o=new Map(A.filter(e=>!D['h'+e.id]).map(e=>[e.id,e])),neu=[];B.forEach(e=>{if(D['h'+e.id])return;const x=o.get(e.id);if(!x)neu.push(e);else if((e.m.rev||0)>(x.m.rev||0))o.set(e.id,e)});
+  neu.sort((a,b)=>b.ts-a.ts);const add=neu.slice(0,Math.max(0,HMAX-o.size));return{r:[...o.values(),...add].sort((a,b)=>b.ts-a.ts),add:add.length,full:neu.length-add.length}}
+function mergePlays(A,B,D){const r=A.filter(p=>!D['p'+p.id]),k=p=>J([p.t,p.own.map(x=>[x.x,x.y]),p.opp.map(x=>[x.x,x.y]),[p.ball.x,p.ball.y],p.lines]),has=new Set(r.map(k)),ids=new Set(r.map(p=>p.id));let add=0,full=0;
+  B.forEach(p=>{if(D['p'+p.id]||ids.has(p.id)||has.has(k(p)))return;if(r.length>=PLMAX){full++;return}let t=p.t,i=2;while(r.some(x=>x.t.toLowerCase()===t.toLowerCase()))t=p.t.slice(0,25)+' ('+i+++')';r.push({...p,t});add++});return{r,add,full}}
+/* Ansicht: Vorschau und Rückfragen */
+let MG=null;
+const clubObj=c=>({v:1,mem:c.mem||[],ev:c.ev||[],tx:c.tx||[],set:{...SET0,...c.set},del:c.del||{},ali:c.ali||[],nd:c.nd||[]});
+function mgPlan(){const f=MG.out,club=clubObj(f['padel.club']||{set:C.set}),m=mergeClub(clubObj(C),club,MG.ch,MG.now);
+  return{m,h:mergeHist(HIST,f['padel.hist']||[],m.r.del),p:mergePlays(PLAYS,f['padel.plays']||[],m.r.del)}}
+function viewMerge(){const{m,h,p}=mgPlan(),q=m.q,nm=(c,i)=>mTxt(c.mem.find(x=>x.id===i)||{n:'?'}),R=m.r,ck=(x,t,s)=>`<label class="chk mgk"><input type="checkbox" data-mg="${esc(x.k)}" ${x.on?'checked':''}><span>${t}<small>${s}</small></span></label>`;
+  const txL=(t,c)=>`${t.m!=null?esc(nm(c,t.m))+' · ':''}${t.k==='fee'?'Beitrag':t.k==='pay'?'Zahlung':esc(t.note||(t.k==='in'?'Einnahme':'Ausgabe'))} ${eur(t.amt)} · ${esc(fDay(t.d))}`,evL=e=>`${esc(e.t)} · ${esc(fDay(e.d))} ${esc(e.s)}`;
+  const fN=i=>{const x=C.mem.concat((MG.out['padel.club']||{mem:[]}).mem).find(y=>y.id===i);return x?mTxt(x):'?'},n=(k,a,b)=>k?[k+' '+(k===1?a:b)]:[];
+  const news=[...n(m.add.mem.filter(x=>!x.g).length,'neuer Spieler','neue Spieler'),...n(m.add.mem.filter(x=>x.g).length,'neuer Gast','neue Gäste'),...n(m.add.ev.length,'neuer Termin','neue Termine'),...n(m.chg.length,'geänderter Termin','geänderte Termine'),...n(m.add.tx.length,'neue Buchung','neue Buchungen'),...n(h.add,'neues Spiel im Verlauf','neue Spiele im Verlauf'),...n(p.add,'neue eigene Situation','neue eigene Situationen')];
+  const side=(c,x)=>c.k==='s'?`Sommer ${eur(x.cs)} ab ${fMD(x.fs)}, Winter ${eur(x.cw)} ab ${fMD(x.fw)}`:c.k[0]==='c'?`${x.pays.length} zahlen, ${eur(x.mode==='split'?x.cost:x.fee*x.pays.length)}`:`${esc(x.t)}${x.ct?', '+ctTxt(x.ct):''}${x.loc?', '+esc(x.loc):''}${x.e?', bis '+esc(x.e):''}${x.max?', max. '+x.max:''}`;
+  const rem=[...m.rem.ev.map(evL),...m.rem.tx.map(t=>txL(t,m.base)),...m.rem.mem.map(x=>esc(x.n))],a=cashOf(m.base),b=cashOf(R);
+  return `<div class="sec"><h2>Zusammenführen</h2><p class="hint">${MG.ts?'Datei vom '+esc(fmtD(MG.ts))+'. ':''}Es ist noch nichts geändert.</p></div>
+  <div class="cts"><b>${news.length||rem.length?'Das kommt dazu':'Alles schon vorhanden'}</b>${news.length?`<ul class="hnew">${news.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="hint">Die Datei bringt nichts Neues.</p>'}<dl><dt>Kassastand jetzt</dt><dd>${eur(a)}</dd><dt>danach</dt><dd>${eur(b)}</dd></dl></div>
+  ${q.con.length?`<div class="sec"><h2>Bitte entscheiden (${q.con.length})</h2>${q.con.map(c=>`<div class="cts"><b>${c.k==='s'?'Courtpreise':evL(c.l)}</b><p class="hint">${c.k==='s'?'Auf den Geräten verschieden.':'Auf beiden Geräten unterschiedlich '+c.e+'.'}</p><div class="mgc">${[['L','Dieses Gerät',c.l],['F','Datei',c.f]].map(([v,t,x])=>`<button class="chip ${c.v===v?'on':''}" data-a="mgc" data-i="${esc(c.k)}" data-v="${v}" aria-pressed="${c.v===v}">${t}<small>${side(c,x)}</small></button>`).join('')}</div></div>`).join('')}</div>`:''}
+  ${q.tx.length?`<div class="sec"><h2>Gleiche Buchung?</h2><p class="hint">Auf beiden Geräten erfasst. Mit Häkchen zählt sie nur einmal.</p>${q.tx.map(x=>ck(x,txL({...x.a,m:undefined},m.base),x.a.m!=null?esc(fN(x.a.m)):'')).join('')}</div>`:''}
+  ${q.per.length?`<div class="sec"><h2>Gleiche Person?</h2><p class="hint">Mit Häkchen werden beide Einträge zu einer Person.</p>${q.per.map(x=>ck(x,esc(mTxt(x.a))+(nmK(x.a.n)===nmK(x.b.n)&&!x.a.g===!x.b.g?'':' = '+esc(mTxt(x.b))),x.on?'wird zusammengelegt':'bleiben zwei Personen')).join('')}</div>`:''}
+  ${q.ev.length?`<div class="sec"><h2>Gleicher Termin?</h2><p class="hint">Mit Häkchen wird daraus ein Termin.</p>${q.ev.map(x=>ck(x,evL(x.a),nmK(x.a.t)===nmK(x.b.t)?'auf beiden Geräten angelegt':'in der Datei: '+esc(x.b.t))).join('')}</div>`:''}
+  ${m.notes.length||h.full||p.full?`<div class="sec"><h2>Bitte prüfen</h2><ul class="hnew">${m.notes.map(x=>x.off?`<li>${esc(x.off)} wurde auf einem Gerät entfernt, hat aber Termine oder Buchungen und steht deshalb unter „Ausgetreten“.</li>`:`<li>${evL(x.ev)} ist schon abgerechnet, aber ohne ${x.miss.map(i=>esc(nm(R,i))).join(', ')}. Falls nötig, Abrechnung wieder öffnen.</li>`).join('')}${h.full?`<li>${h.full} ältere Spiele passen nicht mehr in den Verlauf (höchstens ${HMAX}).</li>`:''}${p.full?`<li>${p.full} Situationen passen nicht mehr (höchstens ${PLMAX}).</li>`:''}</ul></div>`:''}
+  ${rem.length?`<div class="sec"><h2>Wird entfernt (${rem.length})</h2><p class="hint">Auf dem anderen Gerät gelöscht.</p><ul class="hnew">${rem.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+  ${m.add.tx.length?`<details class="srcs"><summary>Neue Buchungen ansehen (${m.add.tx.length})</summary><ul class="hnew">${m.add.tx.map(t=>`<li>${txL(t,R)}</li>`).join('')}</ul></details>`:''}
+  <button class="cta" data-a="mgok">Zusammenführen</button><button data-a="bk" style="width:100%;margin-top:10px">Abbrechen</button>
+  <p class="hint" style="margin-top:10px">Laufendes Spiel, Turnierliste und Taktikboard-Aufstellung bleiben, wie sie sind. Den Stand davor kannst du unter „Datensicherung“ wiederherstellen.</p>`}
+const UNDO='padel.undo',MKEYS=['padel.club','padel.hist','padel.plays'];
+/* Schreibt alle Teile oder keinen */
+function putAll(o){const old=Object.keys(o).map(k=>[k,localStorage.getItem(k)]),put=(k,v)=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v);
+  try{Object.entries(o).forEach(([k,v])=>put(k,v));return true}catch(_){old.forEach(([k])=>{try{localStorage.removeItem(k)}catch(_){}});old.forEach(([k,v])=>{try{put(k,v)}catch(_){}});toast('Nicht genug Speicher, nichts geändert');return false}}
+function clubLoad(c){Object.assign(C,clubObj(c));clubUp();snapNow();EF=null;CV.tab='ev';CV.id=null}
+function mgApply(){const{m,h,p}=mgPlan(),before={};before['padel.club']=J(C);before['padel.hist']=J(HIST);before['padel.plays']=J(PLAYS);
+  if(!putAll({[UNDO]:J({ts:Date.now(),d:before}),'padel.club':J(m.r),'padel.hist':J(h.r),'padel.plays':J(p.r)}))return;
+  clubLoad(m.r);HIST=h.r;PLAYS=p.r;RO=null;MG=null;view='bk';render();window.scrollTo(0,0);toast('Zusammengeführt')}
+function mgUndo(){const u=LS.get(UNDO,null);if(!u||!u.d)return;dlg(`<p><b>Zusammenführen rückgängig machen?</b><br>Der Stand vom ${esc(fmtD(u.ts))} kommt zurück. Was du seither bei Terminen, Kassa, Kader, Verlauf und eigenen Situationen geändert hast, geht verloren.</p>`,[{t:'Abbrechen'},{t:'Rückgängig',p:1,f:()=>{
+  if(!putAll({...u.d,[UNDO]:null}))return;clubLoad(JSON.parse(u.d['padel.club']));HIST=JSON.parse(u.d['padel.hist']);PLAYS=JSON.parse(u.d['padel.plays']);RO=null;render();toast('Stand davor wiederhergestellt')}}])}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.mg;if(k&&MG){MG.ch[k]=e.target.checked;render()}});
+snapNow();
 /* ---------- Datensicherung: alle lokalen Daten als JSON exportieren / mit Prüfung einspielen ---------- */
 const BK_KEYS=['padel.state','padel.hist','padel.players','padel.groups','padel.courts','padel.board','padel.plays','padel.club'];
 const bStr=(v,n)=>String(v==null?'':v).slice(0,n),bInt=v=>Number.isInteger(v)&&v>=0&&v<=9999,bPair=a=>Array.isArray(a)&&a.length===2&&a.every(bInt),bObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -1077,18 +1190,21 @@ function bkApply(o){const before={};try{Object.keys(o).forEach(k=>{before[k]=loc
   catch(e){Object.entries(before).forEach(([k,v])=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}});toast('Nicht genug Speicher, nichts geändert');return}
   if(o['padel.state']){M=o['padel.state'].M;H=[];RV=null}if(o['padel.hist'])HIST=o['padel.hist'];if(o['padel.players'])sp.pl=o['padel.players'];if(o['padel.groups'])sp.grp=o['padel.groups'];if('padel.courts' in o)sp.cn=o['padel.courts'];
   sp.courts=0;sp.rounds=0;SWP=null;if(o['padel.board']){CB=o['padel.board'];CBH=[]}if(o['padel.plays'])PLAYS=o['padel.plays'];
-  if(o['padel.club']){const c=o['padel.club'];Object.assign(C,{mem:c.mem,ev:c.ev,tx:c.tx,set:{...SET0,...c.set}});clubUp();EF=null;CV.tab='ev';CV.id=null}
+  if(o['padel.club'])clubLoad(o['padel.club'])
   RO=null;view='home';render();window.scrollTo(0,0);toast('Sicherung eingespielt')}
 async function bkImport(f){if(!f)return;if(f.size>5*1024*1024){toast('Datei zu groß (max. 5 MB)');return}
   let r;try{r=bkCheck(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}catch(e){dlg(`<p><b>Einspielen nicht möglich</b><br>${esc(e instanceof SyntaxError||e instanceof TypeError||!e.message?'Die Datei ist keine gültige Sicherung.':e.message)}</p>`,[{t:'OK'}]);return}
-  dlg(`<p><b>Sicherung einspielen?</b><br>${r.ts?'Vom '+esc(fmtD(r.ts))+'. ':''}Enthält: ${esc(r.L.join(', ')||'Einstellungen')}.${r.skip?`<br><b>${r.skip} beschädigte Einträge werden ausgelassen.</b>`:''}<br><span class="hint">Diese Daten werden auf dem Gerät ersetzt. Tipp: vorher selbst eine Sicherung erstellen.</span></p>`,[{t:'Abbrechen'},{t:'Ersetzen',p:1,f:()=>bkApply(r.out)}])}
+  const mg=MKEYS.some(k=>r.out[k]);
+  dlg(`<p><b>Sicherung einspielen?</b><br>${r.ts?'Vom '+esc(fmtD(r.ts))+'. ':''}Enthält: ${esc(r.L.join(', ')||'Einstellungen')}.${r.skip?`<br><b>${r.skip} beschädigte Einträge werden ausgelassen.</b>`:''}<br><span class="hint">${mg?'<b>Zusammenführen</b> ergänzt deine Daten und zeigt vorher, was sich ändert. <b>Ersetzen</b> überschreibt sie.':'Diese Daten werden auf dem Gerät ersetzt.'}</span></p>`,[{t:'Abbrechen'},{t:'Ersetzen',p:!mg,f:()=>bkApply(r.out)},...(mg?[{t:'Zusammenführen',p:1,f:()=>{MG={out:r.out,ts:r.ts,ch:{},now:Date.now()};view='mg';render();window.scrollTo(0,0)}}]:[])])}
 document.addEventListener('change',e=>{if(e.target.id==='bkfile'){const f=e.target.files&&e.target.files[0];bkImport(f);e.target.value=''}});
 function viewBk(){return `<div class="sec"><h2>Datensicherung</h2><p class="hint">Sichert alles in einer Datei: Termine, Kassa, Mitglieder, Verlauf, laufendes Spiel, Spielerliste und Taktikboard. Auf einem anderen Gerät einspielen, um umzuziehen.</p></div>
   <button class="cta" data-a="bkexp">Sicherung erstellen</button><button data-a="bkimp" style="width:100%;margin-top:10px">Sicherung einspielen</button><input type="file" id="bkfile" accept=".json,application/json" hidden>
-  <p class="hint" style="margin-top:12px">Alle Daten liegen nur auf diesem Gerät. Die Datei enthält Namen und Beträge, gib sie nur an Vertrauenspersonen weiter.</p>`}
+  <p class="hint" style="margin-top:12px">Alle Daten liegen nur auf diesem Gerät. Die Datei enthält Namen und Beträge, gib sie nur an Vertrauenspersonen weiter.</p>
+  <div class="sec"><h2>Mit anderen abgleichen</h2><ol class="hnew"><li>Alle schicken ihre Sicherung an eine Person, zum Beispiel den Kassier.</li><li>Diese Person spielt jede Datei ein und wählt <b>Zusammenführen</b>.</li><li>Danach schickt sie eine neue Sicherung an alle zurück. Die anderen wählen ebenfalls <b>Zusammenführen</b>.</li></ol>
+  ${(u=>u&&u.ts?`<button data-a="mgundo" style="width:100%;margin-top:10px;padding:8px">Letztes Zusammenführen rückgängig<small style="display:block;font-weight:400">vom ${esc(fmtD(u.ts))}</small></button>`:'')(LS.get(UNDO,null))}</div>`}
 /* ---------- Info und Anleitung. REGEL: bei jeder neuen VERSION diesen Text prüfen und HELP_NEW ersetzen. ---------- */
 const VERSION='1.0.0 · Dez 2026';
-const HELP_NEW=['Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
+const HELP_NEW=['Daten mehrerer Geräte zusammenführen, mit Vorschau und Rückgängig','Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
 const HELP=[
  ['Schnellstart',`<ol><li><b>Kader</b> anlegen: alle Namen einmal eintragen.</li>
   <li>Am Startbildschirm <b>Match</b> oder eine Turnierart wählen und antippen, wer mitspielt. Gäste kannst du daneben eintragen.</li>
@@ -1121,7 +1237,12 @@ const HELP=[
  ['Regelkunde',`<ul><li>Suchfeld oben: Bei mehreren Wörtern müssen alle vorkommen, Umlaute sind egal.</li>
   <li>„Neu“ markiert Änderungen ab 2026. Verbindlich ist immer der Originaltext.</li></ul>`],
  ['Ergebnisse teilen',`<ul><li>In einem Spiel oder im Verlauf: als Bild oder als Texttabelle für WhatsApp. Turniertabellen gibt es auch als CSV.</li></ul>`],
- ['Datensicherung und Installation',`<ul><li><b>Datensicherung</b>: „Sicherung erstellen“ schreibt alles in eine Datei, „Sicherung einspielen“ ersetzt nach einer Rückfrage die Daten auf dem Gerät.</li>
+ ['Mit anderen abgleichen',`<ul><li>Alle schicken ihre Sicherung an eine Person. Sie führt die Dateien nacheinander zusammen und schickt das Ergebnis an alle zurück, die es ebenfalls zusammenführen.</li>
+  <li>Bei Zu- und Absagen gilt je Person die neueste Antwort, bei geänderten Terminen die neuere Fassung. Gelöschtes bleibt gelöscht.</li>
+  <li>Gleiche Personen, Termine und Buchungen erkennt die App und zeigt sie dir vorher. Bei unterschiedlichen Abrechnungen fragt sie nach.</li>
+  <li>Dieselbe Datei zweimal einzuspielen schadet nicht. Unter „Datensicherung“ machst du das letzte Zusammenführen rückgängig.</li>
+  <li>Uhrzeit und Datum sollen auf allen Geräten stimmen, denn die neuere Änderung gewinnt.</li></ul>`],
+ ['Datensicherung und Installation',`<ul><li><b>Datensicherung</b>: „Sicherung erstellen“ schreibt alles in eine Datei, „Sicherung einspielen“ liest sie ein. Dabei wählst du „Ersetzen“ oder „Zusammenführen“.</li>
   <li>Sichere regelmäßig. Löschst du die Browserdaten, sind sonst auch Termine und Kassa weg.</li>
   <li><b>Als App installieren</b> (Web-Version): in Chrome Menü ⋮ öffnen, dann „Zum Startbildschirm hinzufügen“. Die App läuft danach auch ohne Netz.</li>
   <li>Updates kommen beim nächsten Öffnen mit Netz. Siehst du noch die alte Fassung, schließ die App ganz und öffne sie neu.</li></ul>`]];
@@ -1143,7 +1264,7 @@ function viewInfo(){const link=([t,u])=>`<a href="${u}" target="_blank" rel="noo
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
-  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();else if(view==='info')h=viewInfo();else if(view==='help')h=viewHelp();
+  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();else if(view==='mg'&&MG)h=viewMerge();else if(view==='info')h=viewInfo();else if(view==='help')h=viewHelp();
   else if(M){h=M.mode==='match'?viewPD():TV?viewTour():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
@@ -1157,11 +1278,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   const CM=view==='old'?RO:M;
   {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
   switch(a){
+  case'mgc':if(MG)MG.ch[b.dataset.i]=v==='F'?'F':'L';break;case'mgok':if(MG)mgApply();return;case'mgundo':mgUndo();return;
   case'info':case'help':view=a;window.scrollTo(0,0);break;
   case'bk':view='bk';window.scrollTo(0,0);break;case'bkexp':bkExport();return;case'bkimp':document.getElementById('bkfile').click();return;
   case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
   case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
-  case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('padel.hist',HIST);if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}
+  case'hdel':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;dlg(`<p><b>Spiel löschen?</b><br>${esc(e.ti)}<br><span class="hint">${esc(fmtD(e.ts))}</span></p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{HIST=HIST.filter(x=>x.id!==e.id);LS.set('padel.hist',HIST);C.del['h'+e.id]=Date.now();clubSave();if(M&&M.hid===e.id){delete M.hid;delete M.savedRev}render()}}]);return}
   case'save':archive();break;
   case'coach':view='coach';window.scrollTo(0,0);break;
   case'rules':view='rules';window.scrollTo(0,0);break;
@@ -1171,7 +1293,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'cbg':if(v==='own'||PREG.some(g=>g[0]===v))cbg=v;break;
   case'cbsave':cbStore();return;
   case'cbload':cbLoad(v);break;
-  case'cbdel':{const p=PLAYS.find(x=>String(x.id)===v);if(!p)return;dlg(`<p><b>Situation löschen?</b><br>${esc(p.t)}</p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{PLAYS=PLAYS.filter(x=>x.id!==p.id);LS.set('padel.plays',PLAYS);render()}}]);return}
+  case'cbdel':{const p=PLAYS.find(x=>String(x.id)===v);if(!p)return;dlg(`<p><b>Situation löschen?</b><br>${esc(p.t)}</p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{PLAYS=PLAYS.filter(x=>x.id!==p.id);LS.set('padel.plays',PLAYS);C.del['p'+p.id]=Date.now();clubSave();render()}}]);return}
   case'cbstep':cbStep(v==='-1'?-1:1);break;
   case'cbpre':cbApplyPre(+v);break;
   case'cbvar':{const c=cbCur();if(c)cbApplyPre(c.i,+v);break}
