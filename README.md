@@ -14,7 +14,7 @@ Taktikboard: 15 Situationen mit 39 Varianten von Aufschlag bis Bajada, je mit Au
 Info und Anleitung am Startbildschirm. Bei jeder neuen Version `VERSION`, `HELP` und `HELP_NEW` in `index.html` anpassen
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
 Termine: Kalender, Zu- und Absagen mit Warteliste, Anwesenheit und Teilnahmestatistik
-Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen
+Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen; Gastspieler je Termin mit eigenem Abschnitt
 Kader: Spielerliste einmal anlegen, für Match, Turnier und Termin nur noch auswählen
 Datensicherung: alle Daten als JSON-Datei sichern und auf einem anderen Gerät einspielen, mit Prüfung und Bestätigung
 Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
