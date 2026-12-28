@@ -15,6 +15,7 @@ Info und Anleitung am Startbildschirm. Bei jeder neuen Version `VERSION`, `HELP`
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
 Termine: Kalender, Antworten Ja, Reserve oder Nein mit Warteliste, Anmeldeschluss, Erinnerung und Verlauf mit Zeitstempel, Anwesenheit und Teilnahmestatistik
 Kassa: Anzahl Courts × Courtpreis je Saison, gleichmäßig auf alle Spieler und Gäste aufgeteilt, offene Beträge, Zahlungen
+Spieltag abschließen: Turnierspieler als „hat gespielt“ in den Termin übernehmen, dann abrechnen
 Kader: Spielerliste einmal anlegen, für Match, Turnier und Termin nur noch auswählen
 Datensicherung: alle Daten als JSON-Datei sichern und auf einem anderen Gerät einspielen, mit Prüfung und Bestätigung
 Daten mehrerer Geräte zusammenführen: Abgleich je Person, Termin und Buchung, mit Vorschau, Rückfragen und Rückgängig

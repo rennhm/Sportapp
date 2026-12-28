@@ -424,8 +424,8 @@ function viewAM(){amAhead(M);const m=M,last=m.rounds.length-1,ri=amRi(),r=m.roun
    <button data-a="amm" data-c="${ci}" data-t="${x}" aria-label="minus">−</button><input inputmode="numeric" data-am="${ci}" data-t="${x}" value="${c.s[x]}" aria-label="Punkte"><button data-a="amp" data-c="${ci}" data-t="${x}" aria-label="plus">+</button></div>`).join('')}</div>`}).join('');
   if(r.sit.length)h+=`<p class="hint">Pause: ${r.sit.map(nm).join(', ')}</p>`;
   if(ri<last)h+=`<p class="hint">Korrekturen zählen sofort in der Tabelle. Bereits ausgeloste Runden bleiben gleich.</p><button class="cta" data-a="amrv" data-v="${last}">Zur aktuellen Runde</button>`;
-  else if(fin)h+=`<div class="win">Turnier beendet – Sieger: ${esc(amStand(m)[0].nm)}</div>${saveBtn(m)}<div class="sec"><h2>Zusatzrunde spielen</h2><div class="chips">${HOW.map(([k,l])=>`<button class="chip" data-a="amnext" data-v="${k}">${l}</button>`).join('')}</div></div>`;
-  else h+=(open>=0&&open<ri?`<p class="hint">Runde ${open+1} ist noch nicht vollständig.</p>`:'')+`<button class="cta" data-a="amnext" ${open<0?'':'disabled'}>Nächste Runde</button>`;
+  else if(fin)h+=`<div class="win">Turnier beendet – Sieger: ${esc(amStand(m)[0].nm)}</div>${dayBtn(m,1)}${saveBtn(m)}<div class="sec"><h2>Zusatzrunde spielen</h2><div class="chips">${HOW.map(([k,l])=>`<button class="chip" data-a="amnext" data-v="${k}">${l}</button>`).join('')}</div></div>`;
+  else h+=(open>=0&&open<ri?`<p class="hint">Runde ${open+1} ist noch nicht vollständig.</p>`:'')+`<button class="cta" data-a="amnext" ${open<0?'':'disabled'}>Nächste Runde</button>`+(open<0?dayBtn(m):'');
   return h+amTable(m)}
 function amTable(m){const S=amStand(m),g=i=>m.mode==='mix'?` <small>${m.grp[i]?'B':'A'}</small>`:'';
   return `<div class="sec"><h2>Tabelle${m===M?'':' · '+amName(m)+', '+m.rounds.length+' Runden'}</h2><div class="scroll"><table class="amt"><thead><tr><th>#&nbsp;${m.mode==='tam'?'Team':'Spieler'}</th><th>Pkt</th><th>Sp</th><th>S–U–N</th><th>+/−</th><th>Ø</th></tr></thead><tbody>
@@ -977,6 +977,26 @@ function clubMembers(){const A=memAct(),off=byName(C.mem.filter(m=>m.off));
   ${sp.pl.some(n=>!C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))?'<button style="margin-top:10px" data-a="climp">Namen aus der Turnierliste übernehmen</button>':''}</div>
   ${off.length?`<div class="sec"><h2>Ausgetreten</h2>${off.map(m=>`<div class="acc"><span class="accn">${esc(m.n)}</span><button data-a="clback" data-v="${esc(m.id)}">Reaktivieren</button></div>`).join('')}</div>`:''}
   <div class="sec"><h2>Datensicherung</h2><p class="hint">Termine und Kassa liegen nur auf diesem Gerät. Sichere sie regelmäßig.</p><button data-a="bk" style="margin-top:8px">Zur Datensicherung</button></div>`}
+/* ---------- Spieltag abschließen: Turnierspieler als „hat gespielt“ in einen Termin übernehmen. Gebucht wird erst beim Abrechnen. ---------- */
+let SD=null;
+const dayBtn=(m,p)=>m.sd&&evOf(m.sd)?`<button data-a="clev" data-v="${esc(m.sd)}" style="width:100%;margin-top:10px">Spieltag übernommen, zum Termin</button>`:`<button data-a="day" ${p?'class="cta"':'style="width:100%;margin-top:10px"'}>Spieltag abschließen</button>`;
+const dayFind=n=>{const k=n.toLowerCase(),f=t=>C.mem.find(m=>t(m)&&kName(m).toLowerCase()===k);return f(m=>!m.off&&!m.g)||f(m=>m.g)||f(m=>m.off)};
+const dayEv=()=>evSort(C.ev.filter(e=>e.d===SD.day)),dayId=i=>{const m=dayFind(M.pl[i]);return m?m.id:SD.map[i]||''};
+function dayOpen(){const t=M.t0||Date.now();SD={day:iso(new Date(t)),t,map:{},ev:'new'};const e=dayEv().find(x=>!x.closed);if(e)SD.ev=e.id;view='day'}
+function viewDay(){const E=dayEv(),open=E.filter(e=>!e.closed),cl=E.filter(e=>e.closed),e=SD.ev==='new'?null:evOf(SD.ev),un=M.pl.map((n,i)=>[n,i]).filter(([n])=>!dayFind(n)),ids=M.pl.map((_,i)=>dayId(i)).filter(Boolean),miss=e?evIn(e).filter(i=>!ids.includes(i)&&!(e.was||[]).includes(i)):[];
+  const ch=(v,l,d)=>`<button class="chip ${SD.ev===v?'on':''}" data-a="dayev" data-v="${esc(v)}" aria-pressed="${SD.ev===v}">${l}<small>${d}</small></button>`;
+  return `<div class="sec"><h2>Spieltag abschließen</h2><p class="hint">Übernimmt die ${M.pl.length} Turnierspieler als „hat gespielt“. Gebucht wird noch nichts, abrechnen tust du danach beim Termin.</p></div>
+  <div class="sec"><h2>Termin am ${esc(fDay(SD.day))}</h2><div class="chips">${open.map(x=>ch(x.id,esc(x.t),esc(x.s)+(x.loc?' · '+esc(x.loc):'')+' · '+evYes(x).length+' zugesagt')).join('')}${ch('new','Neuer Termin',ctTxt(M.courts)+', danach änderbar')}</div>${cl.length?`<p class="hint">Schon abgerechnet und deshalb nicht wählbar: ${cl.map(x=>esc(x.t)+' '+esc(x.s)).join(', ')}</p>`:''}</div>
+  ${un.length?`<div class="sec"><h2>Nicht im Kader (${un.length})</h2><p class="hint">Als Gast eintragen oder einem Spieler im Kader zuordnen.</p>${un.map(([n,i])=>`<div class="acc"><span class="accn"><b>${esc(n)}</b></span><select data-day="${i}" aria-label="${esc(n)} zuordnen"><option value="">Neuer Gast</option>${memAct().filter(m=>!M.pl.some(p=>dayFind(p)===m)).map(m=>`<option value="${esc(m.id)}" ${SD.map[i]===m.id?'selected':''}>${esc(m.n)}</option>`).join('')}</select></div>`).join('')}</div>`:''}
+  ${miss.length?`<div class="sec"><h2>Zugesagt, aber nicht im Turnier</h2><p class="hint">${miss.map(i=>esc(mLbl(i))).join(', ')}. ${C.set.noshow?'Sie gelten als gefehlt und zahlen mit.':'Sie gelten als gefehlt.'} Wer trotzdem gespielt hat, bekommt beim Termin ein Häkchen.</p></div>`:''}
+  <button class="cta" data-a="dayok">Übernehmen und zum Termin</button><button data-a="dayno" style="width:100%;margin-top:10px">Abbrechen</button>`}
+function dayApply(){const ids=M.pl.map((_,i)=>dayId(i)),set=ids.filter(Boolean);if(new Set(set).size!==set.length){toast('Zwei Namen sind derselben Person zugeordnet');return}
+  let e=SD.ev==='new'?null:evOf(SD.ev);if(SD.ev!=='new'&&(!e||e.closed)){toast('Termin ist nicht mehr offen');return}
+  ids.forEach((id,i)=>{if(!id){let n=M.pl[i],k=2;while(C.mem.some(m=>m.n.toLowerCase()===n.toLowerCase()))n=M.pl[i].slice(0,25)+' ('+k+++')';const m={id:uid(),n,g:1};C.mem.push(m);ids[i]=m.id}});
+  if(!e){const l=evSort(C.ev).pop(),t=new Date(SD.t);e={id:uid(),t:l?l.t:'Padel',d:SD.day,s:p2(t.getHours())+':'+p2(t.getMinutes()),e:'',loc:l?l.loc:'',max:0,mode:'split',ct:M.courts,cp:null,cost:0,fee:0,ro:null,rc:null,rm:null,paid:true,resp:{},was:null,waive:[],pays:[],closed:false};C.ev.push(e)}
+  else if(!e.ct&&!e.cost)e.ct=M.courts;
+  e.was=[...new Set([...(e.was||[]),...ids])];clubSave();M.sd=e.id;SD=null;CV.mon=e.d.slice(0,7);CV.day=null;goClub('one',e.id);render();toast(ids.length+' Spieler übernommen')}
+document.addEventListener('change',x=>{const i=x.target.dataset&&x.target.dataset.day;if(i!==undefined&&SD){SD.map[i]=x.target.value;render()}});
 function viewClub(){if(CV.tab==='form'&&EF)return clubForm();if(CV.tab==='one')return clubEvent();if(CV.tab==='mem1')return clubMember();
   return `<div class="seg segc">${[['ev','Termine'],['stat','Statistik'],['cash','Kassa'],['mem','Kader']].map(([k,l])=>`<button class="${CV.tab===k?'on':''}" data-a="cltab" data-v="${k}">${l}</button>`).join('')}</div>`+({stat:clubStat,cash:clubCash,mem:clubMembers}[CV.tab]||clubEvents)()}
 const csvC=v=>{v=String(v??'').replace(/[;\r\n]/g,',');return /^[=+@\t-]/.test(v)&&!/^-?\d+(,\d+)?$/.test(v)?"'"+v:v},csvE=c=>(c/100).toFixed(2).replace('.',',');
@@ -1185,7 +1205,7 @@ const BK_KEYS=['padel.state','padel.hist','padel.players','padel.groups','padel.
 const bStr=(v,n)=>String(v==null?'':v).slice(0,n),bInt=v=>Number.isInteger(v)&&v>=0&&v<=9999,bPair=a=>Array.isArray(a)&&a.length===2&&a.every(bInt),bObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 /* Baut ein Spiel nur aus bekannten, geprüften Feldern neu auf; sonst null */
 function normGame(m){if(!bObj(m))return null;
-  const x={done:m.done===true,mlabel:bStr(m.mlabel,80)};['rev','savedRev'].forEach(k=>{if(bInt(m[k]))x[k]=m[k]});if(Number.isFinite(m.hid))x.hid=m.hid;
+  const x={done:m.done===true,mlabel:bStr(m.mlabel,80)};['rev','savedRev'].forEach(k=>{if(bInt(m[k]))x[k]=m[k]});if(Number.isFinite(m.hid))x.hid=m.hid;if(Number.isFinite(m.t0)&&Math.abs(m.t0)<8e15)x.t0=m.t0;if(typeof m.sd==='string'&&m.sd.length<=40)x.sd=m.sd;
   if(m.mode==='match'){const c=m.cfg;if(!bObj(c)||![1,3].includes(c.bestOf)||![4,6,9].includes(c.games)||!['adv','golden','star'].includes(c.deuce))return null;
     if(!Array.isArray(m.names)||m.names.length!==2||!bPair(m.g)||!bPair(m.p)||!Array.isArray(m.sets)||m.sets.length>3)return null;
     if(!m.sets.every(s=>bObj(s)&&bPair(s.g)&&(s.tb==null||s.tb===false||bPair(s.tb))&&(!s.stb||bPair(s.tb))))return null;
@@ -1247,7 +1267,7 @@ function viewBk(){return `<div class="sec"><h2>Datensicherung</h2><p class="hint
   ${(u=>u&&u.ts?`<button data-a="mgundo" style="width:100%;margin-top:10px;padding:8px">Letztes Zusammenführen rückgängig<small style="display:block;font-weight:400">vom ${esc(fmtD(u.ts))}</small></button>`:'')(LS.get(UNDO,null))}</div>`}
 /* ---------- Info und Anleitung. REGEL: bei jeder neuen VERSION diesen Text prüfen und HELP_NEW ersetzen. ---------- */
 const VERSION='1.0.0 · Dez 2026';
-const HELP_NEW=['Neue Termine: Anmeldeschluss 24 Stunden und Erinnerung 48 Stunden vor Beginn vorausgefüllt','Erinnerung vor dem Anmeldeschluss, mit WhatsApp-Text an alle ohne Antwort','Termine: Ja, Reserve oder Nein, Anmeldeschluss und Verlauf aller Antworten mit Uhrzeit','Daten mehrerer Geräte zusammenführen, mit Vorschau und Rückgängig','Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
+const HELP_NEW=['Nach dem Turnier „Spieltag abschließen“: Spieler in den Termin übernehmen und abrechnen','Neue Termine: Anmeldeschluss 24 Stunden und Erinnerung 48 Stunden vor Beginn vorausgefüllt','Erinnerung vor dem Anmeldeschluss, mit WhatsApp-Text an alle ohne Antwort','Termine: Ja, Reserve oder Nein, Anmeldeschluss und Verlauf aller Antworten mit Uhrzeit','Daten mehrerer Geräte zusammenführen, mit Vorschau und Rückgängig','Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
 const HELP=[
  ['Schnellstart',`<ol><li><b>Kader</b> anlegen: alle Namen einmal eintragen.</li>
   <li>Am Startbildschirm <b>Match</b> oder eine Turnierart wählen und antippen, wer mitspielt. Gäste kannst du daneben eintragen.</li>
@@ -1262,6 +1282,7 @@ const HELP=[
   <li>Gespielt wird bis zur Punktesumme (16, 21, 24 oder 32). Trag ein Team ein, das andere rechnet die App aus. Mit − und + zählst du Punkt für Punkt.</li>
   <li><b>Turnieransicht</b> oben zeigt die kommenden Matches, gespielte Runden und die Tabelle. Bei Mexicano steht die nächste Runde erst fest, wenn die laufende fertig ist.</li>
   <li>Mit ‹ › blätterst du zu früheren Runden und kannst Ergebnisse korrigieren.</li>
+  <li><b>Spieltag abschließen</b> übernimmt die Turnierspieler als „hat gespielt“ in den Termin des Tages oder legt einen neuen an. Danach prüfst du den Termin und tippst auf „Abrechnen“.</li>
   <li>In der Tabelle: Pkt = Punkte, Sp = Spiele, S–U–N = Siege, Unentschieden, Niederlagen, Ø = Punkte pro Spiel.</li></ul>`],
  ['Termine und Kassa',`<ul><li><b>Termin anlegen</b>: Datum, Ort, Höchstzahl, Anzahl Courts und Kosten. „Wöchentlich“ legt mehrere Termine auf einmal an.</li>
   <li>Je Spieler wählst du <b>Ja</b>, <b>Reserve</b> oder <b>Nein</b>, nochmal antippen nimmt die Antwort zurück. Über der Höchstzahl kommen weitere Zusagen automatisch auf die Warteliste. Reserve heißt: springt nur bei Bedarf ein und zahlt nur, wer wirklich spielt.</li>
@@ -1298,7 +1319,7 @@ function viewHelp(){return `<div class="sec"><h2>Anleitung</h2><p class="hint">S
   <div class="sec"><h2>Neu in dieser Version</h2><ul class="hnew">${HELP_NEW.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
 /* Platzhalter: bewusst ohne Eingabe und ohne Speicher, bis es gemeinsame Daten auf einem Server gibt */
 function viewChat(){return `<div class="sec"><h2>Chat</h2></div><div class="cts"><b>Noch nicht verfügbar</b><p class="hint">Der Chat braucht einen Server, über den die Nachrichten alle Mitglieder erreichen. Sobald es ihn gibt, wird er hier freigeschaltet.</p></div>
-  <div class="sec"><h2>Mit dem Server geplant</h2><ul class="hnew"><li>Chat für den Verein und zu einzelnen Terminen</li><li>Push-Benachrichtigung bei neuen Terminen und als Erinnerung vor dem Anmeldeschluss</li><li>Selbst zu- und absagen, mit Sperre nach dem Anmeldeschluss</li></ul></div>
+  <div class="sec"><h2>Mit dem Server geplant</h2><ul class="hnew"><li>Ein gemeinsamer Chat für den Verein</li><li>Push-Benachrichtigung bei neuen Terminen, Erinnerung vor dem Anmeldeschluss nur an Spieler ohne Antwort</li><li>Selbst zu- und absagen, mit Sperre nach dem Anmeldeschluss</li></ul></div>
   <div class="sec"><h2>Bis dahin</h2><p class="hint">Beim Termin gibt es fertige WhatsApp-Texte, auch für die Erinnerung an alle, die noch nicht geantwortet haben.</p><button data-a="club" style="margin-top:8px">Zu den Terminen</button></div>`}
 function viewInfo(){const link=([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
   return `<div class="info"><div class="sec"><h2>Info</h2></div><p><b>Padel</b>, Version ${esc(VERSION)}. Hilfsmittel für den Verein: Spielstand, Turniere, Termine, Kassa, Kader, Taktikboard und Regelkunde.</p>
@@ -1315,7 +1336,7 @@ function viewInfo(){const link=([t,u])=>`<a href="${u}" target="_blank" rel="noo
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
-  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();else if(view==='mg'&&MG)h=viewMerge();else if(view==='chat')h=viewChat();else if(view==='info')h=viewInfo();else if(view==='help')h=viewHelp();
+  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();else if(view==='mg'&&MG)h=viewMerge();else if(view==='day'&&SD&&M&&M.pl)h=viewDay();else if(view==='chat')h=viewChat();else if(view==='info')h=viewInfo();else if(view==='help')h=viewHelp();
   else if(M){h=M.mode==='match'?viewPD():TV?viewTour():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
@@ -1330,6 +1351,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
   switch(a){
   case'mgc':if(MG)MG.ch[b.dataset.i]=v==='F'?'F':'L';break;case'mgok':if(MG)mgApply();return;case'mgundo':mgUndo();return;
+  case'day':if(M&&M.pl){dayOpen();window.scrollTo(0,0)}break;case'dayev':if(SD)SD.ev=v;break;case'dayno':SD=null;view='play';break;case'dayok':if(SD&&M)dayApply();return;
   case'remok':{const e=evOf(v);if(e){e.rd=Date.now();clubSave()}break}
   case'chat':case'info':case'help':view=a;window.scrollTo(0,0);break;
   case'bk':view='bk';window.scrollTo(0,0);break;case'bkexp':bkExport();return;case'bkimp':document.getElementById('bkfile').click();return;
@@ -1373,7 +1395,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'kall':memAct().forEach(m=>{if(sp.pl.length<24)plAdd(kName(m))});plSave();break;
   case'knone':sp.pl=[];sp.grp={};plSave();break;
   case'startam':{const n=sp.pl.length,grp=sp.pl.map(grpOf),P=amPlan(sp.mode,n,grp,sp.courts);if(!P.ok)return;const courts=clampInt(sp.courts||P.maxC,1,P.maxC,P.maxC);
-    M={mode:sp.mode,pl:[...sp.pl],target:sp.target,courts,cn:sp.cn.split(/[,;]/).map(x=>x.trim().slice(0,14)).filter(Boolean).slice(0,courts),total:clampInt(sp.rounds||P.defR,1,40,P.defR),rounds:[],done:false};
+    M={mode:sp.mode,pl:[...sp.pl],target:sp.target,courts,cn:sp.cn.split(/[,;]/).map(x=>x.trim().slice(0,14)).filter(Boolean).slice(0,courts),total:clampInt(sp.rounds||P.defR,1,40,P.defR),rounds:[],done:false,t0:Date.now()};
     if(M.mode==='mix')M.grp=grp;M.ord=shuffle([...Array(M.mode==='tam'?n/2:n).keys()]);
     M.mlabel=`${amName(M)} · ${amUnits(M)} · ${M.target} Pkt`;
     M.rounds.push(amRound(M));amAhead(M);H=[];RV=null;TV=false;view='play';wake();break}
@@ -1414,6 +1436,7 @@ window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.inne
   if(view==='play'&&TV&&M&&M.mode!=='match'){TV=false;render();return true}
   if(view==='club'&&['form','one','mem1'].includes(CV.tab)){EF=null;goClub(CV.tab==='mem1'?'cash':'ev');render();return true}
   if(view==='old'){view='hist';RO=null;render();return true}
+  if(view==='day'){SD=null;view='play';render();return true}
   if(view!=='home'){view='home';render();window.scrollTo(0,0);return true}return false};
 if(M&&!M.done)view='play';
 render();
