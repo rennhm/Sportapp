@@ -898,12 +898,17 @@ function clubEvents(){const[y,mo]=CV.mon.split('-').map(Number),first=new Date(y
   <button class="cta" data-a="clnew">Termin anlegen${CV.day?' am '+esc(fDay(CV.day)):''}</button>
   <div class="sec"><h2>${CV.day?esc(fDay(CV.day)):'Termine im Monat'}</h2>${L.map(evCard).join('')||'<p class="hint">Keine Termine.</p>'}</div>
   ${todo.length&&!CV.day?`<div class="sec"><h2>Noch abzurechnen</h2>${todo.map(evCard).join('')}</div>`:''}`}
-const formOf=e=>({id:e.id,t:e.t,d:e.d,s:e.s,e:e.e,loc:e.loc,max:e.max?String(e.max):'',mode:e.mode==='fix'?'fix':'split',ct:String(e.ct||1),cp:(p=>p==null?'':eur(p).slice(2))(e.ct?e.cp:e.cost||null),fee:e.fee?eur(e.fee).slice(2):'',rep:'1',ro:e.ro||'',rc:e.rc||'',rm:e.rm||'',d0:e.d});
+/* Vorgabe: Anmeldeschluss 24 Stunden, Erinnerung 48 Stunden vor Beginn. Liegt ein Zeitpunkt schon in der Vergangenheit, bleibt er leer.
+   auto = Feld noch nicht von Hand geändert. Ein früher gesetzter Anmeldeschluss zieht die Erinnerung auf 24 Stunden davor vor. */
+const futDT=x=>isDT(x)&&regAt(x)>Date.now()?x:'',defRc=(d,s)=>futDT(addDays(d,-1)+'T'+s);
+const defRm=(d,s,rc)=>{if(!isDT(rc))return'';const x=addDays(d,-2)+'T'+s;return futDT(x<rc?x:shDT(rc,-1))};
+function regFill(f){if(!isDay(f.d)||!f.s)return;if(f.auto.rc)f.rc=defRc(f.d,f.s);if(f.auto.rm)f.rm=defRm(f.d,f.s,f.rc);['rc','rm'].forEach(k=>{const i=document.getElementById('ef_'+k);if(i&&f.auto[k])i.value=f[k]})}
+const formOf=e=>({id:e.id,t:e.t,d:e.d,s:e.s,e:e.e,loc:e.loc,max:e.max?String(e.max):'',mode:e.mode==='fix'?'fix':'split',ct:String(e.ct||1),cp:(p=>p==null?'':eur(p).slice(2))(e.ct?e.cp:e.cost||null),fee:e.fee?eur(e.fee).slice(2):'',rep:'1',ro:e.ro||'',rc:e.rc||'',rm:e.rm||'',d0:e.d,auto:{rc:!!e.rc&&e.rc===addDays(e.d,-1)+'T'+e.s,rm:!!e.rm&&e.rm===addDays(e.d,-2)+'T'+e.s}});
 function clubForm(){const f=EF,inp=(k,l,x)=>`<label><span class="lbl">${l}</span><input id="ef_${k}" data-ef="${k}" value="${esc(f[k])}" ${x||''}></label>`;
   return clubBack()+`<div class="sec"><h2>${f.id?'Termin bearbeiten':'Neuer Termin'}</h2>${inp('t','Bezeichnung','maxlength="40"')}
   <div class="grid2 gt">${inp('d','Datum','type="date"')}${inp('loc','Ort oder Platz','maxlength="40"')}${inp('s','Beginn','type="time"')}${inp('e','Ende','type="time"')}
   ${inp('max','Höchstzahl Spieler (optional)','inputmode="numeric" maxlength="3"')}${f.id?'':inp('rep','Wöchentlich, Anzahl Termine','inputmode="numeric" maxlength="2"')}</div></div>
-  <div class="sec"><h2>Anmeldung (optional)</h2><div class="gt" style="display:grid;gap:10px">${inp('rc','Anmelden bis','type="datetime-local"')}${inp('rm','Erinnerung am (vor dem Anmeldeschluss)','type="datetime-local"')}${inp('ro','Anmelden ab','type="datetime-local"')}</div><p class="hint">Antworten nach dem Anmeldeschluss bleiben möglich und werden im Verlauf markiert. Die Erinnerung zeigt die App beim Öffnen, Push-Nachrichten kommen erst mit dem Server.${f.id?'':' Bei wöchentlichen Terminen wandert der Zeitraum mit.'}</p></div>
+  <div class="sec"><h2>Anmeldung (optional)</h2><div class="gt" style="display:grid;gap:10px">${inp('rc','Anmelden bis','type="datetime-local"')}${inp('rm','Erinnerung am (vor dem Anmeldeschluss)','type="datetime-local"')}${inp('ro','Anmelden ab','type="datetime-local"')}</div><p class="hint">Vorgabe: Anmeldeschluss 24 Stunden und Erinnerung 48 Stunden vor Beginn, beides änderbar. Ist der Termin schon näher, bleiben die Felder leer. Antworten nach dem Anmeldeschluss bleiben möglich und werden im Verlauf markiert. Die Erinnerung zeigt die App beim Öffnen, Push-Nachrichten kommen erst mit dem Server.${f.id?'':' Bei wöchentlichen Terminen wandert der Zeitraum mit.'}</p></div>
   <div class="sec"><h2>Kosten</h2>${chips('clmode',{split:{l:'Auf alle aufteilen',d:'Endbetrag der Courts durch alle Spieler, auch Gäste'},fix:{l:'Eigener Betrag',d:'nur für diesen Termin, pro Person'}},f.mode)}
   <div class="grid2 gt">${inp('ct','Anzahl Courts','inputmode="numeric" maxlength="2"')}${inp('cp','Preis je Court (€)',`inputmode="decimal" maxlength="10" placeholder="${isDay(f.d)?eur(isSom(f.d)?C.set.cs:C.set.cw).slice(2):''}"`)}${f.mode==='fix'?inp('fee','Betrag pro Person (€)','inputmode="decimal" maxlength="10" placeholder="0,00"'):''}</div></div>
   <button class="cta" data-a="clsave">Speichern</button>`}
@@ -992,7 +997,7 @@ function saveForm(){const f=EF,t=f.t.trim(),ct=clampInt(f.ct,1,20,1),cp=f.cp.tri
   const ro=(f.ro||'').slice(0,16),rc=(f.rc||'').slice(0,16),rm=(f.rm||'').slice(0,16);if([ro,rc,rm].some(x=>x&&!isDT(x))||['rc','rm','ro'].some(k=>(document.getElementById('ef_'+k)||{validity:{}}).validity.badInput)){toast('Anmeldung: Datum und Uhrzeit vollständig angeben');return false}
   if(rc&&rc>f.d+'T'+f.s){toast('Der Anmeldeschluss muss vor dem Beginn liegen');return false}if(ro&&ro>=(rc||f.d+'T'+f.s)){toast('Die Anmeldung muss vor dem Anmeldeschluss beginnen');return false}
   if(rm&&!rc){toast('Für die Erinnerung zuerst „Anmelden bis“ festlegen');return false}if(rm&&rm>=rc){toast('Die Erinnerung muss vor dem Anmeldeschluss liegen');return false}if(rm&&ro&&rm<=ro){toast('Die Erinnerung muss nach dem Beginn der Anmeldung liegen');return false}
-  const reg=n=>({ro:shDT(ro,n)||null,rc:shDT(rc,n)||null,rm:shDT(rm,n)||null}),base={t,s:f.s,e:f.e,loc:f.loc.trim(),max,mode:f.mode,ct,cp,cost:0,fee};let id=f.id;
+  const reg=n=>{const d=addDays(f.d,n),c=f.auto.rc&&!f.id?defRc(d,f.s):shDT(rc,n);return{ro:shDT(ro,n)||null,rc:c||null,rm:(f.auto.rm&&!f.id?defRm(d,f.s,c):shDT(rm,n))||null}},base={t,s:f.s,e:f.e,loc:f.loc.trim(),max,mode:f.mode,ct,cp,cost:0,fee};let id=f.id;
   if(id)Object.assign(evOf(id),base,{d:f.d},reg(0));else for(let i=0;i<rep;i++){const e={id:uid(),d:addDays(f.d,7*i),...base,...reg(7*i),paid:true,resp:{},was:null,waive:[],pays:[],closed:false};C.ev.push(e);if(!i)id=e.id}
   clubSave();EF=null;CV.mon=f.d.slice(0,7);CV.day=null;toast(rep>1?rep+' Termine angelegt':'Gespeichert');goClub('one',id);return true}
 /* Liefert true = neu zeichnen, false = nichts tun, undefined = nicht zuständig */
@@ -1002,7 +1007,7 @@ function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
   case'cltab':EF=null;goClub(v);return true;
   case'clmon':{const[y,m]=CV.mon.split('-').map(Number);CV.mon=iso(new Date(y,m-1+(+v),1)).slice(0,7);CV.day=null;return true}
   case'clday':CV.day=CV.day===v?null:v;return true;
-  case'clnew':{const l=evSort(C.ev).pop();EF={id:null,t:l?l.t:'Padel',d:CV.day||(CV.mon===today().slice(0,7)?today():CV.mon+'-01'),s:l?l.s:'18:00',e:l?l.e:'20:00',loc:l?l.loc:'',max:l&&l.max?String(l.max):'',mode:'split',ct:String(l&&l.ct||1),cp:'',fee:l&&l.fee?eur(l.fee).slice(2):'',rep:'1'};EF.d0=EF.d;EF.rc=l?shDT(l.rc,dDiff(l.d,EF.d)):'';EF.ro=l?shDT(l.ro,dDiff(l.d,EF.d)):'';EF.rm=l?shDT(l.rm,dDiff(l.d,EF.d)):'';goClub('form');return true}
+  case'clnew':{const l=evSort(C.ev).pop();EF={id:null,t:l?l.t:'Padel',d:CV.day||(CV.mon===today().slice(0,7)?today():CV.mon+'-01'),s:l?l.s:'18:00',e:l?l.e:'20:00',loc:l?l.loc:'',max:l&&l.max?String(l.max):'',mode:'split',ct:String(l&&l.ct||1),cp:'',fee:l&&l.fee?eur(l.fee).slice(2):'',rep:'1'};EF.d0=EF.d;EF.ro='';EF.auto={rc:true,rm:true};regFill(EF);goClub('form');return true}
   case'clmode':if(EF)EF.mode=v==='fix'?'fix':'split';return true;
   case'clsave':return saveForm();
   case'clev':goClub('one',v);return true;
@@ -1013,7 +1018,7 @@ function clubAct(a,v,b){const e=evOf(CV.id);switch(a){
   case'clclose':e.fee=evFee(e);e.cost=evCost(e);e.pays=evPays(e);e.was=evWas(e);e.closed=true;clubSave();toast('Abgerechnet');return true;
   case'clwaive':{const w=new Set(e.waive||[]);w.has(v)?w.delete(v):w.add(v);e.waive=[...w];clubSave();return true}
   case'clopen':confirmDlg('Abrechnung wieder öffnen? Die Beträge verschwinden bis zur neuen Abrechnung aus den Konten.','Öffnen',()=>{e.closed=false});return false;
-  case'clcopy':{const n={...JSON.parse(JSON.stringify(e)),id:uid(),d:addDays(e.d,7),ro:shDT(e.ro,7)||null,rc:shDT(e.rc,7)||null,rm:shDT(e.rm,7)||null,rd:null,log:[],resp:{},was:null,waive:[],pays:[],closed:false,paid:true};C.ev.push(n);clubSave();CV.mon=n.d.slice(0,7);toast('Angelegt: '+fDay(n.d));goClub('one',n.id);return true}
+  case'clcopy':{const n={...JSON.parse(JSON.stringify(e)),id:uid(),d:addDays(e.d,7),ro:shDT(e.ro,7)||null,...(d=>{const c=e.rc?shDT(e.rc,7):defRc(d,e.s);return{rc:c||null,rm:(e.rc?shDT(e.rm,7):defRm(d,e.s,c))||null}})(addDays(e.d,7)),rd:null,log:[],resp:{},was:null,waive:[],pays:[],closed:false,paid:true};C.ev.push(n);clubSave();CV.mon=n.d.slice(0,7);toast('Angelegt: '+fDay(n.d));goClub('one',n.id);return true}
   case'cldel':confirmDlg('Termin löschen?'+(e.closed?' Die Abrechnung wird aus allen Konten entfernt.':''),'Löschen',()=>{C.ev=C.ev.filter(x=>x!==e);gPrune();CV.tab='ev'});return false;
   case'cltour':{const ids=evWas(e).length?evWas(e):evIn(e),go=()=>{sp.pl=ids.slice(0,24).map(i=>cutTo(mName(i),20));sp.courts=0;sp.rounds=0;SWP=null;LS.set('padel.players',sp.pl);view='home';render();toast(sp.pl.length+' Spieler übernommen, jetzt Turnierart wählen')};
     if(sp.pl.length)dlg('<p><b>Turnierliste ersetzen?</b><br>Die bisherige Spielerliste für Turniere wird durch die Teilnehmer dieses Termins ersetzt.</p>',[{t:'Abbrechen'},{t:'Ersetzen',p:1,f:go}]);else go();return false}
@@ -1055,9 +1060,11 @@ document.addEventListener('change',x=>{const el=x.target,e=evOf(CV.id);
   if(el.dataset.noshow){C.set.noshow=el.checked;clubSave();render();return}
   if(el.dataset.role){memOf(el.dataset.role).role=el.value;clubSave();return}
   if(el.dataset.paid&&e){e.paid=el.checked;clubSave();return}});
-document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF)EF[k]=x.target.value});
+document.addEventListener('input',x=>{const k=x.target.dataset.ef;if(k&&EF){EF[k]=x.target.value;if(EF.auto&&k in EF.auto)EF.auto[k]=false}});
 /* Verschobenes Datum nimmt den Anmeldezeitraum mit */
-document.addEventListener('change',x=>{if(x.target.id!=='ef_d'||!EF||!isDay(EF.d)||EF.d===EF.d0)return;const n=dDiff(EF.d0,EF.d);EF.d0=EF.d;['ro','rc','rm'].forEach(k=>{if(isDT(EF[k])){EF[k]=shDT(EF[k],n);document.getElementById('ef_'+k).value=EF[k]}})});
+document.addEventListener('change',x=>{if(!EF||!['ef_d','ef_s','ef_rc'].includes(x.target.id))return;
+  if(x.target.id==='ef_d'&&isDay(EF.d)&&EF.d!==EF.d0){const n=dDiff(EF.d0,EF.d);EF.d0=EF.d;['ro','rc','rm'].forEach(k=>{if(isDT(EF[k])&&!EF.auto[k]){EF[k]=shDT(EF[k],n);document.getElementById('ef_'+k).value=EF[k]}})}
+  regFill(EF)});
 
 /* ---------- Zusammenführen mehrerer Geräte ----------
    Änderungszeiten: mem.u, tx.u, set.u; Termin: u = Angaben, uc = abgerechnet, uo = wieder geöffnet, resp[].ts, rx = entfernte Antworten,
@@ -1240,7 +1247,7 @@ function viewBk(){return `<div class="sec"><h2>Datensicherung</h2><p class="hint
   ${(u=>u&&u.ts?`<button data-a="mgundo" style="width:100%;margin-top:10px;padding:8px">Letztes Zusammenführen rückgängig<small style="display:block;font-weight:400">vom ${esc(fmtD(u.ts))}</small></button>`:'')(LS.get(UNDO,null))}</div>`}
 /* ---------- Info und Anleitung. REGEL: bei jeder neuen VERSION diesen Text prüfen und HELP_NEW ersetzen. ---------- */
 const VERSION='1.0.0 · Dez 2026';
-const HELP_NEW=['Erinnerung vor dem Anmeldeschluss, mit WhatsApp-Text an alle ohne Antwort','Termine: Ja, Reserve oder Nein, Anmeldeschluss und Verlauf aller Antworten mit Uhrzeit','Daten mehrerer Geräte zusammenführen, mit Vorschau und Rückgängig','Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
+const HELP_NEW=['Neue Termine: Anmeldeschluss 24 Stunden und Erinnerung 48 Stunden vor Beginn vorausgefüllt','Erinnerung vor dem Anmeldeschluss, mit WhatsApp-Text an alle ohne Antwort','Termine: Ja, Reserve oder Nein, Anmeldeschluss und Verlauf aller Antworten mit Uhrzeit','Daten mehrerer Geräte zusammenführen, mit Vorschau und Rückgängig','Anzahl Courts je Termin mit Endbetrag, der gleichmäßig auf alle Spieler aufgeteilt wird','Schriften fix eingebaut, nichts wird mehr von Google geladen','Gastspieler bei Terminen eintragen, mit eigenem Abschnitt in der Kassa','Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
 const HELP=[
  ['Schnellstart',`<ol><li><b>Kader</b> anlegen: alle Namen einmal eintragen.</li>
   <li>Am Startbildschirm <b>Match</b> oder eine Turnierart wählen und antippen, wer mitspielt. Gäste kannst du daneben eintragen.</li>
@@ -1259,6 +1266,7 @@ const HELP=[
  ['Termine und Kassa',`<ul><li><b>Termin anlegen</b>: Datum, Ort, Höchstzahl, Anzahl Courts und Kosten. „Wöchentlich“ legt mehrere Termine auf einmal an.</li>
   <li>Je Spieler wählst du <b>Ja</b>, <b>Reserve</b> oder <b>Nein</b>, nochmal antippen nimmt die Antwort zurück. Über der Höchstzahl kommen weitere Zusagen automatisch auf die Warteliste. Reserve heißt: springt nur bei Bedarf ein und zahlt nur, wer wirklich spielt.</li>
   <li><b>Verlauf der Anmeldungen</b> zeigt beim Termin jede Antwort und jede Änderung mit Datum und Uhrzeit. Die Zeit kommt von der Uhr des Geräts.</li>
+  <li>Vorgeschlagen werden 24 Stunden vor Beginn als Anmeldeschluss und 48 Stunden als Erinnerung. Du kannst beides je Termin ändern oder leeren.</li>
   <li><b>Erinnerung</b>: Zeitpunkt vor dem Anmeldeschluss festlegen. Ist er erreicht, zeigt die App beim Öffnen, wer noch nicht geantwortet hat, mit fertigem WhatsApp-Text. Push-Nachrichten und Chat kommen erst mit dem Server.</li>
   <li><b>Anmelden bis</b>: beim Anlegen oder Bearbeiten festlegen, auf Wunsch auch ab wann. Danach bleibt die Anmeldung änderbar, spätere Antworten sind als „nach Anmeldeschluss“ markiert.</li>
   <li><b>Gastspieler</b> trägst du beim Termin mit Namen ein. Sie kommen nicht in den Kader, zahlen denselben Anteil und stehen in der Kassa unter „Gäste“ mit offen oder bezahlt.</li>
