@@ -11,9 +11,10 @@ Mixicano: Partner immer aus Gruppe A und B
 Turnieransicht: laufende, kommende und gespielte Matches während des Turniers
 Zusatzrunden nach Tabelle, seltenen Paarungen, Zufall oder als Wiederholung; eigene Platznummern
 Taktikboard: 15 Situationen mit 39 Varianten von Aufschlag bis Bajada, je mit Aufgabe und Netzabstand für beide Spieler, Laufwege zeichnen, eigene Situationen speichern
+Info und Anleitung am Startbildschirm. Bei jeder neuen Version `VERSION`, `HELP` und `HELP_NEW` in `index.html` anpassen
 Regelkunde: Kurzfassung der FIP-Regeln 2026 und der APU-Wettspielordnung mit Suche
 Termine: Kalender, Zu- und Absagen mit Warteliste, Anwesenheit und Teilnahmestatistik
-Kassa: Saisonpreis je Spieler und Termin, offene Beträge, Zahlungen
+Kassa: Anzahl Courts × Courtpreis je Saison, gleichmäßig auf alle Spieler und Gäste aufgeteilt, offene Beträge, Zahlungen
 Kader: Spielerliste einmal anlegen, für Match, Turnier und Termin nur noch auswählen
 Datensicherung: alle Daten als JSON-Datei sichern und auf einem anderen Gerät einspielen, mit Prüfung und Bestätigung
 Teilen: Ergebnisse als Bild oder Texttabelle per WhatsApp, Turniertabelle auch als CSV
@@ -41,3 +42,5 @@ sw.js                  Offline-Betrieb
 Datenschutz
 Kein Konto, keine Tracker; Schriften kommen von Google Fonts
 Alle Daten (Spiele, Termine, Kassa) bleiben im jeweiligen Browser. Vereinsdaten deshalb regelmäßig unter Datensicherung → Sicherung erstellen sichern
+
+Schriften: Inter und Outfit sind als Untermenge in `index.html` eingebettet, Lizenz siehe `OFL.txt`.
