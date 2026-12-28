@@ -166,6 +166,7 @@ table{font-size:13px}th{font-size:11px}.side input,.side button{font-size:19px}
  .foot{gap:6px;margin-top:10px}.foot .hbtn{min-height:46px}.bar button{font-size:13px;padding:0 6px;white-space:nowrap}
  .cta{margin-top:16px}.kad{gap:6px}.kad .chip{min-height:40px;padding:6px 10px}.chk{min-height:40px}.share a.wa{min-height:40px}.segc button,.segn button{font-size:13px}}
 @media (min-width:768px){.wrap{max-width:960px}}
+.cbvar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cbnote dl{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px 10px;margin:0 0 10px;font-size:14px;line-height:1.35}.cbnote dt{width:24px;height:24px;border-radius:50%;background:#1f6fd1;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}.cbnote dd{margin:0;align-self:center}.cbnote small{font-size:12px;color:var(--mut)}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px}} /* sonst zoomt iOS beim Antippen */
 </style>
 <header class="top"><h1>Padel</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
@@ -470,7 +471,112 @@ const PRE=[
    n:'Früh mit dem Ball nach hinten mitgehen, ihn aus dem Glas kommen lassen und vor dem Körper treffen. Danach Lob oder flach durch die Mitte.'},
   {g:'abw',t:'Bajada',own:[[2.5,16.6],[7.3,16]],opp:[[7,6.4],[3,6.4]],ball:[2.8,16.2],l:[[2,[[2.8,19.9],[2.8,16.5]]],[2,[[2.9,16],[5,7.2]]],[0,[[2.5,16.2],[2.7,13.4]]],[0,[[7.3,15.6],[7.3,13.4]]]],
    n:'Kommt ein schwacher Lob hoch aus der Rückwand, greift ihr ihn von oben an, zum Beispiel durch die Mitte. Danach rücken beide nach.'}];
-const CBSRC=[['The Padel School: Aufschlagformation','https://thepadelschool.com/padel-tips/serve-formation-where-to-stand'],['Padel Rules: Formationen','https://padel-rules.pages.dev/strategy-and-tactics/padel-formations'],['Padelbrowser: Bandeja','https://www.padelbrowser.com/blog/how-to-hit-a-bandeja-in-padel'],['Padelbrowser: Víbora','https://www.padelbrowser.com/blog/how-to-hit-a-vibora-in-padel'],['The Padel School: Chiquita','https://thepadelschool.com/padel-tips/use-the-chiquita'],['Ramón-Llin u. a. 2019, Studie zu Return und Aufschlag','https://pmc.ncbi.nlm.nih.gov/articles/PMC6546820']];
+/* Varianten je Situation, Schlüssel = Titel in PRE. a = Aufgabe [L, R], sonst wie PRE. „Mitte“ geht von zwei Rechtshändern aus. */
+const PVAR={
+'Aufschlag normal':[
+  {t:'Ball in die Mitte',own:[[3.1,13.2],[6.9,17.6]],opp:[[7.4,3.4],[3,1.8]],ball:[6.9,17.2],l:[[2,[[6.9,17],[4.6,4.4]]],[0,[[6.8,16.9],[6.5,13.4]]]],
+   a:['Etwas zur Mitte, fängt den Ball durch die Mitte ab','Rückt nach und deckt die eigene Seite'],n:'Ein Aufschlag an die Mittellinie nimmt dem Rückschläger Winkel. Der Return kommt eher durch die Mitte oder auf den nachrückenden Aufschläger.'},
+  {t:'Ball ans Seitenglas',own:[[2.1,13],[6.9,17.6]],opp:[[7.4,3.4],[1.3,1.8]],ball:[6.9,17.2],l:[[2,[[6.9,17],[.7,4.9]]],[0,[[6.7,16.9],[5.9,13.4]]]],
+   a:['Steht vor dem Ball und deckt die Linie','Rückt weiter innen nach und schließt die Mitte'],n:'Der Ball ist links außen. Wer vor dem Ball steht, deckt die Linie, der Partner die Mitte. Offen bleibt nur der weite Cross.'},
+  {t:'Aufschlag von links',own:[[3.1,17.6],[7.2,13]],opp:[[7.8,1.8],[2.6,3.4]],ball:[3.1,17.2],l:[[2,[[3.1,17],[7.7,4.9]]],[0,[[3.1,16.9],[3.5,13.4]]]],
+   a:['Schlägt auf und rückt hinter dem Ball nach','Steht schon vorne und deckt die rechte Linie'],n:'Dasselbe Muster spiegelverkehrt. Der Aufschläger rückt leicht zur Mitte nach, damit zwischen euch keine Lücke bleibt.'}],
+'Australisch':[
+  {t:'Return cross',own:[[3.4,14.6],[6.9,12.7]],opp:[[7.4,3.4],[2.2,2.2]],ball:[2.3,2.6],l:[[2,[[2.4,2.8],[6.7,12.3]]],[0,[[3.3,14.3],[3.6,13.3]]]],
+   a:['Läuft fertig nach links und schließt die Mitte','Bleibt stehen und spielt den Volley'],n:'Genau darauf zielt die Formation: Der gewohnte Cross-Return landet beim Partner am Netz.'},
+  {t:'Return longline',own:[[4.6,15.6],[6.9,12.7]],opp:[[7.4,3.4],[2.2,2.2]],ball:[2.2,2.6],l:[[2,[[2.2,2.8],[2.3,14]]],[0,[[4.4,15.4],[2.7,14.2]]],[0,[[6.7,12.8],[5.8,13.1]]]],
+   a:['Läuft sofort los und nimmt den Ball auf der linken Seite','Rückt zur Mitte, bis L steht'],n:'Die freie Seite ist die Schwachstelle der Formation. Der Aufschläger muss deshalb direkt nach dem Schlag starten.'}],
+'Return flach':[
+  {t:'Aufschlag in die Ecke',own:[[2.6,17.6],[8.7,18.2]],opp:[[7.2,7],[3.1,2.4]],ball:[8.9,17.8],l:[[0,[[2.8,17.5],[4.2,17.2]]],[2,[[8.7,17.6],[3.6,7.3]]],[1,[[3.1,2.8],[3.4,6.2]]]],
+   a:['Verschiebt zur Mitte und deckt sie ab','Spielt aus der Ecke, möglichst cross und flach'],n:'Wer am Seitenglas steht, kann die Mitte nicht mehr decken. Das muss der Partner übernehmen.'},
+  {t:'Kurzer Aufschlag',own:[[2.6,16.8],[7.2,16.2]],opp:[[7.2,7],[3.1,2.4]],ball:[7.2,15.8],l:[[2,[[7.1,15.6],[3.5,6.8]]],[0,[[2.6,16.5],[2.7,13.4]]],[0,[[7.4,15.9],[7.3,13.4]]],[1,[[3.1,2.8],[3.4,6]]]],
+   a:['Rückt gleichzeitig mit R nach vorne','Geht einen Schritt in den Ball und rückt danach auf'],n:'Kommt der Ball nicht mehr bis ans Glas, nimm ihn nach dem ersten Aufsprung. Der Aufschläger ist dann noch nicht am Netz.'},
+  {t:'Return von links',own:[[2.6,18],[7.5,17.8]],opp:[[6.9,2.4],[2.8,7]],ball:[2.6,17.6],l:[[2,[[2.7,17.4],[6.4,7.3]]],[1,[[6.9,2.8],[6.6,6.2]]]],
+   a:['Retourniert cross auf die Füße des Aufschlägers','Wartet auf gleicher Höhe und deckt die rechte Seite'],n:'Der Cross-Return hält den Ball vom Netzspieler fern, der meist die gefährlichere Position hat.'}],
+'Return als Lob':[
+  {t:'Lob zu kurz',own:[[2.6,17],[7.4,17]],opp:[[7.3,5.2],[3.1,6]],ball:[7.3,4.9],l:[[0,[[2.5,17.2],[2.4,18.4]]],[0,[[7.4,17.2],[7.6,18.4]]],[2,[[7.2,5.2],[4.9,16.4]]]],
+   a:['Geht zurück, bleibt einen Schritt vor dem Glas','Geht gleichzeitig zurück, gleiche Höhe wie L'],n:'Nicht aufrücken. Ein kurzer Lob wird geschmettert, hinten habt ihr mehr Zeit und könnt den Ball aus dem Glas spielen.'},
+  {t:'Gegner spielt Bandeja',own:[[2.6,16],[7.4,16]],opp:[[7.6,3.8],[3,6.4]],ball:[7.6,3.5],l:[[2,[[7.5,3.8],[2.4,18.6]]],[0,[[2.6,16.3],[2.6,17.2]]],[0,[[7.4,16.3],[6.2,17.1]]]],
+   a:['Bleibt nahe der Aufschlaglinie und nimmt den Ball aus dem Glas','Schiebt zur Mitte'],n:'Der Gegner erreicht den Lob und bleibt vorne. Haltet die Höhe der Aufschlaglinie, statt weiter ans Netz zu laufen oder ganz ans Glas zu gehen.'}],
+'Netzposition':[
+  {t:'Gegner unter Druck',own:[[2.9,13.2],[7.1,13.2]],opp:[[7.3,1.5],[2.4,1.8]],ball:[2.4,1.4],l:[[0,[[2.8,13],[2.6,12.2]]],[0,[[7,13],[6.2,12.4]]]],
+   a:['Einen Schritt näher ans Netz, deckt die Linie','Rückt mit und schließt die Mitte'],n:'Können die Gegner nur noch schwach zurückspielen, geht ihr einen Schritt vor und beendet den Punkt. Danach zurück auf die Grundposition.'},
+  {t:'Lob erwartet',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.3],[2.5,2.3]],ball:[7.4,2.8],l:[[0,[[2.7,13.4],[2.7,14.1]]],[0,[[7.3,13.4],[7.3,14]]]],
+   a:['Halber Schritt zurück, bevor der Gegner ausholt','Halber Schritt zurück, gleichzeitig mit L'],n:'Geht der Gegner tief unter den Ball und hat er Zeit, kommt oft ein Lob. Der halbe Schritt reicht, um ihn noch als Bandeja zu nehmen.'},
+  {t:'Ball durch die Mitte',own:[[3.1,13.2],[6.9,13.2]],opp:[[7.5,2.3],[2.5,2.3]],ball:[5,2.8],l:[[2,[[5,3],[4.9,12.7]]],[0,[[3.2,13.1],[4.2,12.9]]]],
+   a:['Nimmt den Ball mit der Vorhand und ruft früh','Lässt ihn und bleibt auf seiner Seite'],n:'Bei zwei Rechtshändern hat der linke Spieler die Vorhand in der Mitte. Ist einer Linkshänder, sprecht es vor dem Match ab.'}],
+'Gemeinsam verschieben':[
+  {t:'Ball rechts',own:[[2.7,13.2],[7.3,13.2]],opp:[[8.5,2],[3,2.6]],ball:[8.6,2.5],l:[[0,[[7.5,13.2],[8.3,13]]],[0,[[3,13.2],[4.3,13.2]]]],
+   a:['Schiebt nach und schließt die Mitte','Steht vor dem Ball und deckt die rechte Linie'],n:'Spiegelbild zur linken Seite. Stellt euch ein Seil zwischen euch vor: Bewegt sich einer, zieht er den anderen mit.'},
+  {t:'Ball in der Mitte',own:[[1.9,13.1],[5.8,13.2]],opp:[[7.2,2.4],[3,2.4]],ball:[5,2.5],l:[[0,[[2.1,13.1],[3.1,13.2]]],[0,[[6,13.2],[6.9,13.2]]]],
+   a:['Rückt Richtung Mittellinie','Rückt Richtung Mittellinie'],n:'Aus der Mitte haben die Gegner kaum Winkel nach außen. Steht deshalb beide enger und macht die Mitte zu.'},
+  {t:'L wird hinausgezogen',own:[[.9,13.9],[7.2,13.2]],opp:[[7.3,2.4],[2.4,2.4]],ball:[.9,13.5],l:[[0,[[7,13.2],[4.9,13.2]]],[2,[[1,13.3],[2.2,3]]]],
+   a:['Spielt vom Seitenglas und kommt sofort zurück','Geht in die Mitte, bis L wieder steht'],n:'Bleibt R stehen, ist die ganze Mitte offen. Für R auf der anderen Seite gilt es spiegelverkehrt.'}],
+'Volley durch die Mitte':[
+  {t:'Volley longline',own:[[2.2,12.8],[7.2,13.2]],opp:[[7.4,2.3],[1.8,2.2]],ball:[2.1,12.4],l:[[2,[[2.1,12.2],[1.3,1.6]]],[0,[[7,13.2],[5.6,13.2]]]],
+   a:['Bleibt vor dem Ball und deckt die Linie','Rückt in die Mitte'],n:'Nach einem Longline-Volley bleibt den Gegnern nur ein schwieriger Cross oder ein Lob, wenn der Partner die Mitte schließt.'},
+  {t:'Volley cross',own:[[3,12.8],[7,13.2]],opp:[[7.6,2.3],[2.4,2.3]],ball:[3.1,12.4],l:[[2,[[3.2,12.2],[9,3.2]]],[0,[[3.1,12.9],[4.4,13.2]]],[0,[[7.2,13.2],[8.2,13]]]],
+   a:['Rückt nach dem Schlag zur Mitte','Steht jetzt vor dem Ball und deckt die Linie'],n:'Der Ball wechselt die Seite, also müsst ihr beide mit nach rechts. Der Weg ist länger als nach einem Ball durch die Mitte.'}],
+'Bandeja':[
+  {t:'Rechter Spieler',own:[[3.1,13.4],[7.4,15.6]],opp:[[7.6,3.4],[2.6,3.4]],ball:[7.6,15.2],l:[[2,[[7.5,15],[8.8,.9]]],[0,[[3.3,13.4],[4.4,13.3]]],[0,[[7.6,15.2],[7.7,13.3]]]],
+   a:['Hält das Netz und sichert die Mitte','Spielt die Bandeja und kommt wieder nach vorne'],n:'Erreicht ihr den Lob kontrolliert, geht nur einer zurück. Der Partner bleibt am Netz und weicht nicht mit zurück.'},
+  {t:'Lob durch die Mitte',own:[[4.4,15.4],[7.4,13.4]],opp:[[7.4,3.4],[2.4,3.4]],ball:[4.7,15],l:[[2,[[4.8,14.8],[1.3,.9]]],[0,[[4.2,15],[3,13.3]]]],
+   a:['Nimmt den Ball, ruft und kommt zurück auf seine Seite','Bleibt rechts am Netz'],n:'Auch hier gilt die Vorhand in der Mitte. Wichtig ist der frühe Ruf, damit nicht beide zurücklaufen.'},
+  {t:'Lob zu kurz',own:[[3,13.6],[7.1,13.2]],opp:[[7.4,3],[2.4,3]],ball:[3.2,13.2],l:[[1,[[7.4,2.8],[7.5,1.6]]],[1,[[2.4,2.8],[2.3,1.6]]],[2,[[3.3,13],[5,2.6]]],[0,[[6.9,13.2],[6.2,12.9]]]],
+   a:['Greift an: Víbora oder Smash statt Bandeja','Rückt zur Mitte und wartet auf einen schwachen Ball'],n:'Einen kurzen Lob müsst ihr nicht nur zurückbringen, hier dürft ihr angreifen. Nach dem Schlag gleich wieder die eigene Seite besetzen.'}],
+'Víbora':[
+  {t:'Durch die Mitte',own:[[3.9,14.2],[7,13.2]],opp:[[7.4,3.4],[2.4,3.4]],ball:[4.1,13.8],l:[[2,[[4.2,13.6],[5.1,1.5]]],[0,[[3.8,13.9],[3.2,13.1]]]],
+   a:['Spielt fest zwischen die Gegner und kommt nach vorne','Hält die rechte Seite'],n:'Ist der Lob mittig, ist auch das Ziel Mitte gut: Die Gegner müssen sich absprechen und haben wenig Winkel.'},
+  {t:'Rechter Spieler longline',own:[[3.1,13.2],[7.4,14.4]],opp:[[7.4,3.4],[2.4,3.4]],ball:[7.6,14],l:[[2,[[7.7,13.8],[9,1.4]]],[0,[[3.3,13.2],[4.5,13.2]]],[0,[[7.6,14.1],[8,13.1]]]],
+   a:['Rückt nach und schließt die Mitte','Spielt die Linie und deckt sie danach'],n:'Der Ball bleibt auf der rechten Seite. Der Schläger deckt die Linie, der Partner die Mitte.'}],
+'Beide zurück nach Lob':[
+  {t:'Seiten kreuzen',own:[[2.7,13.2],[7.3,13.2]],opp:[[7.5,2.4],[2.5,2.4]],ball:[7.5,2.7],l:[[2,[[7.4,2.9],[1.6,18.6]]],[0,[[7.1,13.6],[2.8,17.7]]],[0,[[2.9,13.6],[7.2,17.3]]]],
+   a:['Lässt den Ball, wechselt auf die rechte Seite','Ruft, läuft hinter L vorbei und nimmt den Ball'],n:'Nur wenn der Ball über L geht und R besser hinkommt. Wer läuft, ruft früh. Der andere wechselt sofort die Seite, sonst steht ihr beide links.'},
+  {t:'Tiefer Lob in die Mitte',own:[[2.9,13.2],[7.1,13.2]],opp:[[7.3,2.4],[2.7,2.4]],ball:[2.8,2.7],l:[[2,[[2.9,2.9],[4.9,18.8]]],[0,[[3,13.6],[4.2,17.6]]],[0,[[7.2,13.6],[7.6,17.3]]]],
+   a:['Nimmt den Ball nach dem Glas mit der Vorhand','Geht mit zurück und deckt die rechte Seite'],n:'Einen tiefen Ball lasst ihr aus dem Glas kommen. Der Partner sagt an, wo die Gegner stehen, weil der Spieler am Ball mit dem Rücken zum Netz steht.'}],
+'Abwehrstellung':[
+  {t:'Ball links in der Ecke',own:[[2.3,17.5],[7.2,17.5]],opp:[[6.8,6.8],[2.2,6.8]],ball:[6.7,7.2],l:[[2,[[6.6,7.4],[1,18]]],[0,[[2.1,17.6],[1.6,17.8]]],[0,[[7,17.5],[5.2,17.2]]]],
+   a:['Spielt aus der Ecke, am sichersten hoch oder cross','Schiebt zur Mitte'],n:'L ist am Seitenglas gebunden. Ohne die Verschiebung von R genügt den Gegnern ein einfacher Volley durch die Mitte.'},
+  {t:'Ball rechts in der Ecke',own:[[2.8,17.5],[7.7,17.5]],opp:[[7.8,6.8],[3.2,6.8]],ball:[3.3,7.2],l:[[2,[[3.4,7.4],[9,18]]],[0,[[7.9,17.6],[8.4,17.8]]],[0,[[3,17.5],[4.8,17.2]]]],
+   a:['Schiebt zur Mitte','Spielt aus der Ecke, am sichersten hoch oder cross'],n:'Spiegelbild zur linken Ecke. Sobald der Ball zurückgespielt ist, gehen beide wieder auf ihre Grundposition.'},
+  {t:'Gegen Bandeja',own:[[2.5,17],[7.5,17]],opp:[[7.2,5.2],[2.8,6.8]],ball:[7.2,4.8],l:[[2,[[7.1,5.1],[2.2,19.8],[2.3,18.2]]],[0,[[7.3,17],[6.2,17]]]],
+   a:['Bleibt auf Höhe der Aufschlaglinie und geht in den Abpraller','Schiebt leicht zur Mitte'],n:'Die Bandeja ist langsam und bleibt oft tief. Zu weit hinten kommt ihr nicht mehr unter den Ball.'},
+  {t:'Gegen harten Smash',own:[[2.5,17.4],[7.5,17.4]],opp:[[7.2,6.8],[3.2,5.4]],ball:[3.3,5.1],l:[[2,[[3.4,5.4],[7.2,16.4]]],[0,[[7.5,17.6],[7.6,18.7]]],[0,[[2.7,17.2],[4.2,16.6]]]],
+   a:['Geht zur Mitte und etwas weiter vor, für den kurzen Abpraller','Geht zurück, aber rund einen Meter vom Glas weg'],n:'Auf wen der Smash zielt, der geht hin. Der Partner deckt die Mitte. Nicht direkt ans Glas stellen, sonst fehlt der Platz zum Schlagen.'},
+  {t:'Smash springt zurück',own:[[3.3,17],[7.3,17.4]],opp:[[7.2,6.8],[3.2,5.4]],ball:[7.3,19.8],l:[[2,[[7.3,19.6],[7,13.2]]],[0,[[7.3,17.1],[7.2,14]]],[0,[[3.5,16.8],[4.4,15.6]]]],
+   a:['Rückt mit vor und deckt die Mitte','Läuft dem Ball Richtung Netz nach'],n:'Ein harter Smash springt vom Rückglas Richtung Netz zurück. Nicht blocken, sondern den Abpraller annehmen und mit nach vorne laufen.'}],
+'Lob und aufrücken':[
+  {t:'Lob zu kurz',own:[[2.6,16.9],[7.4,16.9]],opp:[[7.4,5],[2.8,6]],ball:[7.4,4.7],l:[[0,[[2.6,17.1],[2.5,18.2]]],[0,[[7.4,17.1],[7.5,18.2]]]],
+   a:['Bleibt hinten, einen Schritt vor dem Glas','Bleibt hinten, gleiche Höhe wie L'],n:'Stehen die Gegner noch über dem Ball, kommt ein Angriff. Erst abwehren, dann den nächsten, tieferen Lob spielen.'},
+  {t:'Unterwegs erwischt',own:[[2.6,16],[7.4,16]],opp:[[7.7,2.4],[2.7,3]],ball:[7.7,2],l:[[0,[[2.6,15.8],[2.7,15]]],[0,[[7.4,15.8],[7.3,15]]],[2,[[7.6,2.3],[5,14.6]]]],
+   a:['Bremst ab und steht, sobald der Gegner ausholt','Bremst gleichzeitig ab, gleiche Höhe'],n:'Trifft der Gegner, bevor ihr am Netz seid, kurz mit beiden Beinen stehen (Split-Step). Danach weiter vor oder zurück, aber nicht in dieser Zone bleiben.'}],
+'Chiquita':[
+  {t:'Durch die Mitte',own:[[2.8,16.8],[7.4,16.8]],opp:[[7.2,6.8],[2.8,6.8]],ball:[3,16.4],l:[[2,[[3.1,16.2],[5,7.6]]],[0,[[2.9,16.3],[3,13.4]]],[0,[[7.3,16.4],[7,13.4]]]],
+   a:['Spielt langsam zwischen die Gegner und rückt auf','Rückt gleichzeitig auf, etwas enger'],n:'In der Mitte müssen sich die Gegner einigen, wer den tiefen Ball nimmt. Ihr rückt enger auf, weil die Antwort oft durch die Mitte kommt.'},
+  {t:'Gegner hebt den Ball',own:[[2.8,14],[7.2,14]],opp:[[7.2,6.8],[2.8,6.8]],ball:[6.9,7.2],l:[[2,[[6.8,7.4],[3.2,12.6]]],[0,[[2.8,13.8],[3.1,12.8]]],[0,[[7,13.8],[5.9,13]]]],
+   a:['Geht dem Ball entgegen und spielt den Volley','Rückt mit und schließt die Mitte'],n:'Die Chiquita hat gewirkt, wenn der Gegner von unten nach oben spielen muss. Dann nicht warten, sondern nach vorne in den Ball.'}],
+'Ball aus der Rückwand':[
+  {t:'Schneller Ball',own:[[2.5,17.3],[7.4,17.3]],opp:[[7,7],[3,7]],ball:[7,7.4],l:[[2,[[7,7.6],[2.9,16],[2.9,19.9],[3.5,16.4]]],[0,[[7.2,17.3],[6.3,17.2]]]],
+   a:['Bleibt knapp hinter der Aufschlaglinie, der Ball kommt zu ihm','Schiebt leicht zur Mitte'],n:'Ein harter Ball springt weit aus dem Glas. Wer zu nahe an der Wand steht, wird vom Abpraller überholt.'},
+  {t:'Langsamer Ball',own:[[2.4,17.5],[7.4,17.5]],opp:[[7,7],[3,7]],ball:[7,7.4],l:[[2,[[7,7.6],[3,18],[2.8,19.9],[2.9,19.2]]],[0,[[2.3,17.7],[2.2,18.9]]]],
+   a:['Geht näher ans Glas und tief in die Knie','Hält die Position und deckt die Mitte'],n:'Ein langsamer Ball kommt kaum aus dem Glas heraus. Du musst zu ihm hin, sonst springt er ein zweites Mal auf.'},
+  {t:'Über zwei Wände',own:[[2.3,17.5],[7.2,17.5]],opp:[[7,7],[3,7]],ball:[7,7.4],l:[[2,[[7,7.6],[1.4,17.4],[.1,18.6],[1.2,19.9],[2.8,18]]],[0,[[2.5,17.4],[3.6,17.4]]],[0,[[7,17.5],[6.2,17.3]]]],
+   a:['Weicht aus der Ecke und lässt den Ball herauskommen','Schiebt mit und deckt die rechte Mitte'],n:'Trifft der Ball Seiten- und Rückglas, kommt er meist zur Mitte heraus. In der Ecke stehen bleiben heißt, sich selbst einzusperren.'}],
+'Bajada':[
+  {t:'Rechter Spieler',own:[[2.7,16],[7.5,16.6]],opp:[[7,6.4],[3,6.4]],ball:[7.2,16.2],l:[[2,[[7.2,19.9],[7.2,16.5]]],[2,[[7.1,16],[5,7.2]]],[0,[[7.5,16.2],[7.3,13.4]]],[0,[[2.7,15.6],[2.7,13.4]]]],
+   a:['Rückt gleichzeitig auf','Trifft von oben, durch die Mitte, und rückt nach'],n:'Spiegelbild zur linken Seite. Beide starten erst, wenn der Ball geschlagen ist, und kommen gemeinsam am Netz an.'},
+  {t:'Ball kommt zu tief',own:[[2.5,17.8],[7.4,17.5]],opp:[[7,6.4],[3,6.4]],ball:[2.7,17.4],l:[[2,[[2.8,17.2],[8.5,1.2]]],[0,[[2.5,17.5],[2.6,15.6]]],[0,[[7.4,17.2],[7.4,15.6]]]],
+   a:['Spielt einen Lob statt anzugreifen','Wartet, bis der Lob tief genug ist, und rückt dann mit auf'],n:'Eine Bajada geht nur, wenn der Ball hoch genug aus dem Glas kommt. Sonst landet sie im Netz oder direkt beim Gegner.'}]};
+/* k = -1: Grundfall, sonst Index der Variante */
+const pvar=i=>PVAR[PRE[i].t]||[],PVN=PRE.reduce((n,p,i)=>n+pvar(i).length,0);
+const cbTi=(i,k)=>PRE[i].t+(k<0?'':' · '+pvar(i)[k].t);
+function cbCur(){for(let i=0;i<PRE.length;i++)for(let k=-1;k<pvar(i).length;k++){const p=k<0?PRE[i]:pvar(i)[k];if(p.n===CB.note&&cbTi(i,k)===CB.ti)return{i,k,p}}return null}
+/* Abstand zum Netz aus der Zeichnung: Start und, falls ein Laufweg beim Spieler beginnt, Ziel */
+function cbDist(p,j){const f=y=>(y-10).toFixed(1).replace('.',','),[x,y]=p.own[j];
+  const w=p.l.find(([c,q])=>c===0&&Math.hypot(q[0][0]-x,q[0][1]-y)<1&&p.own.every((o,m)=>m===j||Math.hypot(q[0][0]-o[0],q[0][1]-o[1])>Math.hypot(q[0][0]-x,q[0][1]-y)));
+  const a=f(y),b=w&&f(w[1][w[1].length-1][1]);return b&&Math.abs(w[1][w[1].length-1][1]-y)>=.3?`Von ${a} auf ${b} m vom Netz`:`${a} m vom Netz`}
+function cbInfo(c){if(!CB.note)return'';
+  return `<div class="cbnote">${c?`<dl>${['L','R'].map((r,j)=>`<dt>${r}</dt><dd>${c.p.a?esc(c.p.a[j])+'<br>':''}<small>${cbDist(c.p,j)}</small></dd>`).join('')}</dl>`:''}<p>${esc(CB.note)}</p></div>`}
+const CBSRC=[['The Padel School: Aufschlagformation','https://thepadelschool.com/padel-tips/serve-formation-where-to-stand'],['Padel Rules: Formationen','https://padel-rules.pages.dev/strategy-and-tactics/padel-formations'],['Padelbrowser: Bandeja','https://www.padelbrowser.com/blog/how-to-hit-a-bandeja-in-padel'],['Padelbrowser: Víbora','https://www.padelbrowser.com/blog/how-to-hit-a-vibora-in-padel'],['The Padel School: Chiquita','https://thepadelschool.com/padel-tips/use-the-chiquita'],['Ramón-Llin u. a. 2019, Studie zu Return und Aufschlag','https://pmc.ncbi.nlm.nih.gov/articles/PMC6546820'],['Padel Rules: Positionen im Doppel','https://padel-rules.pages.dev/strategy-and-tactics/padel-doubles-positioning'],['Padel Rules: Position am Netz','https://padel-rules.pages.dev/techniques/net-positioning-padel'],['Padelbrowser: Positionen und Raumaufteilung','https://www.padelbrowser.com/blog/padel-positioning-court-coverage-guide'],['The Padel School: Als Paar bewegen','https://thepadelschool.com/padel-tips/moving-as-a-pair'],['The Padel School: Umgang mit Lobs','https://thepadelschool.com/padel-tips/how-to-deal-with-lobs'],['Padelbrowser: Smash abwehren','https://www.padelbrowser.com/blog/how-to-defend-the-smash-in-padel'],['The Padel School: Smash abwehren','https://thepadelschool.com/padel-tips/defend-the-padel-smash'],['Padelbrowser: Return','https://www.padelbrowser.com/blog/how-to-return-serve-in-padel']];
 /* Eigene Situationen (nur lokal) */
 const PLMAX=40;let PLAYS=LS.get('padel.plays',[]);if(!Array.isArray(PLAYS))PLAYS=[];
 let cbg='auf';
@@ -498,22 +604,23 @@ function cbSVG(){const[vx,vy,vw,vh]=VIEWB;
   </svg>`}
 function viewCoach(){const mine=cbg==='own';
   const mode=`<div class="seg"><button class="${CB.mode==='move'?'on':''}" data-a="cbm" data-v="move">✥ Verschieben</button><button class="${CB.mode==='draw'?'on':''}" data-a="cbm" data-v="draw">✎ Zeichnen</button></div>`;
-  const pi=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note);
+  const cur=cbCur(),pi=cur?cur.i:-1;
   return `<div class="cbl"><div class="cbmain"><div class="cbwrap ${CB.mode==='draw'?'drawing':''}">${cbSVG()}</div>
-  <div class="step"><button data-a="cbstep" data-v="-1" aria-label="Vorherige Situation">‹</button><b>${esc(CB.ti||'Situation wählen')}<small>${pi>=0?(pi+1)+' / '+PRE.length:CB.ti?'Eigene Situation':'oder mit ‹ › blättern'}</small></b><button data-a="cbstep" data-v="1" aria-label="Nächste Situation">›</button></div></div>
-  <div class="cbside">${CB.note?`<div class="cbnote"><p>${esc(CB.note)}</p></div>`:''}${mode}
-  ${CB.mode==='draw'?`<div class="cbrow">${PENS.map(([c,l])=>`<button class="chip penc ${CB.pen===c?'on':''}" data-a="cbpen" data-v="${c}"><i style="background:${c}"></i>${l}</button>`).join('')}<button data-a="cbclr" ${CB.lines.length?'':'disabled'}>Pfeile löschen</button></div>`:''}
+  <div class="step"><button data-a="cbstep" data-v="-1" aria-label="Vorherige Situation">‹</button><b>${esc(cur?PRE[pi].t:CB.ti||'Situation wählen')}<small>${pi>=0?(pi+1)+' / '+PRE.length:CB.ti?'Eigene Situation':'oder mit ‹ › blättern'}</small></b><button data-a="cbstep" data-v="1" aria-label="Nächste Situation">›</button></div></div>
+  <div class="cbside">${cur&&pvar(pi).length?`<div class="cbvar" role="group" aria-label="Varianten">${[-1,...pvar(pi).keys()].map(k=>`<button class="chip ${k===cur.k?'on':''}" data-a="cbvar" data-v="${k}" aria-pressed="${k===cur.k}">${k<0?'Grundfall':esc(pvar(pi)[k].t)}</button>`).join('')}</div>`:''}${cbInfo(cur)}
   <div class="cbbar"><div class="seg segn">${[...PREG,['own','Eigene']].map(([k,l])=>`<button class="${cbg===k?'on':''}" data-a="cbg" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="chips">${mine?(PLAYS.map(p=>`<span class="pl"><button class="plo" data-a="cbload" data-v="${esc(p.id)}">${esc(p.t)}</button><button data-a="cbdel" data-v="${esc(p.id)}" aria-label="${esc(p.t)} löschen">×</button></span>`).join('')||'<span class="hint">Noch nichts gespeichert. Stell eine Situation auf und tippe unten auf „Speichern“.</span>')
      :PRE.map((p,i)=>p.g===cbg?`<button class="chip ${i===pi?'on':''}" data-a="cbpre" data-v="${i}">${esc(p.t)}</button>`:'').join('')}</div></div>
+  ${mode}
+  ${CB.mode==='draw'?`<div class="cbrow">${PENS.map(([c,l])=>`<button class="chip penc ${CB.pen===c?'on':''}" data-a="cbpen" data-v="${c}"><i style="background:${c}"></i>${l}</button>`).join('')}<button data-a="cbclr" ${CB.lines.length?'':'disabled'}>Pfeile löschen</button></div>`:''}
   <div class="cbrow"><button data-a="cbundo" ${CBH.length?'':'disabled'}>↶ Rückgängig</button><button data-a="cbreset">Leeren</button><button data-a="cbsave" style="background:var(--acc);color:#1b0f00">Speichern</button></div>
   <div class="cbrow"><span class="lbl">Beschriftung</span><div class="chips">${[['off','Aus'],['role','Rollen'],['num','Nummern']].map(([k,l])=>`<button class="chip ${CB.lab===k?'on':''}" data-a="cblab" data-v="${k}">${l}</button>`).join('')}</div></div>
   <p class="hint">Blau = wir, Orange = Gegner. Gelb = Ballweg, gestrichelt = Laufweg. L = linke Seite, R = rechte Seite. ${CB.mode==='draw'?'Mit dem Finger ziehen, am Ende erscheint ein Pfeil.':'Spieler und Ball mit dem Finger verschieben.'}</p>
-  <details class="srcs"><summary>Quellen zu den Situationen</summary><p class="hint">Positionen sind Richtwerte, abgeleitet am 23. Dezember 2026 aus:<br>${CBSRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p></details></div></div>`}
-function cbStep(d){const i=PRE.findIndex(p=>p.t===CB.ti&&p.n===CB.note),n=PRE.length,k=i<0?(d>0?0:n-1):(i+d+n)%n;cbg=PRE[k].g;cbApplyPre(k)}
-function cbApplyPre(i){const p=PRE[i];if(!p)return;cbSnap();const N=cbNew();
+  <details class="srcs"><summary>Quellen zu den Situationen</summary><p class="hint">Positionen, Laufwege und Abstände sind Richtwerte, keine Messwerte. Aufgaben in der Mitte gelten für zwei Rechtshänder. Abgeleitet am 23. und 28. Dezember 2026 aus:<br>${CBSRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</p></details></div></div>`}
+function cbStep(d){const c=cbCur(),i=c?c.i:-1,n=PRE.length,k=i<0?(d>0?0:n-1):(i+d+n)%n;cbg=PRE[k].g;cbApplyPre(k)}
+function cbApplyPre(i,k=-1){const p=PRE[i]&&(k<0?PRE[i]:pvar(i)[k]);if(!p)return;cbSnap();const N=cbNew();
   [['own',p.own],['opp',p.opp]].forEach(([k,a])=>{CB[k]=N[k].map((t,x)=>({...t,x:a[x][0],y:a[x][1]}))});
-  CB.ball={x:p.ball[0],y:p.ball[1]};CB.lines=p.l.map(([c,pts])=>({c:PENS[c][0],pts:pts.map(q=>[...q])}));CB.ti=p.t;CB.note=p.n;cbSave()}
+  CB.ball={x:p.ball[0],y:p.ball[1]};CB.lines=p.l.map(([c,pts])=>({c:PENS[c][0],pts:pts.map(q=>[...q])}));CB.ti=cbTi(i,k);CB.note=p.n;cbSave()}
 function cbStore(){if(PLAYS.length>=PLMAX){toast('Max. '+PLMAX+' eigene Situationen');return}
   let nm='';dlg('<p><b>Situation speichern</b></p><p><input id="cbnm" maxlength="30" placeholder="Name, z. B. Lob links" aria-label="Name"></p>',[{t:'Abbrechen'},{t:'Speichern',p:1,f:()=>{
     const t=nm.trim();if(!t){toast('Bitte einen Namen eingeben');return}
@@ -654,7 +761,7 @@ function viewHome(){let h='';
   h+=`<div class="sec"><h2>Was wird gespielt?</h2></div><div class="pick">${Object.entries(PDM).map(([k,o])=>`<button data-a="go" data-v="${k}">${k==='match'?padelIcon:''}<b>${o.l}</b>${o.d}</button>`).join('')}</div>
   <div class="foot"><button class="hbtn" data-a="club"><b>Termine und Kassa</b><span>${(n=>n?'Nächster: '+esc(fDay(n.d))+' '+esc(n.s):'Planen, zusagen, abrechnen')(evSort(C.ev.filter(e=>e.d>=today()))[0])}</span></button>
   <button class="hbtn" data-a="kader"><b>Kader</b><span>${(n=>n?n+' Spieler zur Auswahl':'Spielerliste anlegen')(memAct().length)}</span></button>
-  <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen</span></button>
+  <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen, ${PVN} Varianten</span></button>
   <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP 2026 und APU, mit Suche</span></button>
   <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length}/${HMAX} Spiele</span></button>
   <button class="hbtn" data-a="bk"><b>Datensicherung</b><span>Sichern und einspielen</span></button></div>
@@ -973,6 +1080,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'cbdel':{const p=PLAYS.find(x=>String(x.id)===v);if(!p)return;dlg(`<p><b>Situation löschen?</b><br>${esc(p.t)}</p>`,[{t:'Abbrechen'},{t:'Löschen',p:1,f:()=>{PLAYS=PLAYS.filter(x=>x.id!==p.id);LS.set('padel.plays',PLAYS);render()}}]);return}
   case'cbstep':cbStep(v==='-1'?-1:1);break;
   case'cbpre':cbApplyPre(+v);break;
+  case'cbvar':{const c=cbCur();if(c)cbApplyPre(c.i,+v);break}
   case'cbundo':if(CBH.length){try{CB=JSON.parse(CBH.pop())}catch(_){}cbSave()}break;
   case'cbclr':cbSnap();CB.lines=[];cbSave();break;
   case'cbreset':{cbSnap();const N=cbNew();CB.own=N.own;CB.opp=N.opp;CB.ball=N.ball;CB.lines=[];CB.ti='';CB.note='';cbSave();break}
