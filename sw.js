@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // fremde Hosts (Schriften) nicht anfassen
+  if (url.origin !== self.location.origin) return; // fremde Hosts nicht anfassen
   if (req.mode === 'navigate') {
     // Seite: zuerst Netz (Updates), offline aus dem Cache
     e.respondWith(fetch(req).then(r => {
