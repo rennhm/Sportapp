@@ -167,6 +167,7 @@ table{font-size:13px}th{font-size:11px}.side input,.side button{font-size:19px}
  .cta{margin-top:16px}.kad{gap:6px}.kad .chip{min-height:40px;padding:6px 10px}.chk{min-height:40px}.share a.wa{min-height:40px}.segc button,.segn button{font-size:13px}}
 @media (min-width:768px){.wrap{max-width:960px}}
 .cbvar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cbnote dl{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px 10px;margin:0 0 10px;font-size:14px;line-height:1.35}.cbnote dt{width:24px;height:24px;border-radius:50%;background:#1f6fd1;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}.cbnote dd{margin:0;align-self:center}.cbnote small{font-size:12px;color:var(--mut)}
+.hbody{padding:0 14px 12px}.rules .hbody ol,.rules .hbody ul,.hnew{margin:0;padding:0 0 0 20px}.hbody li,.hnew li{margin:6px 0;line-height:1.45}.info p{line-height:1.5;margin:6px 0;font-size:14px;overflow-wrap:anywhere}.info h3{font-size:15px;margin:18px 0 4px}.info a{color:var(--a)}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px}} /* sonst zoomt iOS beim Antippen */
 </style>
 <header class="top"><h1>Padel</h1><button id="homeBtn" data-a="home" hidden>Menü</button></header>
@@ -764,7 +765,9 @@ function viewHome(){let h='';
   <button class="hbtn" data-a="coach"><b>Taktikboard</b><span>${PRE.length} Situationen, ${PVN} Varianten</span></button>
   <button class="hbtn" data-a="rules"><b>Regelkunde</b><span>FIP 2026 und APU, mit Suche</span></button>
   <button class="hbtn" data-a="hist"><b>Verlauf</b><span>${HIST.length}/${HMAX} Spiele</span></button>
-  <button class="hbtn" data-a="bk"><b>Datensicherung</b><span>Sichern und einspielen</span></button></div>
+  <button class="hbtn" data-a="bk"><b>Datensicherung</b><span>Sichern und einspielen</span></button>
+  <button class="hbtn" data-a="info"><b>Info</b><span>Datenschutz, Quellen</span></button>
+  <button class="hbtn" data-a="help"><b>Anleitung</b><span>So geht’s</span></button></div>
   ${NATIVE?'<button class="hbtn" data-a="shapp"><b>App an Freunde weitergeben</b><span>per WhatsApp, Quick Share, Bluetooth …</span></button>':''}`;
   return h}
 function chips(key,obj,cur){return `<div class="chips">${Object.entries(obj).map(([k,o])=>`<button class="chip ${cur===k?'on':''}" data-a="${key}" data-v="${k}">${esc(o.l)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`}
@@ -1046,11 +1049,60 @@ document.addEventListener('change',e=>{if(e.target.id==='bkfile'){const f=e.targ
 function viewBk(){return `<div class="sec"><h2>Datensicherung</h2><p class="hint">Sichert alles in einer Datei: Termine, Kassa, Mitglieder, Verlauf, laufendes Spiel, Spielerliste und Taktikboard. Auf einem anderen Gerät einspielen, um umzuziehen.</p></div>
   <button class="cta" data-a="bkexp">Sicherung erstellen</button><button data-a="bkimp" style="width:100%;margin-top:10px">Sicherung einspielen</button><input type="file" id="bkfile" accept=".json,application/json" hidden>
   <p class="hint" style="margin-top:12px">Alle Daten liegen nur auf diesem Gerät. Die Datei enthält Namen und Beträge, gib sie nur an Vertrauenspersonen weiter.</p>`}
+/* ---------- Info und Anleitung. REGEL: bei jeder neuen VERSION diesen Text prüfen und HELP_NEW ersetzen. ---------- */
+const VERSION='1.0.0 · Dez 2026';
+const HELP_NEW=['Info und Anleitung am Startbildschirm','Taktikboard: 39 Varianten zu den 15 Situationen, je mit Aufgabe und Abstand zum Netz für beide Spieler','Turnieransicht mit allen kommenden Matches, umschaltbar während des Turniers','Turnierergebnis: ein Team eintragen, das andere rechnet die App aus','Kader: Spieler einmal anlegen und für Match, Turnier und Termin nur noch antippen'];
+const HELP=[
+ ['Schnellstart',`<ol><li><b>Kader</b> anlegen: alle Namen einmal eintragen.</li>
+  <li>Am Startbildschirm <b>Match</b> oder eine Turnierart wählen und antippen, wer mitspielt. Gäste kannst du daneben eintragen.</li>
+  <li>Einstellungen prüfen und starten. Ein laufendes Spiel setzt du am Startbildschirm mit <b>Fortsetzen</b> fort.</li>
+  <li>Am Ende <b>speichern</b>. Das Spiel liegt dann im Verlauf (höchstens ${HMAX} Spiele).</li></ol>`],
+ ['Match zählen',`<ul><li>Die ersten zwei angetippten Spieler bilden Team A, die nächsten zwei Team B.</li>
+  <li>Auf die Teamfläche tippen = Punkt. <b>−1</b> nimmt einen Punkt zurück, <b>Rückgängig</b> die letzte Eingabe.</li>
+  <li>Spielstand: Best of 3, 1 Satz oder Pro-Set bis 9 Games. Der 3. Satz geht auch als Super-Tiebreak bis 10.</li>
+  <li>Einstand: Vorteil, Golden Point (bei 40:40 entscheidet ein Punkt) oder Star Point (beim dritten Einstand entscheidet ein Punkt).</li></ul>`],
+ ['Turniere',`<ul><li><b>Americano</b>: Partner wechseln jede Runde. <b>Mexicano</b>: Paarungen nach Tabelle. <b>Team Americano</b>: feste Paare. <b>Mixicano</b>: Partner aus Gruppe A und B.</li>
+  <li>4 bis 24 Spieler. Bleiben welche übrig, pausieren sie abwechselnd.</li>
+  <li>Gespielt wird bis zur Punktesumme (16, 21, 24 oder 32). Trag ein Team ein, das andere rechnet die App aus. Mit − und + zählst du Punkt für Punkt.</li>
+  <li><b>Turnieransicht</b> oben zeigt die kommenden Matches, gespielte Runden und die Tabelle. Bei Mexicano steht die nächste Runde erst fest, wenn die laufende fertig ist.</li>
+  <li>Mit ‹ › blätterst du zu früheren Runden und kannst Ergebnisse korrigieren.</li>
+  <li>In der Tabelle: Pkt = Punkte, Sp = Spiele, S–U–N = Siege, Unentschieden, Niederlagen, Ø = Punkte pro Spiel.</li></ul>`],
+ ['Termine und Kassa',`<ul><li><b>Termin anlegen</b>: Datum, Ort, Höchstzahl und Kosten. „Wöchentlich“ legt mehrere Termine auf einmal an.</li>
+  <li>Zu- und Absagen trägst du je Spieler ein. Über der Höchstzahl beginnt die Warteliste.</li>
+  <li>Nach dem Termin abhaken, wer gespielt hat, dann <b>Abrechnen</b>. Die Beträge stehen danach als offen in der Kassa.</li>
+  <li><b>Kosten</b>: Saisonpreis, Platzkosten aufteilen oder eigener Betrag. Preise und Saisonbeginn änderst du in der Kassa unter „Preise ändern“. Abgerechnete Termine bleiben unverändert.</li>
+  <li><b>Kassa</b>: Zahlungen, Beiträge, Ausgaben und Einnahmen buchen, offene Beträge per WhatsApp schicken.</li>
+  <li><b>Statistik</b>: wer wann gespielt hat, Quote und wer trotz Zusage gefehlt hat.</li>
+  <li>Die Rollen Admin, Kassier und Mitglied sind nur vermerkt und sperren noch nichts.</li></ul>`],
+ ['Taktikboard',`<ul><li>Gruppe und Situation wählen oder mit ‹ › blättern. Direkt unter dem Platz stehen die Varianten.</li>
+  <li>L und R sind eure linke und rechte Seite. Zu jeder Variante stehen Aufgabe, Abstand zum Netz und Begründung.</li>
+  <li><b>Verschieben</b>: Spieler und Ball ziehen. <b>Zeichnen</b>: Laufwege und Ballwege mit dem Finger.</li>
+  <li><b>Speichern</b> legt deine Aufstellung unter „Eigene“ ab.</li></ul>`],
+ ['Regelkunde',`<ul><li>Suchfeld oben: Bei mehreren Wörtern müssen alle vorkommen, Umlaute sind egal.</li>
+  <li>„Neu“ markiert Änderungen ab 2026. Verbindlich ist immer der Originaltext.</li></ul>`],
+ ['Ergebnisse teilen',`<ul><li>In einem Spiel oder im Verlauf: als Bild oder als Texttabelle für WhatsApp. Turniertabellen gibt es auch als CSV.</li></ul>`],
+ ['Datensicherung und Installation',`<ul><li><b>Datensicherung</b>: „Sicherung erstellen“ schreibt alles in eine Datei, „Sicherung einspielen“ ersetzt nach einer Rückfrage die Daten auf dem Gerät.</li>
+  <li>Sichere regelmäßig. Löschst du die Browserdaten, sind sonst auch Termine und Kassa weg.</li>
+  <li><b>Als App installieren</b> (Web-Version): in Chrome Menü ⋮ öffnen, dann „Zum Startbildschirm hinzufügen“. Die App läuft danach auch ohne Netz.</li>
+  <li>Updates kommen beim nächsten Öffnen mit Netz. Siehst du noch die alte Fassung, schließ die App ganz und öffne sie neu.</li></ul>`]];
+function viewHelp(){return `<div class="sec"><h2>Anleitung</h2><p class="hint">Stand: Version ${esc(VERSION)}</p></div>
+  <div class="rules">${HELP.map(([t,b],i)=>`<details ${i?'':'open'}><summary><span>${esc(t)}</span></summary><div class="hbody">${b}</div></details>`).join('')}</div>
+  <div class="sec"><h2>Neu in dieser Version</h2><ul class="hnew">${HELP_NEW.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
+function viewInfo(){const link=([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+  return `<div class="info"><div class="sec"><h2>Info</h2></div><p><b>Padel</b>, Version ${esc(VERSION)}. Hilfsmittel für den Verein: Spielstand, Turniere, Termine, Kassa, Kader, Taktikboard und Regelkunde.</p>
+  <div class="grid2" style="margin-top:12px"><button data-a="help">Anleitung</button><button data-a="bk">Datensicherung</button></div>
+  <h3>Datenschutz</h3><p>Spiele, Kader, Termine, Kassa und Taktikboard bleiben auf diesem Gerät. Es gibt keine Anmeldung, kein Tracking und keine Werbung. Geteilt wird nur, was du selbst teilst oder exportierst.</p>
+  <p>Beim Aufruf verarbeitet der Hoster technisch notwendige Zugriffsdaten, zum Beispiel die IP-Adresse. Bei der Web-Version ist das GitHub Pages. Die Schriften werden von Google Fonts geladen, dabei erhält Google die IP-Adresse.</p>
+  <p>Gib Namen und Beträge anderer, vor allem von Minderjährigen, nur mit deren Einverständnis weiter.</p>
+  <h3>Quellen</h3><p>Regelkunde, Kurzfassung in eigenen Worten:<br>${Object.values(RSRC).map(link).join('<br>')}</p>
+  <details class="srcs"><summary>Taktikboard (${CBSRC.length} Quellen)</summary><p>Positionen und Abstände sind daraus abgeleitete Richtwerte.<br>${CBSRC.map(link).join('<br>')}</p></details>
+  <h3>Haftung</h3><p>Angaben ohne Gewähr. Verbindlich sind Regelwerk und Ausschreibung des jeweiligen Verbands. Die Kassa ist eine interne Liste und keine Registrierkasse.</p>
+  <h3>Offenlegung</h3><p>Gemäß § 25 Mediengesetz: Medieninhaber Martin Rennhofer, Prinzersdorf (Österreich). Private, nicht kommerzielle App ohne Werbung. Kein offizielles Angebot eines Verbands.</p></div>`}
 /* ---------- Render ---------- */
 function render(){document.getElementById('homeBtn').hidden=view==='home';let h='';
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
-  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();
+  else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();else if(view==='info')h=viewInfo();else if(view==='help')h=viewHelp();
   else if(M){h=M.mode==='match'?viewPD():TV?viewTour():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
@@ -1064,6 +1116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   const CM=view==='old'?RO:M;
   {const r=clubAct(a,v,b);if(r!==undefined){if(r)render();return}}
   switch(a){
+  case'info':case'help':view=a;window.scrollTo(0,0);break;
   case'bk':view='bk';window.scrollTo(0,0);break;case'bkexp':bkExport();return;case'bkimp':document.getElementById('bkfile').click();return;
   case'hist':view='hist';RO=null;window.scrollTo(0,0);break;
   case'hopen':{const e=HIST.find(x=>String(x.id)===v);if(!e)return;RO=e.m;view='old';window.scrollTo(0,0);break}
