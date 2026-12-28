@@ -87,7 +87,7 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut
 .side .who{font-weight:600;line-height:1.25;font-size:15px}
 .side input{text-align:center;font:700 22px Outfit,sans-serif;padding:0}
 .side button{padding:0;font-size:22px}
-.court.done{border-color:var(--ok)}.court .st{font-size:13px}
+.rnd{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.rnd.now{border-color:var(--acc);border-width:2px}.rnd h3{display:flex;justify-content:space-between;font:600 14px Inter,sans-serif;color:var(--mut);margin-bottom:6px}.rnd .rl{padding:0}.court.done{border-color:var(--ok)}.court .st{font-size:13px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(14px,calc(50vw - 346px)) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
 .bar button{flex:1}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
@@ -193,7 +193,7 @@ const isSaved=m=>!!m&&m.savedRev!=null&&m.savedRev===(m.rev||0);
 function histMeta(m){
   if(m.mode==='match'){const w=m.sets.reduce((a,x)=>(a[x.g[0]>x.g[1]?0:1]++,a),[0,0]);return{sp:'Match',ti:m.names[0]+' – '+m.names[1],re:w[0]+':'+w[1]+(m.sets.length?' ('+m.sets.map(x=>x.stb?'['+x.tb.join(':')+']':x.g.join(':')).join(', ')+')':'')+(m.done?'':' · abgebrochen')}}
   return{sp:amName(m),ti:amUnits(m)+' · '+(m.done?m.rounds.length+' Runden':'Runde '+m.rounds.length+' von '+m.total),re:amResult(m)}}
-function archive(){if(!M)return;const c=JSON.parse(JSON.stringify(M));delete c.ann;
+function archive(){if(!M)return;const c=JSON.parse(JSON.stringify(M));delete c.ann;delete c.next;
   const id=M.hid||Date.now();M.hid=id;c.hid=id;const e={id,ts:Date.now(),...histMeta(c),m:c};
   HIST=[e,...HIST.filter(x=>x.id!==id)];let drop=false;if(HIST.length>HMAX){HIST=HIST.slice(0,HMAX);drop=true}
   LS.set('padel.hist',HIST);M.savedRev=M.rev||0;toast(drop?'Gespeichert – ältestes Spiel entfernt (max. '+HMAX+')':'Im Verlauf gespeichert')}
@@ -373,6 +373,11 @@ function amRound(m,how){const n=m.pl.length,h=amHist(m),rn=m.rounds.length;
       c.push(bo);cost+=bv}
     if(cost<bc){bc=cost;best=c}}
   return done(best)}
+/* Lost die restlichen geplanten Runden vorab aus (m.next), damit alle Matches sichtbar sind.
+   Außer beim Mexicano: dort entscheidet die Tabelle, die Paarungen stehen erst nach jeder Runde fest. */
+const amFix=m=>m.mode!=='mx';
+function amAhead(m){if(!amFix(m)||m.done){delete m.next;return}const need=Math.max(0,m.total-m.rounds.length);if(Array.isArray(m.next)&&m.next.length===need)return;
+  const t={...m,rounds:[...m.rounds]};m.next=[];for(let i=0;i<need;i++){const r=amRound(t);t.rounds.push(r);m.next.push(r)}}
 /* Vorgaben je Modus für das Setup: höchste Platzzahl, sinnvolle Rundenzahl, Hinweis und Startfreigabe */
 function amPlan(mode,n,grp,courts){
   if(mode==='tam'){const T=Math.floor(n/2),maxC=Math.max(1,Math.floor(T/2)),c=Math.min(courts||maxC,maxC);return{maxC,defR:Math.max(1,Math.min(40,T%2&&c===maxC?T:Math.ceil(T*(T-1)/2/c))),ok:n>=4&&n%2===0,why:n%2?'Ein Spieler hat noch keinen Partner.':n<4?'Mindestens 2 Teams.':'',sit:Math.max(0,T-2*c),unit:'Teams'}}
@@ -387,11 +392,22 @@ function amResult(m){const S=amStand(m)[0];if(m.done)return'Sieger: '+S.nm;
 /* Angezeigte Runde: null = aktuelle */
 let RV=null;const amRi=()=>RV==null?M.rounds.length-1:Math.min(RV,M.rounds.length-1);
 const HOW=[['table','Playoff nach Tabelle'],['fair','Seltene Paarungen'],['rnd','Zufall'],['rep','Ab Runde 1 wiederholen']];
-/* Alle Runden nur zum Lesen, für den Verlauf */
-const amRounds=m=>{const nm=i=>esc(m.pl[i]);return `<div class="sec"><h2>Runden</h2><div class="rules">${m.rounds.map((r,i)=>`<details><summary><span>Runde ${i+1}</span></summary><div class="rl">${r.c.map((c,ci)=>`<div><small>${esc(courtLbl(m,ci))}</small><span>${c.a.map(nm).join(' &amp; ')}</span><b>${c.s[0]}:${c.s[1]}</b><span>${c.b.map(nm).join(' &amp; ')}</span></div>`).join('')}${r.sit.length?`<p class="hint">Pause: ${r.sit.map(nm).join(', ')}</p>`:''}</div></details>`).join('')}</div></div>`};
-function viewAM(){const m=M,last=m.rounds.length-1,ri=amRi(),r=m.rounds[ri],nm=i=>esc(m.pl[i]),fin=m.done;
+/* Paarungen einer Runde nur zum Lesen; plan = noch nicht gespielt */
+const amLines=(m,r,plan)=>{const nm=i=>esc(m.pl[i]);return `<div class="rl">${r.c.map((c,ci)=>`<div><small>${esc(courtLbl(m,ci))}</small><span>${c.a.map(nm).join(' &amp; ')}</span><b>${plan||!(c.s[0]+c.s[1])?'–':c.s[0]+':'+c.s[1]}</b><span>${c.b.map(nm).join(' &amp; ')}</span></div>`).join('')}${r.sit.length?`<p class="hint">Pause: ${r.sit.map(nm).join(', ')}</p>`:''}</div>`};
+const amRounds=(m,n=m.rounds.length,t='Runden')=>`<div class="sec"><h2>${t}</h2><div class="rules">${m.rounds.slice(0,n).map((r,i)=>`<details><summary><span>Runde ${i+1}</span></summary>${amLines(m,r)}</details>`).join('')}</div></div>`;
+/* Umschalter Eingabe / Turnieransicht */
+let TV=false;
+const amSeg=()=>`<div class="seg"><button class="${TV?'':'on'}" data-a="amview" data-v="0" aria-pressed="${!TV}">Eingabe</button><button class="${TV?'on':''}" data-a="amview" data-v="1" aria-pressed="${TV}">Turnieransicht</button></div>`;
+function viewTour(){const m=M;amAhead(m);const k=m.rounds.length,nx=m.next||[],left=m.total-k,card=(t,st,b,on)=>`<div class="rnd ${on?'now':''}"><h3><span>${t}</span><span>${st}</span></h3>${b}</div>`;
+  let h=amSeg()+`<div class="meta"><span>${amName(m)}</span><span>Runde ${k} von ${m.total}</span></div>`;
+  if(m.done)return h+`<div class="win">Turnier beendet – Sieger: ${esc(amStand(m)[0].nm)}</div>`+amTable(m)+amRounds(m,k,'Alle Runden');
+  h+=`<div class="sec"><h2>Jetzt</h2>${card('Runde '+k,amDone(m.rounds[k-1],m)?'✓ fertig':'läuft',amLines(m,m.rounds[k-1]),1)}</div>`;
+  if(left>0)h+=`<div class="sec"><h2>Kommende Matches</h2>${amFix(m)?nx.map((r,i)=>card('Runde '+(k+i+1),i?'':'als Nächstes',amLines(m,r,1))).join(''):`<div class="rnd"><p class="hint" style="margin:0">${left===1?'Runde '+m.total:'Runde '+(k+1)+' bis '+m.total}: Beim Mexicano entscheidet die Tabelle. Die Paarungen der nächsten Runde stehen fest, sobald Runde ${k} fertig ist und du „Nächste Runde“ antippst.</p></div>`}</div>`;
+  if(k>1)h+=amRounds(m,k-1,'Gespielte Runden');
+  return h+amTable(m)}
+function viewAM(){amAhead(M);const m=M,last=m.rounds.length-1,ri=amRi(),r=m.rounds[ri],nm=i=>esc(m.pl[i]),fin=m.done;
   const open=m.rounds.findIndex(x=>!amDone(x,m));
-  let h=`<div class="meta"><span>${amName(m)}</span><span>bis ${m.target} Punkte</span></div>
+  let h=amSeg()+`<div class="meta"><span>${amName(m)}</span><span>bis ${m.target} Punkte</span></div>
   <div class="step"><button data-a="amrv" data-v="${ri-1}" aria-label="Vorherige Runde" ${ri?'':'disabled'}>‹</button><b>Runde ${ri+1}<small>von ${m.total}${ri<last?' · frühere Runde':''}</small></b><button data-a="amrv" data-v="${ri+1}" aria-label="Nächste gespielte Runde" ${ri<last?'':'disabled'}>›</button></div>`;
   h+=r.c.map((c,ci)=>{const sum=c.s[0]+c.s[1],ok=sum===m.target;return `<div class="court ${ok?'done':''}"><h3><span>${esc(courtLbl(m,ci))}</span><span class="st">${ok?'✓ fertig':'noch '+(m.target-sum)}</span></h3>
    ${[['a',0,'A'],['b',1,'B']].map(([k,x,cl])=>`<div class="side"><div class="who" style="color:var(--${cl.toLowerCase()})">${nm(c[k][0])} &amp; ${nm(c[k][1])}</div>
@@ -881,6 +897,7 @@ function normGame(m){if(!bObj(m))return null;
   Object.assign(x,{mode:m.mode,pl:m.pl.map(p=>bStr(p,20)),target:m.target,courts:ct,cn:(Array.isArray(m.cn)?m.cn:[]).slice(0,6).map(c=>bStr(c,14)),total:clampInt(m.total,m.rounds.length,200,m.rounds.length),
     rounds:m.rounds.map(r=>({c:r.c.map(c=>({a:[...c.a],b:[...c.b],s:[...c.s]})),sit:[...r.sit],...(HOW.some(h=>h[0]===r.k)?{k:r.k}:{})}))});
   if(m.mode==='mix')x.grp=[...m.grp];
+  if(m.mode!=='mx'&&Array.isArray(m.next)&&m.next.length===x.total-x.rounds.length&&m.next.every(okR))x.next=m.next.map(r=>({c:r.c.map(c=>mkGame(c.a,c.b)),sit:[...r.sit],k:'fair'}));
   const on=m.mode==='tam'?n/2:n;if(Array.isArray(m.ord)&&m.ord.length===on&&[...m.ord].sort((a,b)=>a-b).every((v,i)=>v===i))x.ord=[...m.ord];
   amSync(x);return x}
 function normBoard(c){if(!cbOk(c))return null;const num=v=>Number.isFinite(v)?Math.min(21,Math.max(-1,v)):null,pt=p=>p&&num(p.x)!=null&&num(p.y)!=null;
@@ -927,7 +944,7 @@ function render(){document.getElementById('homeBtn').hidden=view==='home';let h=
   if(view==='home')h=viewHome();else if(view==='spd')h=viewSetupPD();
   else if(view==='hist')h=viewHist();else if(view==='coach')h=viewCoach();else if(view==='rules')h=viewRules();else if(view==='old'&&RO)h=viewOld();
   else if(view==='club')h=viewClub();else if(view==='bk')h=viewBk();
-  else if(M){h=M.mode==='match'?viewPD():viewAM()}
+  else if(M){h=M.mode==='match'?viewPD():TV?viewTour():viewAM()}
   app.classList.toggle('wide',view==='coach');app.innerHTML=h;
   if(view==='play'&&M&&M.ann){const n=M.ann;app.insertAdjacentHTML('beforeend',`<div class="ov" role="dialog" aria-modal="true"><div class="${n.t?'B':'A'}"><h2>${esc(n.h)}</h2><div class="sc">${esc(n.sc)}</div><p>${esc(n.p)}</p><button data-a="ack">${esc(n.b)}</button></div></div>`)}
   bar.hidden=view!=='play';
@@ -961,7 +978,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case'cbreset':{cbSnap();const N=cbNew();CB.own=N.own;CB.opp=N.opp;CB.ball=N.ball;CB.lines=[];CB.ti='';CB.note='';cbSave();break}
   case'shapp':if(NATIVE){try{Android.shareApp()}catch(_){toast('Weitergabe nicht möglich')}}return;
   case'home':view='home';break;
-  case'resume':RV=null;view='play';wake();break;
+  case'resume':RV=null;TV=false;view='play';wake();break;
   case'go':if(!PDM[v])return;sp.mode=v;view='spd';window.scrollTo(0,0);break;
   case'pdbo':if(v==='pro'){sp.games=9;sp.bestOf=1}else{if(sp.games===9)sp.games=6;sp.bestOf=v==='b3'?3:1}break;
   case'pdg':sp.games=+v;break;case'pdd':sp.deuce=v;break;case'pdt':sp.target=+v;break;
@@ -983,12 +1000,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     M={mode:sp.mode,pl:[...sp.pl],target:sp.target,courts,cn:sp.cn.split(/[,;]/).map(x=>x.trim().slice(0,14)).filter(Boolean).slice(0,courts),total:clampInt(sp.rounds||P.defR,1,40,P.defR),rounds:[],done:false};
     if(M.mode==='mix')M.grp=grp;M.ord=shuffle([...Array(M.mode==='tam'?n/2:n).keys()]);
     M.mlabel=`${amName(M)} · ${amUnits(M)} · ${M.target} Pkt`;
-    M.rounds.push(amRound(M));H=[];RV=null;view='play';wake();break}
+    M.rounds.push(amRound(M));amAhead(M);H=[];RV=null;TV=false;view='play';wake();break}
   case'amp':case'amm':{const c=M.rounds[amRi()].c[+b.dataset.c];const nv=c.s[t]+(a==='amp'?1:-1);
     if(nv<0||(a==='amp'&&c.s[0]+c.s[1]>=M.target))return;snap();c.s[t]=nv;amSync(M);
     if(c.s[0]+c.s[1]===M.target)toast(`${courtLbl(M,+b.dataset.c)} fertig: ${c.s[0]}:${c.s[1]}`);break}
+  case'amview':TV=v==='1';window.scrollTo(0,0);break;
   case'amrv':{const i=+v;if(!M.rounds[i])return;RV=i>=M.rounds.length-1?null:i;break}
-  case'amnext':{if(!amAll(M))return;const x=M.rounds.length>=M.total;snap();if(x)M.total++;M.rounds.push(amRound(M,x&&HOW.some(h=>h[0]===v)?v:undefined));RV=null;amSync(M);window.scrollTo(0,0);break}
+  case'amnext':{if(!amAll(M))return;const x=M.rounds.length>=M.total;snap();if(x)M.total++;M.rounds.push(!x&&M.next&&M.next.length?M.next.shift():amRound(M,x&&HOW.some(h=>h[0]===v)?v:undefined));RV=null;amSync(M);window.scrollTo(0,0);break}
   case'shimg':shareImg(CM);return;
   case'shtxt':shareTxt(shareText(CM));return;
   case'amcsv':copyText('Rang;Spieler;Punkte;Spiele;Siege;Unentschieden;Niederlagen;Diff\n'+amStand(CM).map((s,i)=>[i+1,s.nm.replace(/;/g,','),s.pts,s.gp,s.w,s.t,s.l,s.diff].join(';')).join('\n'));return;
@@ -1017,6 +1035,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.da
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='play')wake()});
 window.pzBack=()=>{const d=document.getElementById('dlg');if(d.innerHTML){d.innerHTML='';return true}
   if(view==='play'&&M&&M.ann){M.ann=null;render();return true}
+  if(view==='play'&&TV&&M&&M.mode!=='match'){TV=false;render();return true}
   if(view==='club'&&['form','one','mem1'].includes(CV.tab)){EF=null;goClub(CV.tab==='mem1'?'cash':'ev');render();return true}
   if(view==='old'){view='hist';RO=null;render();return true}
   if(view!=='home'){view='home';render();window.scrollTo(0,0);return true}return false};
